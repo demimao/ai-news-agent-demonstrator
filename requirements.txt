@@ -1,0 +1,39 @@
+# Core web framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+
+# NLP and LLM tools
+transformers>=4.41.0
+torch>=2.1.0
+sentencepiece
+accelerate
+bitsandbytes
+
+# Preprocessing and language tools
+spacy
+beautifulsoup4
+langdetect
+regex
+
+# Translation
+sentencepiece
+sacremoses
+protobuf
+# MarianMT models are part of transformers
+
+# Evaluation
+rouge-score
+bert-score
+
+# Utilities
+requests
+python-dotenv
+
+# for monitoring & logging
+prometheus-client
+
+# Optional: for monitoring & logging
+prometheus-client
+
+#docker
+#pydantic
