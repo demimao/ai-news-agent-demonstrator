@@ -17,6 +17,5 @@ def summarize(article: Article):
         "id": article.id,
         "summary": f"This is a mock summary for: {article.title}",
         "language": article.language,
-        "model": "MockModel-v1",
         "processed_at": datetime.utcnow().isoformat()
     }
