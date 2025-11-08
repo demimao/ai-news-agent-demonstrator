@@ -97,8 +97,8 @@ llm-news-agent/
 LLM Processing Pipeline Group
 Part of the Semantic Technologies Project - LLM News-Based Agent
 
-Sub-Project Lead: Abisola Ajuwon
-Collaborators: Zhixin Mao, Theresia Palser, Florian Nguyen
+- Sub-Project Lead: Abisola Ajuwon
+- Collaborators: Zhixin Mao, Theresia Palser, Florian Nguyen
 
 ## License
 
