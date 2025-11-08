@@ -15,12 +15,12 @@ The LLM pipeline will then output processed data (summaries, style-transformed t
 
 ---
 
-## 2. Expected Input Format (Crawler → LLM Pipeline)
+## 2. Expected Input Format (Crawler to LLM Pipeline)
 
 Each article must be represented as a JSON object with the following fields:
 
-| Field | Type | Description | Required |
-|-------|------|--------------|-----------|
+| Field | Type | Description |
+|-------|------|--------------|
 | `id` | string | Unique identifier for the article. |
 | `source` | string | News source name (e.g., “BBC”, “Reuters”). |
 | `url` | string | Original article URL. |
@@ -47,6 +47,12 @@ Each article must be represented as a JSON object with the following fields:
   "retrieved_at": "2025-10-31T07:05:00Z",
   "meta": { "word_count": 420 }
 }
+
+---
+
+## 3. LLM Pipeline Output Format (LLM to Backend/Frontend
+
+
 
 
 
