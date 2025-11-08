@@ -42,15 +42,18 @@ uvicorn api.main:app --reload
 
 Access API docs → http://127.0.0.1:8000/docs
 
-### Example Input
+## Example Input
+```bash
 {
   "id": "BBC-20251108-001",
   "title": "UK economy grows faster than expected",
   "body": "The UK economy expanded by 0.5% in the third quarter...",
   "language": "en"
 }
+```
 
-### Example Output
+## Example Output
+```bash
 {
   "id": "BBC-20251108-001",
   "title": "UK economy grows faster than expected",
@@ -59,15 +62,18 @@ Access API docs → http://127.0.0.1:8000/docs
   "language": "en",
   "processed_at": "2025-11-08T14:25:00Z"
 }
-
+```
+## Architecture Overview
+```bash
 Crawler → Preprocessing → LLM Engine → Postprocessing → Output JSON
                │                 │
                ├── spaCy         ├── HuggingFace Transformers
                ├── BeautifulSoup └── LLaMA 3 Model
-
+```
 <!-- TODO: Add an updated architecture diagram here-->
 
 ## Project Structure
+```bash
 llm-news-agent/
 ├── docs/                  # Documentation & data interface definitions
 ├── data/                  # Local test input/output JSONs
@@ -78,6 +84,7 @@ llm-news-agent/
 │   └── postprocessing/    # Merging and formatting
 ├── requirements.txt
 └── README.md
+```
 
 ## Roadmap
 - Integrate live data from crawler. Local LLM summarization integrated in n8n workflow
