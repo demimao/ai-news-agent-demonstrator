@@ -1,3 +1,12 @@
+"""
+main.py
+========
+This module initializes the FastAPI application for the LLM Processing Pipeline. 
+It exposes REST endpoints such as `/summarize` for receiving article data,
+triggering preprocessing, summarization, and postprocessing steps,
+and returning structured JSON output for downstream systems (e.g., n8n, frontend).
+"""
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 from datetime import datetime
