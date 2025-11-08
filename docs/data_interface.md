@@ -58,8 +58,7 @@ After processing, the LLM pipeline will output an extended JSON structure contai
 | `id` | string | Matches input article ID|
 | `title` | string | Original article title, preserved for display and evaluation. |
 | `source` | string | Original source name (optional). |
-| `summary` | string | Condensed summary text. |
-| `summary` | string | Condensed Summary text |
+| `summary` | string | Condensed summary text.|
 | `style version` | string | Indicates applied tone (e.g., “neutral”, “formal”, “journalistic”). |
 | `sentiment` | string | Optional sentiment label (e.g., “positive”, “neutral”, “negative”). |
 | `language` | string | Language of the output text. |
