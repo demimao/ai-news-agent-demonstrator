@@ -23,7 +23,7 @@ News crawler - Preprocessing - Local LLM summarization - Output (via n8n workflo
 - Real JSON samples ✅
 - Pipeline architecture ✅
 
---
+---
 
 #### Phase 1 - Nov 12th - 15th (Wed - Sat) - Core pipeline implementation (Preprocessing + Summarization)
 **Deliverable: End-to-end working pipeline on local machine**
