@@ -30,7 +30,7 @@ News crawler - Preprocessing - Local LLM summarization - Output (via n8n workflo
 Input JSON - Preprocessing - Summarization - Output JSON
 
 ##### Tasks
-** Working preprocessing  + mock summarization**
+**Working preprocessing  + mock summarization**
 - Implement preprocessing functions:
 clean_text(): remove HTML tags, normalize spacing (BeautifulSoup4)
 detect_language(): use langdetect
