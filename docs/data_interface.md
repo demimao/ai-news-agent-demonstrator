@@ -79,8 +79,9 @@ After processing, the LLM pipeline will output an extended JSON structure contai
   "processed_at": "2025-11-08T14:25:00Z"
 }
 ```
+---
 
-## 4. Evaluation Input Format (From LLM Pipeline + Teference Data)
+## 4. Evaluation Input Format (From LLM Pipeline + Reference Data)
 | Field | Type | Description |
 |-------|------|--------------|
 | `id` | string | Matches input article ID/Summary ID|
@@ -102,6 +103,7 @@ After processing, the LLM pipeline will output an extended JSON structure contai
   "processed_at": "2025-11-08T14:25:00Z"
 }
 ```
+---
 
 ## 5. Evaluation Output Format (Evaluation Module to Project Leads / QA Reports)
 
