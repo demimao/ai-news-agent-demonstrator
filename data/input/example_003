@@ -1,0 +1,17 @@
+  {
+    "id": "REUTERS-DEU-20251014-001",
+    "source": "Reuters",
+    "url": "https://www.reuters.com/world/europe/german-final-inflation-confirmed-24-september-2025-10-14/",
+    "title": "German final inflation confirmed at 2.4% in September",
+    "body": "BERLIN, Oct 14 (Reuters) - German inflation rose slightly in September to 2.4% year-on-year, the federal statistics office said on Thursday, confirming preliminary data. Inflation, or consumer prices harmonised to compare with other European Union countries, stood at 2.1% year-on-year in August. :contentReference[oaicite:0]{index=0}",
+    "language": "en",
+    "published_at": "2025-10-14T06:10:07Z",
+    "category": "economy",
+    "author": "Friederike Heine",
+    "retrieved_at": "2025-10-14T06:20:00Z",
+    "meta": {
+      "word_count": 43,
+      "sentiment": "neutral",
+      "tags": ["inflation", "Germany", "economy", "EU"]
+    }
+  }
