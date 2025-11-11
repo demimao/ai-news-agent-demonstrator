@@ -49,6 +49,7 @@ Each article must be represented as a JSON object with the following fields:
   "meta": { "word_count": 420 }
 }
 ```
+---
 
 ## 3. LLM Pipeline Output Format (LLM to Backend/Frontend)
 After processing, the LLM pipeline will output an extended JSON structure containing summarization and transformation results.
@@ -78,6 +79,69 @@ After processing, the LLM pipeline will output an extended JSON structure contai
   "processed_at": "2025-11-08T14:25:00Z"
 }
 ```
+
+## 4. Evaluation Input Format (From LLM Pipeline + Teference Data)
+| Field | Type | Description |
+|-------|------|--------------|
+| `id` | string | Matches input article ID/Summary ID|
+| `title` | string | Original article title, for traceability |
+| `reference_summary` | string | Gold-standard summary used for comparison. |
+| `generated_summary` | string | Summary text produced by the LLM pipeline. |
+| `language` | string | Language of the evaluation sample (e.g., “en” or “de”). |
+| `processed at` | string (ISO 8601)| Timestamp when the summary was generated. |
+
+### Example
+
+```json
+{
+  "id": "BBC-20251108-001",
+  "title": "UK economy grows faster than expected",
+  "reference_summary": "The UK economy expanded by 0.5% in Q3, exceeding forecasts and showing signs of resilience.",
+  "generated_summary": "The UK economy grew by 0.5% in Q3, surpassing expectations and signaling stronger performance.",
+  "language": "en",
+  "processed_at": "2025-11-08T14:25:00Z"
+}
+```
+
+## 5. Evaluation Output Format (Evaluation Module to Project Leads / QA Reports)
+
+After summarization, the Evaluation module analyzes each generated summary against reference summaries.
+It outputs a structured JSON file containing quantitative quality metrics and optional qualitative assessments.
+
+| Field | Type | Description |
+|-------|------|--------------|
+| `id` | string | Matches input article ID or summary ID|
+| `rouge_1` | float | ROUGE-1 score. Measures unigram (word-level) overlap between model summary and reference. |
+| `rouge_l` | float | ROUGE-L score. Measures longest common subsequence overlap, capturing fluency and structure.|
+| `bert_f1` | float | BERTScore F1. Captures semantic similarity using transformer embeddings.|
+| `bleu` | float (optional for bilingual runs) | BLEU score. Precision-based metric, useful for multilingual or translation evaluation.|
+| `evaluated_at` | string (ISO 8601) | Timestamp when the evaluation metrics were computed.|
+
+### Example
+
+```json
+{
+  "id": "BBC-20251031-001",
+  "rouge_1": 0.46,
+  "rouge_l": 0.39,
+  "bert_f1": 0.87,
+  "bleu": 0.42,
+  "evaluated_at": "2025-11-12T11:40:00Z"
+}
+```
+
+**Question: Do we want human evaluation?**
+
+```json
+{
+"human_evaluation": {
+    "relevance": 4,
+    "fluency": 5,
+    "comments": "Summary captures key points and reads naturally."
+  }
+```
+
+---
 
 ## Data Transfer Mechanism / Integration
 
