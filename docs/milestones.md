@@ -21,7 +21,7 @@ News crawler - Preprocessing - Local LLM summarization - Output (via n8n workflo
 - Finalize pipeline base and repo structure ✅
 - Implement a mock pipeline. Process sample JSONs ✅
 - Real JSON samples ✅
-- Pipeline architecture ✅
+- Pipeline architecture (to be summarized into 1) 
 
 ---
 
