@@ -1,14 +1,25 @@
 ### Milestone 1 (Core Pipeline Demo)
-**Timeline: Nov 12 - 18 **
+**Timeline: Nov 12 - 18**
 **Goal: Deliver working local LLM pipeline + integrated n8n workflow**
+
+#### Terms
+- **SPL: Sub-Project Lead**
+- **TM1: Team Member 1**
+- ***TM2: Team Menmber 2**
+
+The LLM Processing Pipeline team will deliver a fully functional local summarization pipeline integrated 
+with preprocessing, mock LLM summarization, and an n8n workflow.
+
+- SPL: Oversees system integration, /summarize FastAPI endpoint, and full n8n workflow orchestration.
+
+- TM1: Develops and tests preprocessing components (cleaning, translation, chunking), validates multilingual support, and updates user documentation.
+
+- TM2: Implements summarization logic using the Hugging Face BART model, creates evaluation metric placeholders (ROUGE, BERTScore), and contributes to performance testing and reporting.
+
+The milestone deliverables include a working end-to-end pipeline (Input JSON - Preprocessing - Summarization - Output JSON), tested n8n workflow file (n8n_workflow.json) and updated README and run guide.
 
 #### Phase 1 - Nov 12 - 15: Core Pipeline Implementation (Preprocessing + Summarization)
 **Deliverable: End-to-end working pipeline on local machine**
-
-##### Terms
-**SPL: Sub-Project Lead**
-**TM1: Team Member 1**
-***TM2: Team Menmber 2**
 
 ##### SPL
 **Focus: System integration, endpoint logic, and team coordination**
@@ -61,7 +72,7 @@ chunk_text() — break long articles into segments
 | ----------------------------- | ---------------------------------------------------------------- |
 | Preprocessing → Summarization | TM1 shares cleaned text samples with TM2 for testing.            |
 | Summarizer → API              | SPL merges tested 'summarizer.py' into api_integration branch.   |
-| API → Frontend                | SPL finalizes output JSON schema and shares with frontend team. |
+| API → Frontend                | SPL finalizes output JSON schema and shares with frontend team.  |
 
 #### Phase 2 - Nov 16 - 18: n8n Integration + Workflow + testing
 **Deliverable: Core Pipeline Demo, functional and stable**
