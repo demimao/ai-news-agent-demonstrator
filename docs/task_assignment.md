@@ -18,6 +18,9 @@ with preprocessing, mock LLM summarization, and an n8n workflow.
 
 The milestone deliverables include a working end-to-end pipeline (Input JSON - Preprocessing - Summarization - Output JSON), tested n8n workflow file (n8n_workflow.json) and updated README and run guide.
 
+#### Important
+Each developer pushes independently and submits merge requests to `llm-pipeline` branch for review before merging. This is where the full pipeline will be tested.
+
 ---
 
 ### Phase 1: Core Pipeline Implementation (Preprocessing + Summarization) - Nov 12 - 15
@@ -141,6 +144,6 @@ Deliverable by Nov 18: evaluation summary and performance notes ready for presen
 | TM1    | `feature/preprocessing_module` / `feature/testing_and_docs` | `llm-pipeline` |      
 | TM2    | `feature/summarizer_module` / `feature/evaluation_logging`  | `llm-pipeline` |       
 
-Each developer pushes independently and submits merge requests for review before Nov 18.
+
 
 
