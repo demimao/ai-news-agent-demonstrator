@@ -18,7 +18,7 @@ with preprocessing, mock LLM summarization, and an n8n workflow.
 
 The milestone deliverables include a working end-to-end pipeline (Input JSON - Preprocessing - Summarization - Output JSON), tested n8n workflow file (n8n_workflow.json) and updated README and run guide.
 
-#### Phase 1 - Nov 12 - 15: Core Pipeline Implementation (Preprocessing + Summarization)
+#### Phase 1: Core Pipeline Implementation (Preprocessing + Summarization) - Nov 12 - 15
 **Deliverable: End-to-end working pipeline on local machine**
 
 ##### SPL
@@ -36,7 +36,7 @@ The milestone deliverables include a working end-to-end pipeline (Input JSON - P
 
 **Deliverable by Nov 15: working /summarize endpoint that successfully runs local JSON through the preprocessing + summarizer modules.**
 
-##### TM1 & SPL — Preprocessing
+##### TM1 & SPL: Preprocessing
 **Focus: Text cleaning, translation, and chunking**
 **Branch: feature/preprocessing_module**
 
@@ -53,7 +53,7 @@ chunk_text() — break long articles into segments
 
 **Deliverable by Nov 15: verified preprocessing functions producing clean, segmented text for LLM input.**
 
-##### TM2 & SPL — Summarization & Evaluation Prep
+##### TM2 & SPL: Summarization & Evaluation Prep
 **Focus: LLM summarization logic and metrics evaluation**
 **Branch: feature/summarizer_module**
 
@@ -74,7 +74,7 @@ chunk_text() — break long articles into segments
 | Summarizer → API              | SPL merges tested 'summarizer.py' into api_integration branch.   |
 | API → Frontend                | SPL finalizes output JSON schema and shares with frontend team.  |
 
-#### Phase 2 - Nov 16 - 18: n8n Integration + Workflow + testing
+#### Phase 2: n8n Integration + Workflow + testing - Nov 16 - 18
 **Deliverable: Core Pipeline Demo, functional and stable**
 
 ##### SPL
