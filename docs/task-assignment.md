@@ -1,4 +1,4 @@
-### Milestone 1 (Core Pipeline Demo)
+## Milestone 1 (Core Pipeline Demo)
 **Timeline: Nov 12 - 18**
 **Goal: Deliver working local LLM pipeline + integrated n8n workflow**
 
@@ -18,14 +18,16 @@ with preprocessing, mock LLM summarization, and an n8n workflow.
 
 The milestone deliverables include a working end-to-end pipeline (Input JSON - Preprocessing - Summarization - Output JSON), tested n8n workflow file (n8n_workflow.json) and updated README and run guide.
 
-#### Phase 1: Core Pipeline Implementation (Preprocessing + Summarization) - Nov 12 - 15
+---
+
+### Phase 1: Core Pipeline Implementation (Preprocessing + Summarization) - Nov 12 - 15
 **Deliverable: End-to-end working pipeline on local machine**
 
-##### SPL
+#### SPL
 **Focus: System integration, endpoint logic, and team coordination**
 **Branch: feature/api_integration**
 
-###### Tasks
+##### Tasks
 - Integrate all preprocessing + summarization modules into /summarize FastAPI route.
 - Set up proper imports, error handling, and output JSON schema.
 - Implement logging to pipeline.log and standardize log format.
@@ -36,11 +38,11 @@ The milestone deliverables include a working end-to-end pipeline (Input JSON - P
 
 **Deliverable by Nov 15: working /summarize endpoint that successfully runs local JSON through the preprocessing + summarizer modules.**
 
-##### TM1 & SPL: Preprocessing
+#### TM1 & SPL: Preprocessing
 **Focus: Text cleaning, translation, and chunking**
 **Branch: feature/preprocessing_module**
 
-###### Tasks
+##### Tasks
 - Implement and test:
 clean_text() — remove HTML, normalize spacing (BeautifulSoup4)
 detect_language() — using langdetect
@@ -53,11 +55,11 @@ chunk_text() — break long articles into segments
 
 **Deliverable by Nov 15: verified preprocessing functions producing clean, segmented text for LLM input.**
 
-##### TM2 & SPL: Summarization & Evaluation Prep
+#### TM2 & SPL: Summarization & Evaluation Prep
 **Focus: LLM summarization logic and metrics evaluation**
 **Branch: feature/summarizer_module**
 
-###### Tasks
+##### Tasks
 - Implement mock summarization using Hugging Face transformers (BART model).
 - Wrap model into summarizer.py with function summarize_text().
 - Add parameters for min_length, max_length, and sampling toggle.
@@ -65,7 +67,7 @@ chunk_text() — break long articles into segments
 - Create placeholder evaluation/metrics.py with functions compute_rouge(), compute_bertscore(), compute_bleu() (skeletons only).
 - Document usage examples for the API and summarizer module.
 
-**Deliverable by Nov 15: summarizer module producing valid summaries and ready to integrate with FastAPI.
+**Deliverable by Nov 15: summarizer module producing valid summaries and ready to integrate with FastAPI.**
 
 
 | Dependency                    | Coordination                                                     |
@@ -74,13 +76,15 @@ chunk_text() — break long articles into segments
 | Summarizer → API              | SPL merges tested 'summarizer.py' into api_integration branch.   |
 | API → Frontend                | SPL finalizes output JSON schema and shares with frontend team.  |
 
-#### Phase 2: n8n Integration + Workflow + testing - Nov 16 - 18
+---
+
+### Phase 2: n8n Integration + Workflow + testing - Nov 16 - 18
 **Deliverable: Core Pipeline Demo, functional and stable**
 
-##### SPL
+#### SPL
 **Branch: feature/integration_workflow**
 
-###### Tasks
+##### Tasks
 - Set up n8n workflow:
 1. HTTP Trigger → receives crawler data
 2. HTTP Request node → calls local FastAPI /summarize
@@ -93,10 +97,10 @@ chunk_text() — break long articles into segments
 
 **Deliverable by Nov 18: fully functional workflow file n8n_workflow.json + 1-minute demo scenario.**
 
-##### TM1 & SPL
+#### TM1 & SPL
 **Branch: feature/testing_and_docs**
 
-###### Tasks
+##### Tasks
 - Tune chunk size and verify that longer articles still summarize correctly.
 - Test pipeline performance on multilingual inputs (EN/DE).
 - Update and polish README.md (setup, usage, dependencies).
@@ -105,10 +109,10 @@ chunk_text() — break long articles into segments
 
 Deliverable by Nov 18: updated documentation and validated multilingual pipeline.
 
-##### TM2 & SPL
+#### TM2 & SPL
 **Branch: feature/evaluation_logging**
 
-###### Tasks
+##### Tasks
 - Implement evaluation test script using placeholder metrics (ROUGE, BERTScore, BLEU).
 - Log average scores for test samples in evaluation_results.json.
 - Test pipeline output in n8n environment for correct formatting.
