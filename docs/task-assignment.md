@@ -5,7 +5,7 @@
 #### Terms
 - **SPL: Sub-Project Lead**
 - **TM1: Team Member 1**
-- ***TM2: Team Menmber 2**
+- **TM2: Team Menmber 2**
 
 The LLM Processing Pipeline team will deliver a fully functional local summarization pipeline integrated 
 with preprocessing, mock LLM summarization, and an n8n workflow.
@@ -53,7 +53,7 @@ chunk_text() — break long articles into segments
 
 **Deliverable by Nov 15: verified preprocessing functions producing clean, segmented text for LLM input.**
 
-#### TM2 & SPL — Summarization & Evaluation Prep
+##### TM2 & SPL — Summarization & Evaluation Prep
 **Focus: LLM summarization logic and metrics evaluation**
 **Branch: feature/summarizer_module**
 
@@ -94,7 +94,7 @@ chunk_text() — break long articles into segments
 **Deliverable by Nov 18: fully functional workflow file n8n_workflow.json + 1-minute demo scenario.**
 
 ##### TM1 & SPL
-**Branch: feature/testing_and_docs**#
+**Branch: feature/testing_and_docs**
 
 ###### Tasks
 - Tune chunk size and verify that longer articles still summarize correctly.
@@ -106,7 +106,7 @@ chunk_text() — break long articles into segments
 Deliverable by Nov 18: updated documentation and validated multilingual pipeline.
 
 ##### TM2 & SPL
-**Branch: feature/evaluation_logging**#
+**Branch: feature/evaluation_logging**
 
 ###### Tasks
 - Implement evaluation test script using placeholder metrics (ROUGE, BERTScore, BLEU).
