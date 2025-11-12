@@ -117,6 +117,7 @@ It outputs a structured JSON file containing quantitative quality metrics and op
 | `rouge_l` | float | ROUGE-L score. Measures longest common subsequence overlap, capturing fluency and structure.|
 | `bert_f1` | float | BERTScore F1. Captures semantic similarity using transformer embeddings.|
 | `bleu` | float (optional for bilingual runs) | BLEU score. Precision-based metric, useful for multilingual or translation evaluation.|
+| `language` | string | Language of the evaluation sample (e.g., “en” or “de”). |
 | `evaluated_at` | string (ISO 8601) | Timestamp when the evaluation metrics were computed.|
 
 ### Example
