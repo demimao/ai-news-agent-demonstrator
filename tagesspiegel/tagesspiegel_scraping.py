@@ -48,24 +48,23 @@ def check_article_existence(link):
 def get_all_articles_content():
     outlet = "https://tagesspiegel.de"
     article_references = scrape_article_links()
-    with open('articles.json','w', encoding='utf-8') as file:
-        counter = 0
-        articles = []
-        try:
-            for link in article_references:
-                link = outlet+link
-                if not check_article_existence(link):
-                    content,published_at,title = scrape_article(link)
-                    retrieved_at = str(date.today())
-                    id=f'Tagesspiegel-{published_at}-{counter}'
-                    article = Article_object(id, "Tagesspiegel", link, title, content, "de", published_at, retrieved_at)
-                    article = article.create_json_item()
-                    articles.append(article)
-                    counter+=1
-                else:
-                    pass
-            return articles
-        except requests.exceptions.ConnectionError:
-            return articles
+    counter = 0
+    articles = []
+    try:
+        for link in article_references:
+            link = outlet+link
+            if not check_article_existence(link):
+                content,published_at,title = scrape_article(link)
+                retrieved_at = str(date.today())
+                id=f'Tagesspiegel-{published_at}-{counter}'
+                article = Article_object(id, "Tagesspiegel", link, title, content, "de", published_at, retrieved_at)
+                article = article.create_json_item()
+                articles.append(article)
+                counter+=1
+            else:
+                pass
+        return articles
+    except requests.exceptions.ConnectionError:
+        return articles
 
 

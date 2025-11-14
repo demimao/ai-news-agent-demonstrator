@@ -24,6 +24,7 @@ class Article_object:
 class RSS():
     bbc_rss = "https://feeds.bbci.co.uk/news/rss.xml"
     ny_rss = "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
+    bild_rss = "https://www.bild.de/feed/alles.xml"
     #reuters_rss = "https://ir.thomsonreuters.com/rss/news-releases.xml" 
-    rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss), ]
+    rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
 
