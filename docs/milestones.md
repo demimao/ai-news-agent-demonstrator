@@ -101,3 +101,22 @@ This is the groundwork that all later stages depend on.
 Now that the FastAPI pipeline runs, we can start connecting the real data flow from the crawler, 
 and gradually add AI summarization and translation features.
 
+
+#### Some notes for next milestones
+**Milestone 2**
+- Model LLaMa 3
+- clustering per topic
+- multilingual summarization
+- real-time “last 24 hours” filtering
+- category filtering
+- keyword filtering
+- evaluation of summary quality
+- backend → frontend integration
+
+**Milestone 3**
+- weighting
+- duplicate detection
+- better ranking
+- entity-based scoring
+- faster inference (Ollama + quantized LLaMA 3)
+- optimization for response time under “1000-word limit”
