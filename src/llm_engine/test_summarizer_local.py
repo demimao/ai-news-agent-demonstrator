@@ -55,7 +55,7 @@ def test_multiple_articles(data, n=3):
 
 if __name__ == "__main__":
     # Adjust this path if needed
-    dataset_path = "../../data/input/crawl_0_0.json"
+    dataset_path = "../data/input/crawl_0_0.json"
 
     print("Loading dataset...")
     data = load_dataset(dataset_path)
