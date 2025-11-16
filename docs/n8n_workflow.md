@@ -161,11 +161,11 @@ Where data may be stored:
 
 ## **2.7 Where can human intervention occur?**
 
-* Manually trigger a re-run in n8n
-* Adjust filter parameters
-* Modify prompt template (Milestone 2/3)
-* Debug failed runs
-* Re-generate summaries with new settings
+    * Manually trigger a re-run in n8n
+    * Adjust filter parameters
+    * Modify prompt template (Milestone 2/3)
+    * Debug failed runs
+    * Re-generate summaries with new settings
 
 ---
 
@@ -315,22 +315,22 @@ Frontend backend endpoint not reachable.
 
 ### **Invalid JSON from LLM**
 
-→ FastAPI always returns valid JSON via Pydantic
-→ If `error` field exists, n8n logs and stops
+* FastAPI always returns valid JSON via Pydantic
+* If `error` field exists, n8n logs and stops
 
 ### **Empty or extremely short summary**
 
-→ Try one retry
-→ If still empty → mark as failed
+* Try one retry
+* If still empty → mark as failed
 
 ### **Input too large**
 
-→ Cap article count (e.g. max 100)
-→ Use only most recent subset
+* Cap article count (e.g. max 100)
+* Use only most recent subset
 
 ### **Contradictory or hallucinated content**
 
-→ Milestone 2: Optional second LLM verification pass
+* Milestone 2: Optional second LLM verification pass
 
 ---
 
