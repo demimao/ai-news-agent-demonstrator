@@ -1,11 +1,3 @@
-Below is a **clean, structured, production-ready `.md` file** you can paste directly into:
-
-`docs/n8n_workflow.md`
-or
-send to the **n8n team** as your official workflow description.
-
----
-
 # **n8n Workflow Specification – From Articles to Mega-Summary**
 
 This document explains **how data flows** from the crawler → n8n → LLM pipeline → frontend.
@@ -91,9 +83,30 @@ The LLM pipeline internally constructs automated prompting:
 
 n8n passes the **articles + filters**, not a natural-language prompt.
 
+* n8n creates a request_id (e.g. summary_batch_2025-11-12T15:30Z).
+* It wraps the filtered articles and filters into this structure:
+
+```json
+{
+  "request_id": "summary_batch_2025-11-12T15:30Z",
+  "filter": {
+    "time_window": "last_24_hours",
+    "category": "politics",
+    "keywords": ["election", "vote"]
+  },
+  "options": {
+    "style_version": "neutral", 
+    "sentiment_target": "none"
+  },
+  "articles": [ … article objects …]
+}
+```
+
+**HTTP Request node -> POST /summarize_batch on our FastAPI service.**
+
 ---
 
-## **2.4 What transformations occur in the LLM pipeline?**
+## **2.4 What transformations occur in the LLM pipeline? (not inside n8n)**
 
 Sequence of transformations:
 
@@ -137,11 +150,16 @@ Where data may be stored:
 | Chunk summaries           | Optional            | In-memory only (Milestone 1), file storage Milestone 2 |
 | Final mega-summary        | Yes                 | `/data/output/` or DB                                  |
 | Failed runs               | Yes                 | `/data/output/failed/` or DB                           |
-| Prompt version / metadata | Optional            | Milestone 2                                            |
 
 ---
 
-## **2.6 Where can human intervention occur?**
+## **2.6 This repeats every < 5 minutes**
+   * New articles come in from the crawler.
+   * n8n re-runs the workflow with updated time windows.
+   * Summaries get refreshed automatically.
+
+
+## **2.7 Where can human intervention occur?**
 
 * Manually trigger a re-run in n8n
 * Adjust filter parameters
@@ -157,7 +175,7 @@ Below is the full list needed by the n8n team.
 
 ---
 
-### **Step 1 — Trigger (n8n)**
+### **Step 1:  Trigger (n8n)**
 
 **Input:**
 Nothing (Cron or manual trigger)
@@ -172,10 +190,11 @@ Current timestamp (`now`)
 
 ---
 
-### **Step 2 — Fetch Articles**
+### **Step 2: Fetch Articles**
 
 **Input:**
 
+* Current timestamp (now)
 * Time window (e.g., last 5 minutes)
 * Optional filters: category, keywords, language
 
@@ -183,20 +202,34 @@ Current timestamp (`now`)
 
 * Array of article JSONs
 
+Array of article JSONs, each like:
+
+```json
+ {
+  "id": "BBC-2025-001",
+  "title": "Article title",
+  "body": "Full text...",
+  "language": "en",
+  "source": "BBC",
+  "published_at": "2025-11-12T12:31Z"
+}
+```
+
 **Possible Problems:**
 
-* Crawler storage unavailable
-* No articles found
+* Crawler storage unavailable (network/DB eror)
+* No new articles found in that time window
 * Missing fields like `body` or `title`
 
 ---
 
-### **Step 3 — Prepare Batch Request**
+### **Step 3: Prepare Batch Request**
 
 **Input:**
 
 * Article array
 * Filters
+* Style and sentiment options (if provided)
 * Timestamp
 
 **Output:**
@@ -222,7 +255,7 @@ JSON to send to LLM:
 
 ---
 
-### **Step 4 — Call LLM FastAPI**
+### **Step 4: Call LLM FastAPI**
 
 **Input:**
 Batch JSON
@@ -233,25 +266,48 @@ Final summary JSON or error JSON
 **Possible Problems:**
 
 * Timeout
-* Server unavailable
-* Validation error
+* 500 error from FastAPI.
+* Invalid JSON response (should not happen if backend uses Pydantic).
+
 
 ---
 
-### **Step 5 — Store & Forward**
+### **Step 5: Inside FastAPI - Preprocess & Summarize**
+(This is mostly for understanding. n8n doesn’t implement this, but needs to know the flow.)
+
 
 **Input:**
-LLM summary JSON
+Batch LLM Summzary JSON from n8n (request_id, filter, options, articles).
 
-**Output:**
+**Processing sequence (simplified):**
+* Clean each article text (remove HTML, normalize spacing).
+* Detect language; translate if needed.
+* Concatenate relevant article texts (or group/cluster if implemented later).
+* Chunk into segments (~400–500 tokens, with overlap).
+* Summarize each chunk using BART.
+* Summarize the chunk summaries into one final_summary.
+* Attach metadata (model, article_count, processed_at).
 
+**Output (returned to n8n):**
 * File in `/data/output/summary_<request_id>.json`
-* Optional: forward to frontend backend
 
 **Possible Problems:**
 
-* File write error
-* Frontend backend unavailable
+* Input too large - maybe we will cap the number of articles / characters.
+* LLM model error (out of memory, etc.).
+* Unexpected characters/encodings in article text.
+
+### **Step 6: Store & Forward (n8n)**
+**Input:**
+LLM summary JSON (response from FastAPI).
+
+**Output:**
+Saved summary: /data/output/summary_<request_id>.json or in a DB.
+Forwarded summary to frontend backend via HTTP (optional).
+
+**Possible problems:**
+File write or DB insert fails.
+Frontend backend endpoint not reachable.
 
 ---
 
@@ -280,7 +336,7 @@ LLM summary JSON
 
 # **5. What to Save and Where**
 
-### **Must Save (Milestone 1)**
+### **Per batch (for each request_id) : Must Save (Milestone 1)**
 
 * Final mega-summary JSON
 * Request metadata
@@ -291,17 +347,51 @@ LLM summary JSON
 Stored in:
 `/data/output/summary_<request_id>.json`
 
-### **Should Save (Milestone 2)**
+```json
+ {
+  "request_id": "...",
+  "filters_used": { ... },
+  "article_count": 12,
+  "final_summary": "...",
+  "chunk_summaries": [ ... ],
+  "model": "bart-large-cnn",
+  "language": "en",
+  "processed_at": "...",
+  "evaluation": { ... optional later ... }
+}
+```
+
+### **For LLM runs (optional advanced logging): Should Save (Milestone 2)**
 
 * Chunk summaries
-* Runtime logs
+* Runtime logs, runtime_ms (duration)
 * LLM attempts (retry info)
 * Prompt version used
 * Evaluation metrics (coherence, coverage, etc.)
 
-### **Save failures in:**
+You can store these in:
+* a log file (pipeline.log)
+* or a DB table (llm_runs).
 
-`/data/output/failed/`
+### **Invalid or failed runs**
+Save failures in a seperate folder:
+`/data/output/failed/summary_<request_id>.json`
+
+Store:
+* request_id
+* error message
+* timestamp
+* filter info
+So you can debug or re-run later.
+
+### **History and Latest**
+We want history, not just the latest.
+
+The frontend can choose to display “latest”, but system should keep past summaries for:
+* debugging
+* evaluation
+* research
+
 
 ---
 
@@ -337,9 +427,10 @@ n8n should provide:
 
 * A **Manual Trigger** workflow with:
 
-  * Custom time window
-  * Custom filters
+  * Custom time window (1h, 24h, custom))
+  * Custom filters (category, keywords)
   * Custom style (neutral, formal, brief, analytic)
+
 * Ability to:
 
   * Re-run last LLM merge step
@@ -354,7 +445,7 @@ This is critical for debugging and demos.
 
 These can be discussed with backend / crawler:
 
-1. **How should n8n retrieve articles?**
+1. **How would n8n retrieve articles?**
 
    * HTTP endpoint?
    * Direct DB query?
@@ -371,7 +462,6 @@ These can be discussed with backend / crawler:
 
 4. **Severity of failures**
 
-   * Should n8n alert someone?
    * Slack/email notifications?
 
 ---
