@@ -106,7 +106,7 @@ Sequence of transformations:
 2. **Language Handling**
 
    * detect EN/DE
-   * translate if needed (EN↔DE)
+   * translate if needed (EN<->DE)
 
 3. **Chunking**
 
@@ -369,17 +369,7 @@ These can be discussed with backend / crawler:
    * Is < 5 seconds required?
    * < 10 seconds acceptable?
 
-4. **Multilingual behavior**
-
-   * Should summary always be in EN?
-   * Or match user selection?
-
-5. **Frontend needs**
-
-   * Do they need a list of chunk summaries?
-   * Or only final mega-summary?
-
-6. **Severity of failures**
+4. **Severity of failures**
 
    * Should n8n alert someone?
    * Slack/email notifications?
