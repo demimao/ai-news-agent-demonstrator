@@ -39,8 +39,14 @@ def load_all_articles(input_dir: Union[str, Path]) -> List[str]:
     List[str]
         A list containing article texts for all articles found.
     """
-    input_dir = Path(input_dir)
-    json_files = sorted(input_dir.glob("*.json"))
+
+    input_path = Path(input_dir)
+
+    # If a file is provided, wrap it into a list and process only that file
+    if input_path.is_file():
+        json_files = [input_path]
+    else:
+        json_files = sorted(input_path.glob("*.json"))
 
     if not json_files:
         raise FileNotFoundError(f"No JSON files found in {input_dir}")
@@ -160,11 +166,11 @@ def run_summarizer_demo(
 if __name__ == "__main__":
     # Path is relative to this file: src/llm_engine/test_summarizer_local.py
     # ../../data/input points to the data/input directory in the project root.
-    input_dir = Path(__file__).resolve().parents[2] / "data" / "input"
+    input_dir = Path(__file__).resolve().parents[2] / "data" / "input" / "articles.json"
 
     # Define number of articles to summarize for this demo
     run_summarizer_demo(
         input_dir=input_dir,
-        max_articles=20,
+        max_articles=5,
         use_hierarchical=True,
     )

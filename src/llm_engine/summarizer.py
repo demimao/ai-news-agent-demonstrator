@@ -210,7 +210,7 @@ def hierarchical_summarize(
     return final_summary      
 
 def hierarchical_summarize_summaries(
-    summaries: list[str],
+    summaries: List[str],
     max_words: int = 300,
     overlap_words: int = 50,
     final_min_length: int = 50,
