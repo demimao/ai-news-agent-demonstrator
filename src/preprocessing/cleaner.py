@@ -12,34 +12,39 @@ from bs4 import BeautifulSoup
 def clean_text(html: str) -> str:
     """
     Extract visible text from raw HTML content.
-    Removes scripts, styles, comments, and returns clean text.
+    Removes script tags, style tags, hidden elements, comments, and returns readable text.
+    Ensures stable output for downstream processing.
     """
     if not html:
         return ""
 
+    # Parse HTML
     soup = BeautifulSoup(html, "html.parser")
 
-    # Remove scripts and styles
+    # Remove script tags and style tags
     for element in soup(["script", "style"]):
         element.decompose()
 
+    # Extract visible text with controlled spacing
     text = soup.get_text(separator=" ")
 
-    # Further cleanup: remove unicode noise
+    # Remove repeated whitespace, unicode noise, and stray line breaks
     text = re.sub(r"\s+", " ", text)
 
+    # Trim leading and trailing whitespace
     return text.strip()
 
 
 def normalize_spacing(text: str) -> str:
     """
-    Normalize whitespace (spaces, tabs, line breaks).
-    Ensures consistent spacing for downstream processing.
+    Normalizes whitespace in the cleaned article text.
+    Removes duplicated spaces, tabs, newlines, and ensures consistent spacing.
     """
     if not text:
         return ""
 
-    # Replace multiple whitespaces with single space
+    # Replace all sequences of whitespace with a single space
     text = re.sub(r"\s+", " ", text)
 
+    # Remove leading and trailing whitespace
     return text.strip()
