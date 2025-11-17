@@ -1,11 +1,16 @@
 """
 main.py
 ========
-This module initializes the FastAPI application for the LLM Processing Pipeline. 
-It exposes REST/HTTP endpoints such as `/summarize` for receiving article data,
-triggering preprocessing, summarization, and postprocessing steps,
-and returning structured JSON output for downstream systems (e.g., n8n, frontend).
-This is used to test data exchange and integration before the AI model is added
+Initializes FastAPI for the LLM Processing Pipeline.
+
+This service exposes the /summarize_batch endpoint, which:
+- Accepts a batch of articles from n8n or the crawler
+- Cleans HTML/content
+- Performs language detection + optional translation
+- Runs hierarchical summarization over all articles
+- Returns a structured JSON multi-article summary
+
+Used for Milestone 1 integration testing.
 """
 
 from fastapi import FastAPI
@@ -16,13 +21,19 @@ from datetime import datetime
 # Initialize FastAPI app
 app = FastAPI(title="LLM Processing Pipeline API")
 
+# ------------------------------
+# Imports from internal modules
+# ------------------------------
 from preprocessing.cleaner import clean_text, normalize_spacing
 from preprocessing.language_detect import detect_language
 from preprocessing.translate import translate_text
 from llm_engine.summarizer import hierarchical_summarize
 
-# Represents a single article received from the crawler.
-# The LLM pipeline will clean, translate (if required), and summarize these.
+
+# ------------------------------
+# Pydantic Models
+# ------------------------------
+
 class Article(BaseModel):
     id: str
     title: str
@@ -31,56 +42,56 @@ class Article(BaseModel):
     source: Optional[str] = None
     published_at: Optional[str] = None
 
-# Represents a batch summarization request sent by n8n.
-# It contains filters, a request_id, and an array of articles.
+
 class BatchRequest(BaseModel):
     request_id: str
-    filters_used: dict # The frontend/n8n filters applied (24h, politics, etc.)
-    articles: List[Article] # Array of Article objects
+    filters_used: dict
+    articles: List[Article]
 
-# Define expected input format
-class Article(BaseModel):
-    id: str
-    title: str
-    body: str
-    language: str
 
-# Define POST endpoint for summarization
+# ------------------------------
+# Batch Summarization Endpoint
+# ------------------------------
+
 @app.post("/summarize_batch")
 def summarize_batch(payload: BatchRequest):
-    # Main endpoint for batch summarization.
-    # This is what n8n will call every 5 minutes.
-    
-    # Preprocessing - clean every article's body text
+    """
+    Endpoint called by n8n every ~5 minutes.
+    Processes multiple articles → merged mega-summary.
+    """
+
     cleaned_articles = []
 
     for art in payload.articles:
-        # Remove any leftover HTML, normalize spacing, etc.
-        cleaned = clean_text(art.body)
 
-        # Optional: translate German - English BEFORE summarizing
-        # if art.language != "en":
-        #     cleaned = translate_to_english(cleaned)
+        # STEP 1 — Clean HTML + normalize text
+        cleaned_body = clean_text(art.body)
 
-        cleaned_articles.append(cleaned)
+        # STEP 2 — Detect language and translate if needed
+        # (Milestone 1 uses mock translator, MarianMT added in Milestone 2)
+        detected = detect_language(cleaned_body)
 
-    # Combine articles into a single long input text
-    # The LLM will summarize all articles together
+        if detected != "en":
+            cleaned_body = translate_text(cleaned_body, target_language="en")
+
+        # STEP 3 — Include title to improve summarization context
+        title_prefix = f"{art.title}. " if art.title else ""
+        cleaned_articles.append(title_prefix + cleaned_body)
+
+    # STEP 4 — Join all articles into one large document
     combined_text = " ".join(cleaned_articles)
 
-    # Run hierarchical summarization
-    # This handles chunking + summarizing each chunk,
-    # then summarizing the partial summaries.
+    # STEP 5 — Hierarchical summarization
     final_summary = hierarchical_summarize(combined_text)
 
-    # Build response JSON for frontend/backend/n8n
+    # STEP 6 — Build response JSON for frontend/n8n/backend
     return {
         "request_id": payload.request_id,
-        "summary_type": "batch_summary",              # indicates this is a merged multi-article summary
+        "summary_type": "batch_summary",
         "filters_used": payload.filters_used,
         "article_count": len(payload.articles),
-        "model": "bart-large-cnn",                    # model metadata for reproducibility
-        "language": "en",                             # output language
-        "final_summary": final_summary,               # the merged mega-summary
-        "processed_at": datetime.utcnow().isoformat() # timestamp for logs
+        "model": "bart-large-cnn",
+        "language": "en",
+        "final_summary": final_summary,
+        "processed_at": datetime.utcnow().isoformat()
     }

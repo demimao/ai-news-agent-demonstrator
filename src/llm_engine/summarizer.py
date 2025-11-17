@@ -24,6 +24,8 @@ def _get_summarization_pipeline(
     # device: -1=CPU, 0=GPU
     device: int = -1,
 ):
+    
+    
     """
     Lazily initialize and return the Hugging Face summarization pipeline.
 
@@ -42,8 +44,15 @@ def _get_summarization_pipeline(
             task="summarization",
             model=model_name,
             tokenizer=model_name,
-            device=device,
+            device=device,    # Force CPU
+            framework="pt",   # Force PyTorch
+            # Prevent transformer auto-optimizations
+            use_fast=False,   # Avoid fast tokenizers triggering meta loads
+            torch_dtype="auto",  # prevents fp16 on CPU
+            device_map=None, # disables sharding / meta tensors
         )
+
+
     return _summarization_pipeline
 
 
