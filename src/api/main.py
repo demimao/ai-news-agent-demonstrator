@@ -67,11 +67,15 @@ def summarize_batch(payload: BatchRequest):
         # STEP 1 — Clean HTML + normalize text
         cleaned_body = clean_text(art.body)
 
+        # Normalize multiple spaces/newlines after cleaning
+        cleaned_body = normalize_spacing(cleaned_body)
+
         # STEP 2 — Detect language and translate if needed
         # (Milestone 1 uses mock translator, MarianMT added in Milestone 2)
-        detected = detect_language(cleaned_body)
+        # detected = detect_language(cleaned_body)
 
-        if detected != "en":
+        # if detected != "en":
+        if art.language != "en":
             cleaned_body = translate_text(cleaned_body, target_language="en")
 
         # STEP 3 — Include title to improve summarization context
