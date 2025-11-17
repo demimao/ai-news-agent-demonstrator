@@ -173,3 +173,30 @@ def hierarchical_summarize(
     combined = " ".join(partial_summaries)
     final_summary = summarize_text(combined)
     return final_summary      
+
+def summarize_summaries(
+    summaries: list[str],
+    # The length of the mega-summary
+    min_length: int = 50,
+    max_length: int = 500,
+    **kwargs
+) -> str:
+    """
+    Take a list of per-article summaries and collapse them into
+    one mega-summary using the BART-based summarize_text().
+    """
+    if not summaries:
+        return ""
+
+    # Combine all summaries into one text
+    combined = " ".join(summaries)
+
+    # Use your existing BART wrapper
+    mega_summary = summarize_text(
+        combined,
+        min_length=min_length,
+        max_length=max_length,
+        **kwargs
+    )
+
+    return mega_summary

@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 from typing import Union, List
 
-from summarizer import summarize_text, hierarchical_summarize
+from summarizer import summarize_text, hierarchical_summarize, summarize_summaries
 
 
 def load_all_articles(input_dir: Union[str, Path]) -> List[str]:
@@ -134,6 +134,9 @@ def run_summarizer_demo(
     num_to_process = min(max_articles, len(articles))
     print(f"\n=== Running summarization demo on {num_to_process} article(s) ===\n")
 
+    # NEW: collect per-article summaries
+    article_summaries: List[str] = []
+
     for idx, article in enumerate(articles[:num_to_process]):
         print(f"\n########## ARTICLE {idx + 1} ##########\n")
 
@@ -151,15 +154,30 @@ def run_summarizer_demo(
         print(summary)
         print("\n" + "=" * 80 + "\n")
 
+        # NEW: store the summary for mega-summary later
+        article_summaries.append(summary)
+
+    # NEW: after processing all articles, create one mega-summary
+    print("\n\n########## MEGA SUMMARY OVER ALL ARTICLES ##########\n")
+    mega_summary = summarize_summaries(
+        article_summaries,
+        min_length=50,   # you can tweak these
+        max_length=200,  # depends on how long you want the global summary
+    )
+    print(mega_summary)
+    print(f"The length of the mega-summary is {len(mega_summary.split())} words.")
+    print("\n" + "#" * 80 + "\n")
+
+
 
 if __name__ == "__main__":
     # Path is relative to this file: src/llm_engine/test_summarizer_local.py
     # ../../data/input points to the data/input directory in the project root.
     input_dir = Path(__file__).resolve().parents[2] / "data" / "input"
 
-    # Run demo on first 3 articles using hierarchical summarization
+    # Define number of articles to summarize for this demo
     run_summarizer_demo(
         input_dir=input_dir,
-        max_articles=3,
+        max_articles=8,
         use_hierarchical=True,
     )
