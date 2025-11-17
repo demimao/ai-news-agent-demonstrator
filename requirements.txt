@@ -19,21 +19,10 @@ regex
 sentencepiece
 sacremoses
 protobuf
-# MarianMT models are part of transformers
-
-# Evaluation
-rouge-score
-bert-score
 
 # Utilities
 requests
 python-dotenv
-
-# for monitoring & logging
-prometheus-client
-
-# Optional: for monitoring & logging
-prometheus-client
 
 #docker
 #pydantic
