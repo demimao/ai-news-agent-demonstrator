@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 from typing import Union, List
 
-from summarizer import summarize_text, hierarchical_summarize, summarize_summaries
+from summarizer import summarize_text, hierarchical_summarize, hierarchical_summarize_summaries
 
 
 def load_all_articles(input_dir: Union[str, Path]) -> List[str]:
@@ -112,19 +112,6 @@ def run_summarizer_demo(
     max_articles: int = 3,
     use_hierarchical: bool = True,
 ) -> None:
-    """
-    Load articles from data/input and run the summarizer on a subset.
-
-    Parameters
-    ----------
-    input_dir : str | Path
-        Directory containing JSON input files.
-    max_articles : int
-        Number of articles to summarize for this demo.
-    use_hierarchical : bool
-        If True, use hierarchical_summarize() for each article.
-        If False, use summarize_text() directly.
-    """
     articles = load_all_articles(input_dir)
 
     if not articles:
@@ -134,7 +121,6 @@ def run_summarizer_demo(
     num_to_process = min(max_articles, len(articles))
     print(f"\n=== Running summarization demo on {num_to_process} article(s) ===\n")
 
-    # NEW: collect per-article summaries
     article_summaries: List[str] = []
 
     for idx, article in enumerate(articles[:num_to_process]):
@@ -154,19 +140,20 @@ def run_summarizer_demo(
         print(summary)
         print("\n" + "=" * 80 + "\n")
 
-        # NEW: store the summary for mega-summary later
         article_summaries.append(summary)
 
-    # NEW: after processing all articles, create one mega-summary
+    # Mega summary over all per-article summaries (hierarchical to avoid token limits)
     print("\n\n########## MEGA SUMMARY OVER ALL ARTICLES ##########\n")
-    mega_summary = summarize_summaries(
+    mega_summary = hierarchical_summarize_summaries(
         article_summaries,
-        min_length=50,   # you can tweak these
-        max_length=200,  # depends on how long you want the global summary
+        max_words=300,         # how big each chunk of combined summaries is (in words)
+        overlap_words=50,      # overlap between chunks for context
+        final_min_length=80,   # length of final mega summary (tokens)
+        final_max_length=250,
     )
     print(mega_summary)
-    print(f"The length of the mega-summary is {len(mega_summary.split())} words.")
     print("\n" + "#" * 80 + "\n")
+
 
 
 
@@ -178,6 +165,6 @@ if __name__ == "__main__":
     # Define number of articles to summarize for this demo
     run_summarizer_demo(
         input_dir=input_dir,
-        max_articles=8,
+        max_articles=20,
         use_hierarchical=True,
     )

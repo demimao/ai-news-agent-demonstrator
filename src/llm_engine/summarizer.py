@@ -2,11 +2,11 @@
 summarizer.py
 ========
 This module implements the LLM-based summarization component using a
-pre-trained BART model from Hugging Face. It provides a single function,
-`summarize_text()`, which generates summaries for cleaned article text and
-supports configurable parameters such as `min_length`, `max_length`, and
-`do_sample`. The model is loaded lazily for efficiency. This module serves as
-the core summarization logic and integrates with the pipeline and API.
+pre-trained BART model from Hugging Face. It provides summarization functions,
+which generates summaries for cleaned article text and supports configurable 
+parameters such as `min_length`, `max_length`, and `do_sample`. The model is 
+loaded lazily for efficiency. This module serves as the core summarization logic 
+and integrates with the pipeline and API.
 """
 
 from typing import Union, List, Dict, Any, Optional
@@ -59,6 +59,10 @@ def summarize_text(
     """
     Summarize a single cleaned article text or a list of texts.
 
+    This version is SAFEGUARDED against overly long inputs by truncating
+    the input at the TOKEN level before calling the BART model, so we
+    don't hit position embedding IndexError.
+
     Parameters
     ----------
     text : str | List[str]
@@ -88,15 +92,37 @@ def summarize_text(
             return ""
     else:
         if not text:
-            return [] 
+            return []
 
-    # Load BART summarization model
+    # Load BART summarization model / pipeline
     pipe = _get_summarization_pipeline(model_name=model_name, device=device)
+    tokenizer = pipe.tokenizer
+
+    # -------- HARD TOKEN-LIMIT SAFETY LAYER --------
+    # BART (facebook/bart-large-cnn) supports up to 1024 tokens.
+    # We use a slightly smaller limit as a safety margin.
+    MAX_INPUT_TOKENS = 900
+
+    def _truncate_to_tokens(s: str) -> str:
+        # Encode without special tokens so we control exactly how many go in
+        token_ids = tokenizer.encode(s, truncation=False, add_special_tokens=False)
+        if len(token_ids) > MAX_INPUT_TOKENS:
+            token_ids = token_ids[:MAX_INPUT_TOKENS]
+        # Decode back to string; skip_special_tokens=True to be safe
+        return tokenizer.decode(token_ids, skip_special_tokens=True)
+
+    if isinstance(text, str):
+        text = _truncate_to_tokens(text)
+    else:
+        text = [_truncate_to_tokens(t) for t in text]
+    # ------------------------------------------------
 
     params: Dict[str, Any] = {
         "min_length": min_length,
         "max_length": max_length,
         "do_sample": do_sample,
+        # keep truncation=True as an extra safeguard, though we already truncated
+        "truncation": True,
     }
     params.update(generate_kwargs)
 
@@ -117,7 +143,7 @@ Overlap helps to keep some context between chunks
 """
 def chunk_text(
     text: str,
-    max_words: int = 400,
+    max_words: int = 300,
     overlap_words: int = 50 
 ) -> List[str]:  
     words = text.split()
@@ -174,29 +200,36 @@ def hierarchical_summarize(
     final_summary = summarize_text(combined)
     return final_summary      
 
-def summarize_summaries(
+def hierarchical_summarize_summaries(
     summaries: list[str],
-    # The length of the mega-summary
-    min_length: int = 50,
-    max_length: int = 500,
-    **kwargs
+    max_words: int = 300,
+    overlap_words: int = 50,
+    final_min_length: int = 50,
+    final_max_length: int = 200,
 ) -> str:
-    """
-    Take a list of per-article summaries and collapse them into
-    one mega-summary using the BART-based summarize_text().
-    """
     if not summaries:
         return ""
 
-    # Combine all summaries into one text
     combined = " ".join(summaries)
 
-    # Use your existing BART wrapper
-    mega_summary = summarize_text(
-        combined,
-        min_length=min_length,
-        max_length=max_length,
-        **kwargs
-    )
+    # 1) Chunk the combined summaries by words (to stay under BART's input limit)
+    chunks = chunk_text(combined, max_words=max_words, overlap_words=overlap_words)
 
-    return mega_summary
+    partial = []
+    for ch in chunks:
+        s = summarize_text(ch)  # 30–120 tokens each
+        partial.append(s)
+
+    # 2) If only one chunk, we're done
+    if len(partial) == 1:
+        return partial[0]
+
+    # 3) Summarize the summaries of summaries
+    final_text = " ".join(partial)
+    mega = summarize_text(
+        final_text,
+        min_length=final_min_length,
+        max_length=final_max_length,
+    )
+    return mega
+
