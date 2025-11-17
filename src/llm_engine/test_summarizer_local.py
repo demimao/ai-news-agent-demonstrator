@@ -12,11 +12,20 @@ The goal is to mimic a normal pipeline step:
 This script is for development and debugging only and is not part of the API
 or production pipeline.
 """
+import sys
+from pathlib import Path
+
+# Ensure project root/src is on the import path
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT / "src"))
 
 import json
 from pathlib import Path
 from typing import Union, List
-
+#from langdetect import detect, DetectorFactory
+from preprocessing.language_detect import detect_language
+from preprocessing.translate import translate_text
+from preprocessing.cleaner import clean_text
 from summarizer import summarize_text, hierarchical_summarize, hierarchical_summarize_summaries
 
 
@@ -135,6 +144,41 @@ def run_summarizer_demo(
         print(">>> ORIGINAL (first 400 chars):")
         print(article[:400], "...\n")
 
+        # clean HTML and spacing
+        article = clean_text(article)
+        print(">>> Cleaned article length:", len(article))
+
+        # Simple heuristic detection (langdetect unreliable)
+        # def heuristic_detect(text):
+        #     german_keywords = [" der ", " die ", " das ", " nicht ", " ist ", " aber ", " mit "]
+        #     score = sum(1 for kw in german_keywords if kw in text.lower())
+        #     return "de" if score >= 2 else "en"
+
+        # detected_lang = heuristic_detect(article)
+        # print(">>> Heuristic language detection:", detected_lang)
+
+        # # Translate if German
+        # if detected_lang == "de":
+        #     print(">>> Translating (DE → EN)...")
+        #     article = translate_text(article, target_language="en")
+        # else:
+        #     print(">>> No translation needed.")
+
+        # detect language
+        try:
+            detected_lang = detect_language(article)
+        except Exception:
+            detected_lang = "unknown"
+
+        # print(f">>> Detected language: {detected_lang}")
+
+        # translate if not English
+        if detected_lang != "en":
+            print(">>> Translating to English...")
+            article = translate_text(article, target_language="en")
+        else:
+            print(">>> No translation needed.")
+
         if use_hierarchical:
             print(">>> Using hierarchical_summarize()")
             summary = hierarchical_summarize(article)
@@ -171,6 +215,6 @@ if __name__ == "__main__":
     # Define number of articles to summarize for this demo
     run_summarizer_demo(
         input_dir=input_dir,
-        max_articles=5,
+        max_articles=2,
         use_hierarchical=True,
     )
