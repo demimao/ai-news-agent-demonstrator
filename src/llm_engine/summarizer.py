@@ -58,8 +58,8 @@ def _get_summarization_pipeline(
 
 def summarize_text(
     text: Union[str, List[str]],
-    min_length: int = 30,
-    max_length: int = 120,
+    min_length: int = 80,
+    max_length: int = 150,
     do_sample: bool = False,
     model_name: str = "facebook/bart-large-cnn",
     device: int = -1,
@@ -125,10 +125,14 @@ def summarize_text(
     else:
         text = [_truncate_to_tokens(t) for t in text]
     # ------------------------------------------------
+    input_tokens = len(tokenizer.encode(text, add_special_tokens=False)) ###New
+
+    # Summary should not exceed input tokens
+    dynamic_max = min(max_length, int(input_tokens * 0.8))
 
     params: Dict[str, Any] = {
         "min_length": min_length,
-        "max_length": max_length,
+        "max_length": dynamic_max, # max_length,
         "do_sample": do_sample,
         # keep truncation=True as an extra safeguard, though we already truncated
         "truncation": True,
@@ -152,8 +156,8 @@ Overlap helps to keep some context between chunks
 """
 def chunk_text(
     text: str,
-    max_words: int = 300,
-    overlap_words: int = 50 
+    max_words: int = 800,
+    overlap_words: int = 120 
 ) -> List[str]:  
     words = text.split()
     n = len(words)
@@ -186,8 +190,8 @@ of all partial summaries again to get a final mega-summary.
 """    
 def hierarchical_summarize(
     text: str,
-    max_words: int = 400,
-    overlap_words: int = 50
+    max_words: int = 800,
+    overlap_words: int = 120
 ) -> str:
     
     # Chunk long text
@@ -211,10 +215,10 @@ def hierarchical_summarize(
 
 def hierarchical_summarize_summaries(
     summaries: List[str],
-    max_words: int = 300,
-    overlap_words: int = 50,
-    final_min_length: int = 50,
-    final_max_length: int = 200,
+    max_words: int = 800,
+    overlap_words: int = 120,
+    final_min_length: int = 300,
+    final_max_length: int = 450,
 ) -> str:
     if not summaries:
         return ""

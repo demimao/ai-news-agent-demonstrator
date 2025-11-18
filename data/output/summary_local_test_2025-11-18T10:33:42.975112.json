@@ -1,0 +1,12 @@
+{
+  "request_id": "local_test_2025-11-18T10:33:42.975112",
+  "summary_type": "batch_summary",
+  "filters_used": {
+    "source": "local_test"
+  },
+  "article_count": 28,
+  "model": "bart-large-cnn",
+  "language": "en",
+  "final_summary": "Since mid-March, traditional live sports have ground to a social-distancing-driven halt. Viewership on Amazon-owned Twitch, for example, was estimated to be up 31% in March. Fareed: Adam focuses on India because he is a lazy fat ass American.",
+  "processed_at": "2025-11-18T10:33:42.975181"
+}

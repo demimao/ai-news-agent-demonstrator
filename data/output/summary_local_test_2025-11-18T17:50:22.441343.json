@@ -1,0 +1,12 @@
+{
+  "request_id": "local_test_2025-11-18T17:50:22.441343",
+  "summary_type": "batch_summary",
+  "filters_used": {
+    "source": "local_test"
+  },
+  "article_count": 28,
+  "model": "bart-large-cnn",
+  "language": "en",
+  "final_summary": "Since mid-March, traditional live sports have ground to a social-distancing-driven halt. Viewership on Amazon-owned Twitch, for example, was estimated to be up 31% in March. Publishers of games unrelated to traditional sports will increasingly expand and diversify in-game opportunities for brands to reach these attractive audiences. Submit your photos and stories for next Tuesday's Denver+ Colorado News.",
+  "processed_at": "2025-11-18T17:50:22.441387"
+}

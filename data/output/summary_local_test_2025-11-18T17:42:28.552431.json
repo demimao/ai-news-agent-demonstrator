@@ -1,0 +1,12 @@
+{
+  "request_id": "local_test_2025-11-18T17:42:28.552431",
+  "summary_type": "batch_summary",
+  "filters_used": {
+    "source": "local_test"
+  },
+  "article_count": 28,
+  "model": "bart-large-cnn",
+  "language": "en",
+  "final_summary": "Denver + Colorado News is a forum dedicated to all things Denver + Colorado. Join the forum by posting a photo of your trip to Denver. Share your photos and videos of the city with us. Use the weekly Newsquiz to test your knowledge of stories you saw on this forum. #3300965 by csujake on February 6th, 2014, 7:20 pm #3300982 Return to the page you came from.",
+  "processed_at": "2025-11-18T17:42:28.552722"
+}
