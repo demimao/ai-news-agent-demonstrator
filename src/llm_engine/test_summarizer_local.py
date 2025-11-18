@@ -207,11 +207,11 @@ def run_summarizer_demo(
 if __name__ == "__main__":
     # Path is relative to this file: src/llm_engine/test_summarizer_local.py
     # ../../data/input points to the data/input directory in the project root.
-    input_dir = Path(__file__).resolve().parents[2] / "data" / "input" / "articles.json"
+    input_dir = Path(__file__).resolve().parents[2] / "data" / "input" / "crawl_0_0.json" #/ "articles.json"
 
     # Define number of articles to summarize for this demo
     run_summarizer_demo(
         input_dir=input_dir,
-        max_articles=2,
+        max_articles=3,
         use_hierarchical=True,
     )
