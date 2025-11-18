@@ -180,7 +180,28 @@ def run_summarizer_demo(
     print(mega_summary)
     print("\n" + "#" * 80 + "\n")
 
+    # output JSON in API format (for local testing)
+    output_dir = ROOT / "data" / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
+    import datetime
+    request_id = f"local_test_{datetime.datetime.utcnow().isoformat()}"
+
+    output_payload = {
+        "request_id": request_id,
+        "summary_type": "batch_summary",
+        "filters_used": {"source": "local_test"},
+        "article_count": len(articles),
+        "model": "bart-large-cnn",
+        "language": "en",
+        "final_summary": mega_summary,
+        "processed_at": datetime.datetime.utcnow().isoformat()
+    }
+    output_path = output_dir / f"summary_{request_id}.json"
+    with open(output_path, "w") as f:
+        json.dump(output_payload, f, indent=2)
+
+    print(f">>> Saved output JSON to: {output_path}")
 
 
 if __name__ == "__main__":
