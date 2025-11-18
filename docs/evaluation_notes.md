@@ -47,7 +47,7 @@ Similar to coverage:
 
 | Milestone      | Evaluation Features                                                    |
 | -------------- | ---------------------------------------------------------------------- |
-| **1 (Nov 26)** | None required. Optional: compression ratio + redundancy.               |
+| **1 (Nov 26)** | Functional, structural, stability, performance, manual              |
 | **2 (Jan 14)** | LLM-as-a-judge, coverage, entity retention, redundancy.                |
 | **3 (Feb 11)** | Full evaluation suite + proper scoring dashboard + performance report. |
 
@@ -94,7 +94,6 @@ def evaluate_summary(articles, final_summary):
 ```
 
 Notes
-- You will implement evaluation progressively, starting with the easiest metrics (compression, redundancy).
+- We will implement evaluation progressively, starting with the easiest metrics (compression, redundancy).
 - LLM-as-a-judge evaluation can run using OpenAI, LLaMA via Ollama, or smaller local models.
-- The evaluation section ensures transparency and traceability for the client.
 
