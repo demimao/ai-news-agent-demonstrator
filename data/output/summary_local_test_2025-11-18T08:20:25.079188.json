@@ -1,0 +1,12 @@
+{
+  "request_id": "local_test_2025-11-18T08:20:25.079188",
+  "summary_type": "batch_summary",
+  "filters_used": {
+    "source": "local_test"
+  },
+  "article_count": 106,
+  "model": "bart-large-cnn",
+  "language": "en",
+  "final_summary": "Bundeskanzler Friedrich Merz (CDU) hat der Jungen Union im Streit um das geplante Rentenpaket einen Kompromiss angeboten. Ziel ist es, die Zahl illegal einwandernder Menschen deutlich zu reduce. Vorbild sei die strenge Asylpolitik D\u00e4nemarks.",
+  "processed_at": "2025-11-18T08:20:25.079510"
+}
