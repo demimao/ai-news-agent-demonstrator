@@ -25,6 +25,10 @@ class RSS():
     bbc_rss = "https://feeds.bbci.co.uk/news/rss.xml"
     ny_rss = "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
     bild_rss = "https://www.bild.de/feed/alles.xml"
+    foxnews_rss = "https://moxie.foxnews.com/google-publisher/world.xml"
     #reuters_rss = "https://ir.thomsonreuters.com/rss/news-releases.xml" 
     rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
+class Static_values():
+    tagesspiegel_data_privacy ="Empfohlener redaktioneller InhaltAn dieser Stelle finden Sie einen von unseren Redakteuren ausgew\u00e4hlten, externen Inhalt, der den Artikel f\u00fcr Sie mit zus\u00e4tzlichen Informationen anreichert. Sie k\u00f6nnen sich hier den externen Inhalt mit einem Klick anzeigen lassen oder wieder ausblenden.Ich bin damit einverstanden, dass mir der externe Inhalt angezeigt wird. Damit k\u00f6nnen personenbezogene Daten an Drittplattformen \u00fcbermittelt werden.  Mehr Informationen dazu erhalten Sie in den Datenschutz-Einstellungen. Diese finden Sie ganz unten auf unserer Seite im Footer, sodass Sie Ihre Einstellungen jederzeit verwalten oder widerrufen k\u00f6nnen."
+
 

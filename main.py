@@ -1,15 +1,25 @@
-from tagesspiegel.tagesspiegel_scraping import get_all_articles_content
+from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
 from Bild.bild_scraping import get_bild_articles 
+from FoxNews.foxnews_scraper import get_foxnews_articles
 from RSS.rss_fetching import fetch_rss_articles
 from constants import RSS
-
-import json
+import json, time
 
 # LOGIC MISTAKE IN ID CREATION !!!!!!!!!!!!!!!!!!
 
-tagesspiegel_articles = get_all_articles_content()
-bild_articles = get_bild_articles(RSS.bild_rss)
-rss_articles = fetch_rss_articles(RSS.rss_feeds)
-all_articles = tagesspiegel_articles+rss_articles+bild_articles
-with open('articles.json','w') as jsonfile:
-    json.dump(all_articles, jsonfile, indent=4)
+def crawl_outlets():
+    start = time.time()
+    tagesspiegel_articles = get_all_articles_content()
+    bild_articles = get_bild_articles(RSS.bild_rss)
+    rss_articles = fetch_rss_articles(RSS.rss_feeds)
+    foxnews_articles = get_foxnews_articles(RSS.foxnews_rss)
+    all_articles = tagesspiegel_articles+bild_articles+foxnews_articles+rss_articles
+    with open('articles.json','w') as jsonfile:
+        json.dump(all_articles, jsonfile, indent=4)
+        print("written to articles.json")
+        end = time.time()
+        print(f"duration {end-start}")
+
+if __name__ == "__main__":
+    crawl_outlets()
+
