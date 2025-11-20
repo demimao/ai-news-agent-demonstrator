@@ -16,6 +16,8 @@ from pathlib import Path
 
 
 # Global pipeline instance so we only load the model once
+from threading import Lock
+_model_lock = Lock()
 _summarization_pipeline = None
 
 
@@ -140,7 +142,8 @@ def summarize_text(
     params.update(generate_kwargs)
 
     # HF pipeline supports both str and List[str]
-    result = pipe(text, **params)
+    with _model_lock: 
+        result = pipe(text, **params)
 
     # Result is always a list of dicts: [{"summary_text": "..."}]
     # Ensure same structure as input (string in → string out; list in → list out)
