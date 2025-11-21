@@ -8,7 +8,16 @@ def get_guardian_articles(limit=5):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
     results = []
 
     feed = feedparser.parse(GUARDIAN_RSS)
-    entries = feed.entries[:limit]
+
+     # Filter URLs to include only /politics/ or /world/
+     # we can remove this filter once we dont need it anymore. then it will jsut fetch all types of articles
+    filtered_entries = [entry for entry in feed.entries if "/politics/" in entry.link or "/world/" in entry.link]
+
+    for entry in filtered_entries:
+        print(entry.link)
+
+
+    entries = filtered_entries[:limit]
 
     for idx, entry in enumerate(entries):
         url = entry.link
