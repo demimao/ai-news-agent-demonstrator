@@ -74,10 +74,5 @@ def get_nbc_articles(limit=5):
 			continue
 
 
-
-
-	# output everything as JSON
-	json_output = json.dumps(parsed_articles, indent=2)
-	# print(json_output)
-	with open("articles.json", "w", encoding="utf-8") as f:
-		f.write(json_output)
+	# return the articles to main so it can put it into the JSON
+	return parsed_articles
