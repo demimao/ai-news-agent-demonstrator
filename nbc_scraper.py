@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 
 
-def get_nbc_articles(limit=None):
+def get_nbc_articles(limit=5):
 	# creating a list of URLs fetched from RSS using feedparser
 	RSS_URL = "https://feeds.nbcnews.com/nbcnews/public/news"
 	print("Fetching URLs...")
