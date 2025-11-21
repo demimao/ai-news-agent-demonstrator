@@ -1,5 +1,6 @@
 from guardian_scraper import get_guardian_articles
 from nytimes_scraper import get_nyt_articles
+from nbc_scraper import get_nbc_articles
 import json
 
 def main():
@@ -10,6 +11,9 @@ def main():
 
     print("Scraping NYT...")
     articles += get_nyt_articles(limit=5)
+
+    print("Scraping NBC...")
+    articles += get_nbc_articles(limit=5)
 
     # Save JSON
     with open("articles.json", "w") as f:
