@@ -29,7 +29,7 @@ def get_foxnews_articles(rss_link):
     try:
         for link in links:
             content, title, publish_at = scrape_article(link)
-            id="TBD"
+            id=f"FoxNews-{publish_at}-{counter}"
             article = Article_object(id, "FoxNews", link, title, content, "en", publish_at, str(date.today()))
             article = article.create_json_item()
             articles.append(article)

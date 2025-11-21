@@ -26,9 +26,12 @@ class RSS():
     ny_rss = "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
     bild_rss = "https://www.bild.de/feed/alles.xml"
     foxnews_rss = "https://moxie.foxnews.com/google-publisher/world.xml"
-    #reuters_rss = "https://ir.thomsonreuters.com/rss/news-releases.xml" 
+    yahoofinance_rss = "https://finance.yahoo.com/news/rssindex" 
     rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
 class Static_values():
     tagesspiegel_data_privacy ="Empfohlener redaktioneller InhaltAn dieser Stelle finden Sie einen von unseren Redakteuren ausgew\u00e4hlten, externen Inhalt, der den Artikel f\u00fcr Sie mit zus\u00e4tzlichen Informationen anreichert. Sie k\u00f6nnen sich hier den externen Inhalt mit einem Klick anzeigen lassen oder wieder ausblenden.Ich bin damit einverstanden, dass mir der externe Inhalt angezeigt wird. Damit k\u00f6nnen personenbezogene Daten an Drittplattformen \u00fcbermittelt werden.  Mehr Informationen dazu erhalten Sie in den Datenschutz-Einstellungen. Diese finden Sie ganz unten auf unserer Seite im Footer, sodass Sie Ihre Einstellungen jederzeit verwalten oder widerrufen k\u00f6nnen."
-
-
+    headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.google.com/"
+}
