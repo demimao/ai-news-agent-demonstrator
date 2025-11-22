@@ -212,6 +212,6 @@ if __name__ == "__main__":
     # Define number of articles to summarize for this demo
     run_summarizer_demo(
         input_dir=input_dir,
-        max_articles=3,
+        max_articles=2,
         use_hierarchical=True,
     )

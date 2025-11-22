@@ -27,7 +27,10 @@ app = FastAPI(title="LLM Processing Pipeline API")
 from preprocessing.cleaner import clean_text, normalize_spacing
 from preprocessing.language_detect import detect_language
 from preprocessing.translate import translate_text
-from llm_engine.summarizer import hierarchical_summarize
+from llm_engine.summarizer import (
+    hierarchical_summarize,
+    hierarchical_summarize_summaries,
+)
 
 
 # ------------------------------
@@ -97,5 +100,60 @@ def summarize_batch(payload: BatchRequest):
         "model": "bart-large-cnn",
         "language": "en",
         "final_summary": final_summary,
+        "processed_at": datetime.utcnow().isoformat()
+    }
+
+
+
+# ------------------------------
+# NEW /mega_summary endpoint
+# ------------------------------
+
+@app.post("/mega_summary")
+def mega_summary(payload: BatchRequest):
+    """
+    Accepts the SAME structure as summarize_batch but:
+    - Summarizes each article individually
+    - Combines those summaries into one mega-summary
+
+    This is equivalent to:
+    run_summarizer_demo() in API form
+    """
+
+    per_article_summaries = []
+
+    for art in payload.articles:
+
+        text = clean_text(art.body)
+        text = normalize_spacing(text)
+
+        # auto language detection (optional)
+        try:
+            lang = detect_language(text)
+        except Exception:
+            lang = art.language or "en"
+
+        if lang != "en":
+            text = translate_text(text, target_language="en")
+
+        summary = hierarchical_summarize(text)
+        per_article_summaries.append(summary)
+
+    mega = hierarchical_summarize_summaries(
+        per_article_summaries,
+        max_words=800,
+        overlap_words=120,
+        final_min_length=300,
+        final_max_length=1200,
+    )
+
+    return {
+        "request_id": payload.request_id,
+        "summary_type": "mega_summary",
+        "filters_used": payload.filters_used or {},
+        "article_count": len(payload.articles),
+        "model": "bart-large-cnn",
+        "language": "en",
+        "final_summary": mega,
         "processed_at": datetime.utcnow().isoformat()
     }
