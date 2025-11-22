@@ -116,10 +116,9 @@ Deliverable by Nov 18: updated documentation and validated multilingual pipeline
 **Branch: feature/evaluation_logging**
 
 ##### Tasks
-- Implement evaluation test script using placeholder metrics (ROUGE, BERTScore, BLEU).
+- Implement evaluation test script using placeholder metrics.
 - Log average scores for test samples in evaluation_results.json.
-- Test pipeline output in n8n environment for correct formatting.
-- Collect performance numbers (response time, token length, etc.).
+- Check pipeline output in n8n environment for correct formatting.
 - Create short internal report summarizing evaluation and demo findings.
 
 Deliverable by Nov 18: evaluation summary and performance notes ready for presentation.
@@ -131,11 +130,11 @@ Deliverable by Nov 18: evaluation summary and performance notes ready for presen
 
 | Deliverable                                                        | Owner          |
 | ------------------------------------------------------------------ | -------------- |
-| `/summarize` endpoint integrated with preprocessing + summarizer   | **SPL**       |
+| `/summarize` endpoint integrated with preprocessing + summarizer   | **SPL**        |
 | Preprocessing module (`cleaner.py`, `translator.py`, `chunker.py`) | **TM1**        |
 | Summarizer module + metric placeholders                            | **TM2**        |
-| `n8n_workflow.json` + demo run video                               | **SPL + TM2** |
-| Updated `README.md` + `docs/run_instructions.md`                   | **TM1 + SPL** |
+| `n8n_workflow.md`                                                  | **SPL**        |
+| Updated `README.md`                                                | **SPL**        |
 | Log files + evaluation notes                                       | **TM2**        |
 
 | Member | Branch                                                      | Merge Target   |
