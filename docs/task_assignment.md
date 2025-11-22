@@ -84,24 +84,23 @@ chunk_text() — break long articles into segments
 ### Phase 2: n8n Integration + Workflow + testing - Nov 16 - 18
 **Deliverable: Core Pipeline Demo, functional and stable**
 
-##### Tasks
-SPL
-1. Updated and polished README.md (setup, usage, dependencies) and other necessary documentation
-2. Internal meeting with the Project lead and n8n team for allignment
-3. Defined repository and file structures in preparation for Milestone 2
-4. Virtual Machine installation and setupg
-5. Milestone 2 planning
-
-TM1
+#### Tasks
+##### SPL
 1. Virtual Machine installation and setup
-2. Sync with the Crawler team, collect and prepare JSON test files for live Demo. The articles
-should be similar. Check notes (slack) from Project lead on clarifications.
+2. Updated and polished README.md (setup, usage, dependencies) and other necessary documentation
+3. Defined repository and file structures in preparation for Milestone 2
+4. Milestone 2 structure planning and task organisation
 
-TM2
-1. Configured HTTP Request node to call /mega_summary for n8n
-2. Run end-to-end test with similar sample articles to validate coherence. Summary should be in sync 
-with summarized content.
-3. Virtual Machine installation and setup
+##### TM1
+1. Virtual Machine installation and setup
+2. Sync with the Crawler team, collect and prepare/clean JSON test files for live Demo and save to /data/input. 
+You can name it n8n_workflow.json. The articles should be similar. Check notes (slack) from Project lead on clarifications.
+
+##### TM2
+1. Virtual Machine installation and setup
+2. Configure HTTP Request node to call /mega_summary for n8n
+3. Run end-to-end test with similar sample articles to validate coherence. Summary should be in sync 
+with summarized content. Do same on cleaned data provided by TM1
 
 
 
