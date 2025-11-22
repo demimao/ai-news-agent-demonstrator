@@ -1,0 +1,313 @@
+{
+  "name": "LLM-Summarization",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/llm/data/errors/error_{{ $json.article_id }}.txt",
+        "options": {}
+      },
+      "id": "99e76ea9-d3a7-4dae-9083-67a08acc9ff4",
+      "name": "Write Error1",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        992,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "content": "For handling race conditions ",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        832
+      ],
+      "id": "00a09019-7eb3-4dd3-940b-419e131cd295",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $json;\nconst inputItem = $('Split One by One1').item.json;\n\nif (!response.final_summary || response.error || response.statusCode >= 400) {\n  // Error\n  const errorData = {\n    type: 'error',\n    article_id: inputItem.id,\n    title: inputItem.title,\n    error_message: response.message || response.error || JSON.stringify(response)\n  };\n  console.error('FAILED:', errorData.article_id);\n  return [{json: errorData}];\n}\n\n// Success\nconst successData = {\n  type: 'success',\n  article_id: inputItem.id,\n  title: inputItem.title,\n  source: inputItem.source,\n  url: inputItem.url,\n  summary: response.final_summary,\n  model: response.model,\n  processed_at: response.processed_at\n};\n\nconsole.log('SUCCESS:', successData.article_id, successData.title);\n\nconst jsonText = JSON.stringify(successData, null, 2);\n\nreturn [{\n  json: successData,\n  binary: {\n    data: {\n      data: Buffer.from(jsonText).toString('base64'),\n      mimeType: 'application/json',\n      fileName: `success_${successData.article_id}.json`\n    }\n  }\n}];"
+      },
+      "id": "1a40ea12-0e60-4ef6-923e-94d812c9a8a7",
+      "name": "Process Result1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.type }}",
+              "value2": "success"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f11987e6-5ef0-45d5-aa22-2ec794ffe51c",
+      "name": "Is Success?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        784,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "/crawler/articles.json",
+        "options": {}
+      },
+      "id": "2d7f5910-6fed-4a2e-8040-dcc988031314",
+      "name": "Read Articles1",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const binaryData = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst articles = JSON.parse(binaryData.toString());\n\nconst shortArticles = articles.filter(a => a.body && a.body.length < 4000);\n\nconsole.log('Total:', articles.length, 'Short:', shortArticles.length);\n\nreturn shortArticles.map(article => ({json: article}));"
+      },
+      "id": "06a89968-a270-440e-a33a-17d6f712c9ad",
+      "name": "Prepare1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "85e3b0db-26d4-45a1-83b4-63be6acdbdf1",
+      "name": "Split One by One1",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -96,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "id": "80025d1b-7b6b-43eb-a447-32b35e146683",
+      "name": "Wait 3s1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        704
+      ],
+      "webhookId": "wait-between"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8001/summarize_batch",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  request_id: $now.format('YYYY-MM-DD-HHmmss') + '-' + $json.id,\n  filters_used: {},\n  articles: [{\n    id: $json.id,\n    title: $json.title,\n    body: $json.body,\n    language: $json.language,\n    source: $json.source,\n    published_at: $json.published_at\n  }]\n}) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "5cc40ee9-a7cd-44a4-b324-553062c6e481",
+      "name": "Summarize Single1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        304,
+        704
+      ],
+      "continueOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/llm/data/successes/success_{{ $json.article_id }}.json",
+        "options": {}
+      },
+      "id": "dd4adda3-e13f-4ed0-bd31-93b1965265ca",
+      "name": "Write Success NOW1",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        992,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {message: 'All articles processed! Check /llm/data/successes/ for results.'}}];"
+      },
+      "id": "b23f4654-8314-4fc1-bf1f-481658d6abf5",
+      "name": "Complete1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "a93fd339-b587-4e66-b989-85237d780b0f",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -736,
+        688
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Read Articles1": {
+      "main": [
+        [
+          {
+            "node": "Prepare1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare1": {
+      "main": [
+        [
+          {
+            "node": "Split One by One1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split One by One1": {
+      "main": [
+        [
+          {
+            "node": "Complete1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 3s1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 3s1": {
+      "main": [
+        [
+          {
+            "node": "Summarize Single1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Single1": {
+      "main": [
+        [
+          {
+            "node": "Process Result1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process Result1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Result1": {
+      "main": [
+        [
+          {
+            "node": "Is Success?1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split One by One1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Success?1": {
+      "main": [
+        [
+          {
+            "node": "Write Success NOW1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Read Articles1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c05faf0b-68b8-4c5b-8091-f218ba8a0de5",
+  "meta": {
+    "instanceId": "1a3858aba68429b9782f815a4304eafd33a3c8405f954572f245dd36e44340b3"
+  },
+  "id": "fBmPdnXYrjAODaBB",
+  "tags": []
+}
