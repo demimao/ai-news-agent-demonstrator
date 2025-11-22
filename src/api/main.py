@@ -141,10 +141,10 @@ def mega_summary(payload: BatchRequest):
 
     mega = hierarchical_summarize_summaries(
         per_article_summaries,
-        max_words=300,
-        overlap_words=50,
+        max_words=800,
+        overlap_words=120,
         final_min_length=300,
-        final_max_length=1000,
+        final_max_length=1200,
     )
 
     return {
