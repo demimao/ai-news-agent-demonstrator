@@ -18,9 +18,9 @@ News crawler - Preprocessing - Local LLM summarization - Output (via n8n workflo
 #### Phase 0 - Nov 5th - 11th (Wed - Tue)
 ##### Tasks
 **Deliverable: Pipeline base and repo structure**
-- Finalize pipeline base and repo structure ✅
-- Implement a mock pipeline. Process sample JSONs ✅
-- Real JSON samples ✅
+- Finalize pipeline base and repo structure
+- Implement a mock pipeline. Process sample JSONs
+- Real JSON samples
 - Pipeline architecture (to be summarized into 1) 
 
 ---
@@ -38,7 +38,6 @@ translate_text(): MarianMT or stub for non-English
 chunk_text(): segment long articles
 - Build and test mock summarization (summarizer.py using transformers’ BART model).
 - Integrate preprocessing + summarization inside the FastAPI /summarize route.
-- Log steps and outputs (in pipeline.log).
 
 **To-do**
 - Share output format with front-end team
@@ -56,30 +55,16 @@ Crawler - n8n - FastAPI (LLM) - Output - n8n Dashboard
 2. HTTP Request node: call your FastAPI /summarize
 3. File node: write output JSON to /data/output/
 - Test full run with crawler’s sample data.
-- Create logging nodes in n8n to track flow success/failure.
-- Optimize response time.
 
 **B. Deliverable:**
 “Core Pipeline Demo” functional and stable
 - Updated documentation (README.md)
 - 1 demo workflow file (n8n_workflow.json)
-- 1-minute summary video or live workflow ready for presentation
 
 ##### Tasks
 - Full pipeline dry run with 3–5 news samples.
-- Measure summarization latency + log errors.
 - Tune text chunking size and output format.
-- Add model metadata in output JSON (model: "LLaMA-3-8B-Quantized").
-- Polish README and create a short internal user guide (docs/run_instructions.md).
-- Prepare 1–2 demo scenarios for presentation.
-
----
-
-#### Phase 3 - 20th - 24th (Thur - Mon) - Demo preparation only
-- Polish n8n workflow (color-coded nodes, labeled paths)
-- Add slides/screenshots showing system architecture
-- Rehearse demo (simulate live run using 2–3 sample articles)
-- Confirm FastAPI runs smoothly on client’s hardware
+- Polish README and other documentation
 
 ---
 
@@ -114,8 +99,7 @@ and gradually add AI summarization and translation features.
 - Implemented Preprocessing functions and summarizer module
 
 
-#### Some notes for next milestones
-**Milestone 2**
+## Milestone 2
 - Model LLaMa 3
 - clustering per topic
 - multilingual summarization
@@ -125,6 +109,7 @@ and gradually add AI summarization and translation features.
 - evaluation of summary quality
 - backend → frontend integration
 
+#### Some notes for next milestones
 **Milestone 3**
 - weighting
 - duplicate detection
