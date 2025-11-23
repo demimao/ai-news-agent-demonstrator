@@ -1,7 +1,7 @@
 from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
 from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
-from Reuters.reuters_scraper import get_yahoofinance_articles
+from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
 from RSS.rss_fetching import fetch_rss_articles
 from constants import RSS
 import json, time

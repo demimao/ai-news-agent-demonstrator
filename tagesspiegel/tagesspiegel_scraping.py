@@ -1,10 +1,9 @@
 import requests
 from bs4 import BeautifulSoup
 from datetime import date
-import json
 
 #local import
-from constants import Article_object
+from constants import Article_object, Static_values
 
 def scrape_article(url):
     try:
@@ -21,6 +20,7 @@ def scrape_article(url):
         title=soup.select_one("h1").get_text()
         for p in paragraphs[1:-2]:
             content +=p.text.strip()
+        content = content.replace(Static_values.tagesspiegel_data_privacy,' ')
         return content, publish_at, title
     except TypeError:
         return None,None,None
