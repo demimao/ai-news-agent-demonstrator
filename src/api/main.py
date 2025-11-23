@@ -30,7 +30,7 @@ from preprocessing.translate import translate_text
 from llm_engine.summarizer import (
     hierarchical_summarize,
     hierarchical_summarize_summaries,
-    mega_summary,
+    mega_summary as create_mega,
 )
 
 
