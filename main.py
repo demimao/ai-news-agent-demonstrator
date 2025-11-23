@@ -48,8 +48,22 @@ def crawl_outlets():
         end = time.time()
         print(f"duration {end-start}")
 
+
+    # QUICK TEMPORARY GPT SOLUTION TO LIMIT EACH ARTICLES BODY TO 3000 WORDS MAX.
+    # IT JUST CUTS IT OFF IF ITS TOO MUCH
+    with open("articles.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    for article in data:
+        if "body" in article:
+    	    words = article["body"].split()
+    	    if len(words) > 3000:
+    	        article["body"] = " ".join(words[:3000])
+
+    with open("articles.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=4)
+    # QUICK TEMPORARY GPT SOLUTIONS ENDS HERE
+
+
 if __name__ == "__main__":
     crawl_outlets()
-
-
-
