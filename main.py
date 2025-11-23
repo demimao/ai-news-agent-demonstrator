@@ -14,25 +14,25 @@ def crawl_outlets():
     start = time.time()
     all_articles=[]
 
-    # ######### Tagesspiegel #########
-    # tagesspiegel_articles = get_all_articles_content(limit=5)
-    # all_articles+=tagesspiegel_articles
+    ######### Tagesspiegel #########
+    tagesspiegel_articles = get_all_articles_content(limit=5)
+    all_articles+=tagesspiegel_articles
 
-    # ######### BILD #########
-    # bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
-    # all_articles+= bild_articles
+    ######### BILD #########
+    bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
+    all_articles+= bild_articles
 
-    # ######### RSS #########
-    # rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
-    # all_articles+=rss_articles
+    ######### RSS #########
+    rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
+    all_articles+=rss_articles
 
-    # ######### FoxNews #########
-    # foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
-    # all_articles+=foxnews_articles
+    ######### FoxNews #########
+    foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
+    all_articles+=foxnews_articles
 
-    # ######### YahooFinance #########
-    # yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
-    # all_articles+=yahoofinance_articles
+    ######### YahooFinance #########
+    yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
+    all_articles+=yahoofinance_articles
 
     ######### Guardian #########
     guardian_articles = get_guardian_articles (limit=5)
