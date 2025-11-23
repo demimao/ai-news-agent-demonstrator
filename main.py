@@ -1,7 +1,7 @@
 from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
 from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
-from Reuters.reuters_scraper import get_yahoofinance_articles
+from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
 from RSS.rss_fetching import fetch_rss_articles
 from constants import RSS
 import json, time
@@ -10,11 +10,11 @@ import json, time
 
 def crawl_outlets():
     start = time.time()
-    tagesspiegel_articles = get_all_articles_content()
-    bild_articles = get_bild_articles(RSS.bild_rss)
-    rss_articles = fetch_rss_articles(RSS.rss_feeds)
-    foxnews_articles = get_foxnews_articles(RSS.foxnews_rss)
-    yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss)
+    tagesspiegel_articles = get_all_articles_content(limit=5)
+    bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
+    rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
+    foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
+    yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
     all_articles = tagesspiegel_articles+bild_articles+foxnews_articles+yahoofinance_articles+rss_articles
     with open('articles.json','w') as jsonfile:
         json.dump(all_articles, jsonfile, indent=4)
@@ -24,5 +24,6 @@ def crawl_outlets():
 
 if __name__ == "__main__":
     crawl_outlets()
+
 
 

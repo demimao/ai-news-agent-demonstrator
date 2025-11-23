@@ -37,12 +37,14 @@ def check_bild_exclusiv(link):
     exclusiv = soup.find(True,class_='offer-module')
     return True if exclusiv else False
 
-def get_bild_articles(rss_link):
+def get_bild_articles(rss_link, limit=None):
     links = fetch_article_links(rss_link)
     articles = []
-    counter = 0
+    counter = 1
     try:
         for link in links:
+            if limit and counter>limit:
+                return articles
             if not check_bild_exclusiv(link):
                 content,published_at,title = scrape_bild_article(link)
                 if len(content)<=1000:

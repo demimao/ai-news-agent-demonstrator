@@ -22,12 +22,14 @@ def scrape_article(url):
     return content,title, publish_at
 
 
-def get_foxnews_articles(rss_link):
+def get_foxnews_articles(rss_link, limit = None):
     links = fetch_article_links(rss_link)
     articles = []
-    counter = 0
+    counter = 1
     try:
         for link in links:
+            if limit and counter>limit:
+                return articles
             content, title, publish_at = scrape_article(link)
             id=f"FoxNews-{publish_at}-{counter}"
             article = Article_object(id, "FoxNews", link, title, content, "en", publish_at, str(date.today()))
