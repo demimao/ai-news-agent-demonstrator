@@ -44,7 +44,8 @@ def crawl_outlets():
 
 
     ####### Character limitiation for Milestone 1 #######
-    all_articles = [article['body'][:3000] for article in all_articles]
+    for article in all_articles:
+        article['body']= article['body'][:3000]
     ############################ END ####################
     
     with open('articles.json','w') as jsonfile:
