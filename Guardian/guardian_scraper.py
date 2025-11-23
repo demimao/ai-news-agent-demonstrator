@@ -3,6 +3,10 @@ import feedparser
 from newspaper import Article as NPArticle
 
 
+def clean_text(text: str) -> str:
+        return text.strip().replace("\n", " ").replace("  ", " ")
+
+
 def get_guardian_articles(limit=5):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
     results = []
 
@@ -37,7 +41,7 @@ def get_guardian_articles(limit=5):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
         article_json = Article_object(id= Utils.make_article_id("Guardian", url, idx),
                                       source= "Guardian",
                                       url= url,
-                                      title= Utils.clean_text(entry.title),
+                                      title= clean_text(entry.title),
                                       body= body,
                                       language= "en",
                                       published_at= published_at,
