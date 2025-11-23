@@ -84,65 +84,31 @@ chunk_text() — break long articles into segments
 ### Phase 2: n8n Integration + Workflow + testing - Nov 16 - 18
 **Deliverable: Core Pipeline Demo, functional and stable**
 
-#### SPL
-**Branch: feature/integration_workflow**
+#### Tasks
+##### SPL
+1. Virtual Machine installation and setup
+2. Updated and polished README.md (setup, usage, dependencies) and other necessary documentation
+3. Defined repository and file structures in preparation for Milestone 2
+4. Milestone 2 structure planning and task organisation
 
-##### Tasks
-- Set up n8n workflow:
-1. HTTP Trigger → receives crawler data
-2. HTTP Request node → calls local FastAPI /summarize
-3. File node → writes JSON to /data/output/
-- Configure logging nodes in n8n to show success/failure.
-- Run end-to-end test with 3–5 sample articles.
-- Measure latency and record results in pipeline.log.
-- Add model metadata ("model": "LLaMA-3-8B-Quantized") to JSON output.
-- Prepare short demo script and test environment for client site.
+##### TM1
+1. Virtual Machine installation and setup
+2. Sync with the Crawler team, collect and prepare/clean JSON test files for live Demo and save to /data/input. 
+You can name it n8n_workflow.json. The articles should be similar. Check notes (slack) from Project lead on clarifications.
 
-**Deliverable by Nov 18: fully functional workflow file n8n_workflow.json + 1-minute demo scenario.**
+##### TM2
+1. Virtual Machine installation and setup
+2. Configure HTTP Request node to call /mega_summary for n8n
+3. Run end-to-end test with similar sample articles to validate coherence. Summary should be in sync 
+with summarized content. Do same on cleaned data provided by TM1
 
-#### TM1 & SPL
-**Branch: feature/testing_and_docs**
 
-##### Tasks
-- Tune chunk size and verify that longer articles still summarize correctly.
-- Test pipeline performance on multilingual inputs (EN/DE).
-- Update and polish README.md (setup, usage, dependencies).
-- Prepare docs/run_instructions.md and screenshots for demo.
-- Cross-check output JSON field consistency with frontend.
 
-Deliverable by Nov 18: updated documentation and validated multilingual pipeline.
-
-#### TM2 & SPL
-**Branch: feature/evaluation_logging**
-
-##### Tasks
-- Implement evaluation test script using placeholder metrics (ROUGE, BERTScore, BLEU).
-- Log average scores for test samples in evaluation_results.json.
-- Test pipeline output in n8n environment for correct formatting.
-- Collect performance numbers (response time, token length, etc.).
-- Create short internal report summarizing evaluation and demo findings.
-
-Deliverable by Nov 18: evaluation summary and performance notes ready for presentation.
-
-| Task                 | Collaborators | Output                           |
-| -------------------- | ------------- | -------------------------------- |
-| n8n testing          | SPL + TM2    | Working workflow video           |
-| Documentation polish | SPL + TM1    | Final README & run guide         |
-
-| Deliverable                                                        | Owner          |
-| ------------------------------------------------------------------ | -------------- |
-| `/summarize` endpoint integrated with preprocessing + summarizer   | **SPL**       |
-| Preprocessing module (`cleaner.py`, `translator.py`, `chunker.py`) | **TM1**        |
-| Summarizer module + metric placeholders                            | **TM2**        |
-| `n8n_workflow.json` + demo run video                               | **SPL + TM2** |
-| Updated `README.md` + `docs/run_instructions.md`                   | **TM1 + SPL** |
-| Log files + evaluation notes                                       | **TM2**        |
-
-| Member | Branch                                                      | Merge Target   |
-| ------ | ----------------------------------------------------------- | -------------- |
-| Lead   | `feature/api_integration` / `feature/integration_workflow`  | `llm-pipeline` |       
-| TM1    | `feature/preprocessing_module` / `feature/testing_and_docs` | `llm-pipeline` |      
-| TM2    | `feature/summarizer_module` / `feature/evaluation_logging`  | `llm-pipeline` |       
+| Member | Branch                                 
+| ------ | ------------------------------|
+| Lead   | `feature/api_integration`     |     
+| TM1    | `feature/preprocessing_module`|      
+| TM2    | `feature/summarizer_module`   |    
 
 
 
