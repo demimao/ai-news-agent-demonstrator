@@ -42,27 +42,16 @@ def crawl_outlets():
     nbc_articles = get_nbc_articles(limit=5)
     all_articles+=nbc_articles
 
+
+    ####### Character limitiation for Milestone 1 #######
+    all_articles = [article['body'][:3000] for article in all_articles]
+    ############################ END ####################
+    
     with open('articles.json','w') as jsonfile:
         json.dump(all_articles, jsonfile, indent=4)
         print("written to articles.json")
         end = time.time()
         print(f"duration {end-start}")
-
-
-    # QUICK TEMPORARY GPT SOLUTION TO LIMIT EACH ARTICLES BODY TO 3000 WORDS MAX.
-    # IT JUST CUTS IT OFF IF ITS TOO MUCH
-    with open("articles.json", "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    for article in data:
-        if "body" in article:
-    	    words = article["body"].split()
-    	    if len(words) > 3000:
-    	        article["body"] = " ".join(words[:3000])
-
-    with open("articles.json", "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=4)
-    # QUICK TEMPORARY GPT SOLUTIONS ENDS HERE
 
 
 if __name__ == "__main__":
