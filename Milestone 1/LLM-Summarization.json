@@ -1,47 +1,45 @@
 {
-  "name": "LLM-Summarization",
+  "name": "LLM-Summarization-Async",
   "nodes": [
     {
       "parameters": {
-        "operation": "write",
-        "fileName": "=/llm/data/errors/error_{{ $json.article_id }}.txt",
-        "options": {}
+        "inputSource": "passthrough"
       },
-      "id": "99e76ea9-d3a7-4dae-9083-67a08acc9ff4",
-      "name": "Write Error1",
-      "type": "n8n-nodes-base.readWriteFile",
-      "typeVersion": 1,
+      "id": "a93fd339-b587-4e66-b989-85237d780b0f",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
       "position": [
-        992,
-        816
+        -800,
+        1680
       ]
     },
     {
       "parameters": {
-        "content": "For handling race conditions ",
-        "height": 80,
-        "width": 150
+        "content": "Files write ASYNC while loop continues!\nNo waiting for file I/O.",
+        "height": 100,
+        "width": 180
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        48,
-        832
+        672,
+        1552
       ],
-      "id": "00a09019-7eb3-4dd3-940b-419e131cd295",
-      "name": "Sticky Note1"
+      "id": "615bfcb3-08fd-4a02-9395-51fd757fde60",
+      "name": "Sticky Note"
     },
     {
       "parameters": {
-        "jsCode": "const response = $json;\nconst inputItem = $('Split One by One1').item.json;\n\nif (!response.final_summary || response.error || response.statusCode >= 400) {\n  // Error\n  const errorData = {\n    type: 'error',\n    article_id: inputItem.id,\n    title: inputItem.title,\n    error_message: response.message || response.error || JSON.stringify(response)\n  };\n  console.error('FAILED:', errorData.article_id);\n  return [{json: errorData}];\n}\n\n// Success\nconst successData = {\n  type: 'success',\n  article_id: inputItem.id,\n  title: inputItem.title,\n  source: inputItem.source,\n  url: inputItem.url,\n  summary: response.final_summary,\n  model: response.model,\n  processed_at: response.processed_at\n};\n\nconsole.log('SUCCESS:', successData.article_id, successData.title);\n\nconst jsonText = JSON.stringify(successData, null, 2);\n\nreturn [{\n  json: successData,\n  binary: {\n    data: {\n      data: Buffer.from(jsonText).toString('base64'),\n      mimeType: 'application/json',\n      fileName: `success_${successData.article_id}.json`\n    }\n  }\n}];"
+        "jsCode": "const response = $json;\nconst inputItem = $('Split One by One').item.json;\n\nif (!response.final_summary || response.error || response.statusCode >= 400) {\n  // Error\n  const errorData = {\n    type: 'error',\n    article_id: inputItem.id,\n    title: inputItem.title,\n    source: inputItem.source,\n    error_message: response.message || response.error || JSON.stringify(response),\n    failed_at: new Date().toISOString()\n  };\n  console.error('❌ FAILED:', errorData.article_id);\n  return [{json: errorData}];\n}\n\n// Success\nconst successData = {\n  type: 'success',\n  article_id: inputItem.id,\n  title: inputItem.title,\n  source: inputItem.source,\n  url: inputItem.url,\n  summary: response.final_summary,\n  model: response.model,\n  processed_at: response.processed_at\n};\n\nconsole.log('✅ SUCCESS:', successData.article_id, '-', successData.title);\n\nconst jsonText = JSON.stringify(successData, null, 2);\n\nreturn [{\n  json: successData,\n  binary: {\n    data: {\n      data: Buffer.from(jsonText).toString('base64'),\n      mimeType: 'application/json',\n      fileName: `success_${successData.article_id}.json`\n    }\n  }\n}];"
       },
-      "id": "1a40ea12-0e60-4ef6-923e-94d812c9a8a7",
-      "name": "Process Result1",
+      "id": "a88c0e08-db01-4be9-abd4-4f7103be7aad",
+      "name": "Process Result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        576,
-        704
+        512,
+        1696
       ]
     },
     {
@@ -56,13 +54,13 @@
         },
         "options": {}
       },
-      "id": "f11987e6-5ef0-45d5-aa22-2ec794ffe51c",
-      "name": "Is Success?1",
+      "id": "a4b1a4e2-63fa-43fd-b500-9cbfcd69312a",
+      "name": "Is Success?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        784,
-        704
+        720,
+        1696
       ]
     },
     {
@@ -70,54 +68,54 @@
         "fileSelector": "/crawler/articles.json",
         "options": {}
       },
-      "id": "2d7f5910-6fed-4a2e-8040-dcc988031314",
-      "name": "Read Articles1",
+      "id": "c3653a01-c0e6-479f-af28-64e08d6193ec",
+      "name": "Read Articles",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -544,
-        688
+        -624,
+        1680
       ]
     },
     {
       "parameters": {
-        "jsCode": "const binaryData = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst articles = JSON.parse(binaryData.toString());\n\nconst shortArticles = articles.filter(a => a.body && a.body.length < 4000);\n\nconsole.log('Total:', articles.length, 'Short:', shortArticles.length);\n\nreturn shortArticles.map(article => ({json: article}));"
+        "jsCode": "const binaryData = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst articles = JSON.parse(binaryData.toString());\n\nconst shortArticles = articles.filter(a => a.body && a.body.length < 4000);\n\nconsole.log('📊 Total:', articles.length, 'Filtered:', shortArticles.length);\nconsole.log('🔄 Processing ONE BY ONE (model safety)');\n\nreturn shortArticles.map(article => ({json: article}));"
       },
-      "id": "06a89968-a270-440e-a33a-17d6f712c9ad",
-      "name": "Prepare1",
+      "id": "31d66f28-33da-44a2-add5-6b89a32212fe",
+      "name": "Prepare",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -320,
-        688
+        -400,
+        1680
       ]
     },
     {
       "parameters": {
         "options": {}
       },
-      "id": "85e3b0db-26d4-45a1-83b4-63be6acdbdf1",
-      "name": "Split One by One1",
+      "id": "b5927fd7-1291-415b-8e2d-a5562e074ccf",
+      "name": "Split One by One",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        -96,
-        688
+        -160,
+        1680
       ]
     },
     {
       "parameters": {
-        "amount": 3
+        "amount": 2
       },
-      "id": "80025d1b-7b6b-43eb-a447-32b35e146683",
-      "name": "Wait 3s1",
+      "id": "75814115-a002-4114-b1f6-b420dc1d6030",
+      "name": "Wait 2s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        128,
-        704
+        64,
+        1696
       ],
-      "webhookId": "wait-between"
+      "webhookId": "wait-between-articles"
     },
     {
       "parameters": {
@@ -130,16 +128,42 @@
           "timeout": 180000
         }
       },
-      "id": "5cc40ee9-a7cd-44a4-b324-553062c6e481",
-      "name": "Summarize Single1",
+      "id": "8c425706-a6c5-4070-a4c5-63681d327f2a",
+      "name": "Summarize Single",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        304,
-        704
+        240,
+        1696
       ],
       "continueOnFail": true,
       "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Just pass through - don't wait for file write!\nconsole.log('📝 File write initiated, continuing to next article...');\nreturn $input.all();"
+      },
+      "id": "4e8e3df9-17eb-48b7-b46d-11d6a6b05fb0",
+      "name": "Continue Loop",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {message: 'All articles processed! Check /llm/data/successes/ for results.'}}];"
+      },
+      "id": "227457ab-c408-4034-92f8-9141d5bd53dd",
+      "name": "Complete",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        1488
+      ]
     },
     {
       "parameters": {
@@ -147,152 +171,169 @@
         "fileName": "=/llm/data/successes/success_{{ $json.article_id }}.json",
         "options": {}
       },
-      "id": "dd4adda3-e13f-4ed0-bd31-93b1965265ca",
-      "name": "Write Success NOW1",
+      "id": "65e9ad6b-5341-4951-9855-c301c64effb0",
+      "name": "Write Success NOW",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        992,
-        608
+        912,
+        1584
       ]
     },
     {
       "parameters": {
-        "jsCode": "return [{json: {message: 'All articles processed! Check /llm/data/successes/ for results.'}}];"
+        "operation": "write",
+        "fileName": "=/llm/data/errors/error_{{ $json.article_id }}.txt",
+        "options": {}
       },
-      "id": "b23f4654-8314-4fc1-bf1f-481658d6abf5",
-      "name": "Complete1",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "afd6da12-e9ee-4e68-a1f5-8e93209bcf17",
+      "name": "Write Error",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
       "position": [
-        128,
-        496
-      ]
-    },
-    {
-      "parameters": {
-        "inputSource": "passthrough"
-      },
-      "id": "a93fd339-b587-4e66-b989-85237d780b0f",
-      "typeVersion": 1.1,
-      "name": "Start",
-      "type": "n8n-nodes-base.executeWorkflowTrigger",
-      "position": [
-        -736,
-        688
+        912,
+        1744
       ]
     }
   ],
   "pinData": {},
   "connections": {
-    "Read Articles1": {
-      "main": [
-        [
-          {
-            "node": "Prepare1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Prepare1": {
-      "main": [
-        [
-          {
-            "node": "Split One by One1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Split One by One1": {
-      "main": [
-        [
-          {
-            "node": "Complete1",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Wait 3s1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait 3s1": {
-      "main": [
-        [
-          {
-            "node": "Summarize Single1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Summarize Single1": {
-      "main": [
-        [
-          {
-            "node": "Process Result1",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Process Result1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Process Result1": {
-      "main": [
-        [
-          {
-            "node": "Is Success?1",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Split One by One1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Is Success?1": {
-      "main": [
-        [
-          {
-            "node": "Write Success NOW1",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Write Error1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Start": {
       "main": [
         [
           {
-            "node": "Read Articles1",
+            "node": "Read Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Articles": {
+      "main": [
+        [
+          {
+            "node": "Prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare": {
+      "main": [
+        [
+          {
+            "node": "Split One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split One by One": {
+      "main": [
+        [
+          {
+            "node": "Complete",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 2s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2s": {
+      "main": [
+        [
+          {
+            "node": "Summarize Single",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Single": {
+      "main": [
+        [
+          {
+            "node": "Process Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Process Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Result": {
+      "main": [
+        [
+          {
+            "node": "Is Success?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Success?": {
+      "main": [
+        [
+          {
+            "node": "Write Success NOW",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continue Loop": {
+      "main": [
+        [
+          {
+            "node": "Split One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Success NOW": {
+      "main": [
+        [
+          {
+            "node": "Continue Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Error": {
+      "main": [
+        [
+          {
+            "node": "Continue Loop",
             "type": "main",
             "index": 0
           }
@@ -304,7 +345,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "c05faf0b-68b8-4c5b-8091-f218ba8a0de5",
+  "versionId": "b364a50a-ad6e-40fb-b0c0-1d875370a293",
   "meta": {
     "instanceId": "1a3858aba68429b9782f815a4304eafd33a3c8405f954572f245dd36e44340b3"
   },
