@@ -183,7 +183,7 @@ def mega_summary(payload: BatchRequest):
         short_summary = hierarchical_summarize(text)
         per_article_summaries.append(short_summary)
 
-    mega = mega_summary(
+    mega = create_mega(
         per_article_summaries,
         per_article_min=60,
         per_article_max=120,
