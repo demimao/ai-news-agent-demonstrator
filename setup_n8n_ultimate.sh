@@ -1,9 +1,13 @@
 #!/bin/bash
 
-# n8n + LLM Setup - with OPTIONS
+# n8n + LLM Setup - FIXED VERSION with OPTIONS
 # Choose what to setup: n8n only, LLM only, or both
 
 set -e
+
+# Load configuration
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/config.sh"
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'
@@ -17,10 +21,10 @@ echo "╔═══════════════════════�
 echo "║     🚀 N8N + PYTORCH - SETUP WITH OPTIONS 🚀              ║"
 echo "╚════════════════════════════════════════════════════════════╝"
 echo ""
+echo "📂 Base directory: ${BASE_DIR}"
+echo ""
 
-CONTAINER_NAME="n8n"
-CRAWLER_PATH="$HOME/Desktop/SWP-News-Summary/cswspws25-web-crawler"
-LLM_PATH="$HOME/Desktop/SWP-News-Summary/cswspws25-llm-pipeline"
+CONTAINER_NAME="${N8N_CONTAINER}"
 
 # Ask what to setup
 echo "What would you like to setup?"
@@ -73,17 +77,17 @@ if [ "$SETUP_N8N" = true ]; then
     echo "║              📦 SETTING UP N8N                             ║"
     echo "╚════════════════════════════════════════════════════════════╝"
     echo ""
-    
+
     # Clean up n8n
     echo "🧹 Cleaning up old n8n container..."
     docker stop $CONTAINER_NAME 2>/dev/null || true
     docker rm $CONTAINER_NAME 2>/dev/null || true
     echo ""
-    
+
     echo "📥 Pulling n8n image..."
     IMAGE="n8nio/n8n:latest"
     docker pull $IMAGE
-    
+
     echo ""
     echo "🐳 Creating n8n container..."
     docker run -d --name $CONTAINER_NAME \
@@ -91,22 +95,23 @@ if [ "$SETUP_N8N" = true ]; then
         -v ~/.n8n:/home/node/.n8n \
         -v "${CRAWLER_PATH}:/crawler:rw" \
         -v "${LLM_PATH}:/llm:rw" \
+        -v "${DASH_PATH}:/dashboard:rw" \
         -e GENERIC_TIMEZONE=Europe/Berlin \
         --restart unless-stopped \
         $IMAGE
-    
+
     echo "⏳ Waiting for n8n..."
     sleep 8
-    
+
     if ! docker ps | grep -q "$CONTAINER_NAME"; then
         echo -e "${RED}✗ n8n container failed to start${NC}"
         docker logs $CONTAINER_NAME --tail 30
         exit 1
     fi
-    
+
     echo -e "${GREEN}✓ n8n running${NC}"
     echo ""
-    
+
     # Setup crawler in n8n
     echo "📦 Setting up crawler in n8n container..."
     docker exec -u root $CONTAINER_NAME apk update > /dev/null
@@ -116,7 +121,7 @@ if [ "$SETUP_N8N" = true ]; then
         requests beautifulsoup4 feedparser newspaper4k lxml lxml-html-clean
     echo -e "${GREEN}✓ Crawler setup complete${NC}"
     echo ""
-    
+
     # Connect to network if exists
     if docker network inspect n8n-network > /dev/null 2>&1; then
         echo "🔗 Connecting n8n to network..."
@@ -134,24 +139,24 @@ if [ "$SETUP_LLM" = true ]; then
     echo "║              🤖 SETTING UP LLM SERVICE                     ║"
     echo "╚════════════════════════════════════════════════════════════╝"
     echo ""
-    
+
     # Clean up LLM
     echo "🧹 Cleaning up old LLM container..."
     docker stop llm-service 2>/dev/null || true
     docker rm llm-service 2>/dev/null || true
     echo ""
-    
+
     # Create data directories in LLM project
     echo "📁 Creating LLM data directories..."
     mkdir -p "${LLM_PATH}/data/successes"
     mkdir -p "${LLM_PATH}/data/errors"
     echo -e "${GREEN}✓ Data directories created${NC}"
     echo ""
-    
+
     echo "🤖 Creating separate LLM container..."
     echo "⏳ This will take 5-10 minutes (downloading PyTorch ~2GB + BART model ~1.6GB)..."
     echo ""
-    
+
     docker run -d --name llm-service \
         -p 8001:8001 \
         -v "${LLM_PATH}:/app" \
@@ -168,7 +173,7 @@ if [ "$SETUP_LLM" = true ]; then
             echo 'Model downloaded! Starting server...'
             exec uvicorn src.api.main:app --host 0.0.0.0 --port 8001 --log-level info
         "
-    
+
     echo -e "${GREEN}✓ LLM container created (downloading in background)${NC}"
     echo "⏳ Model download will take 5-10 minutes..."
     echo "   Watch progress: docker logs -f llm-service"
@@ -258,6 +263,10 @@ if [ "$SETUP_LLM" = true ]; then
     echo "  LLM logs:      docker logs -f llm-service"
     echo ""
 fi
-
+if [ "$SETUP_N8N" = true ] && [ "$SETUP_LLM" = true ]; then
+    echo "  Start both:    ./start_all.sh"
+    echo "  Stop both:     ./stop_all.sh"
+    echo ""
+fi
 echo -e "${GREEN}✨ Setup complete! ✨${NC}"
 echo ""
