@@ -1,5 +1,5 @@
-from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
-from Bild.bild_scraping import get_bild_articles 
+# from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
+# from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
 from RSS.rss_fetching import fetch_rss_articles
@@ -15,12 +15,12 @@ def crawl_outlets():
     all_articles=[]
 
     ######### Tagesspiegel #########
-    tagesspiegel_articles = get_all_articles_content(limit=5)
-    all_articles+=tagesspiegel_articles
+    # tagesspiegel_articles = get_all_articles_content(limit=5)
+    # all_articles+=tagesspiegel_articles
 
     ######### BILD #########
-    bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
-    all_articles+= bild_articles
+    # bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
+    # all_articles+= bild_articles
 
     ######### RSS #########
     rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
