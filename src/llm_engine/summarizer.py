@@ -228,7 +228,7 @@ def hierarchical_summarize_summaries(
 
     combined = " ".join(summaries)
 
-    # 1) Chunk the combined summaries by words (to stay under BART's input limit)
+    # Chunk the combined summaries by words (to stay under BART's input limit)
     chunks = chunk_text(combined, max_words=max_words, overlap_words=overlap_words)
 
     partial = []
@@ -236,11 +236,11 @@ def hierarchical_summarize_summaries(
         s = summarize_text(ch)  # 30–120 tokens each
         partial.append(s)
 
-    # 2) If only one chunk, we're done
+    # If only one chunk, we're done
     if len(partial) == 1:
         return partial[0]
 
-    # 3) Summarize the summaries of summaries
+    # Summarize the summaries of summaries
     final_text = " ".join(partial)
     mega = summarize_text(
         final_text,
@@ -248,4 +248,49 @@ def hierarchical_summarize_summaries(
         max_length=final_max_length,
     )
     return mega
+
+# New mega summary
+
+"""
+- Summarize each article individually into a short 1-2 sentence summary.
+- Concatenate those mini-summaries.
+- Summarize again to produce a balanced mega-summary.
+
+This would work around BART's token limitations.
+"""
+
+def mega_summary(
+    article_summaries: List[str],
+    per_article_min: int = 60,
+    per_article_max: int = 120,
+    final_min: int = 250,
+    final_max: int = 450,
+) -> str:
+
+    if not article_summaries:
+        return ""
+
+    mini_summaries = []
+
+    # each article -> short summary
+    for s in article_summaries:
+        short = summarize_text(
+            s,
+            min_length=per_article_min,
+            max_length=per_article_max,
+        )
+        mini_summaries.append(short)
+
+    # combine all mini summaries
+    combined = " ".join(mini_summaries)
+
+    # paraphrase/mega-summarize the combined text
+    final = summarize_text(
+        combined,
+        min_length=final_min,
+        max_length=final_max,
+    )
+
+    return final
+
 

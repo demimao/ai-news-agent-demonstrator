@@ -30,6 +30,7 @@ from preprocessing.translate import translate_text
 from llm_engine.summarizer import (
     hierarchical_summarize,
     hierarchical_summarize_summaries,
+    mega_summary,
 )
 
 
@@ -67,13 +68,13 @@ def summarize_batch(payload: BatchRequest):
 
     for art in payload.articles:
 
-        # STEP 1 — Clean HTML + normalize text
+        # Clean HTML + normalize text
         cleaned_body = clean_text(art.body)
 
         # Normalize multiple spaces/newlines after cleaning
         cleaned_body = normalize_spacing(cleaned_body)
 
-        # STEP 2 — Detect language and translate if needed
+        # Detect language and translate if needed
         # (Milestone 1 uses mock translator, MarianMT added in Milestone 2)
         # detected = detect_language(cleaned_body)
 
@@ -81,17 +82,17 @@ def summarize_batch(payload: BatchRequest):
         if art.language != "en":
             cleaned_body = translate_text(cleaned_body, target_language="en")
 
-        # STEP 3 — Include title to improve summarization context
+        # Include title to improve summarization context
         title_prefix = f"{art.title}. " if art.title else ""
         cleaned_articles.append(title_prefix + cleaned_body)
 
-    # STEP 4 — Join all articles into one large document
+    # Join all articles into one large document
     combined_text = " ".join(cleaned_articles)
 
-    # STEP 5 — Hierarchical summarization
+    # Hierarchical summarization
     final_summary = hierarchical_summarize(combined_text)
 
-    # STEP 6 — Build response JSON for frontend/n8n/backend
+    # Build response JSON for frontend/n8n/backend
     return {
         "request_id": payload.request_id,
         "summary_type": "batch_summary",
@@ -106,11 +107,11 @@ def summarize_batch(payload: BatchRequest):
 
 
 # ------------------------------
-# NEW /mega_summary endpoint
+# Mega hierarchical summary endpoint
 # ------------------------------
 
-@app.post("/mega_summary")
-def mega_summary(payload: BatchRequest):
+@app.post("/hierarchical_summary")
+def hierarchical_summary(payload: BatchRequest):
     """
     Accepts the SAME structure as summarize_batch but:
     - Summarizes each article individually
@@ -145,6 +146,49 @@ def mega_summary(payload: BatchRequest):
         overlap_words=120,
         final_min_length=300,
         final_max_length=1200,
+    )
+
+    return {
+        "request_id": payload.request_id,
+        "summary_type": "mega_summary",
+        "filters_used": payload.filters_used or {},
+        "article_count": len(payload.articles),
+        "model": "bart-large-cnn",
+        "language": "en",
+        "final_summary": mega,
+        "processed_at": datetime.utcnow().isoformat()
+    }
+
+
+# ------------------------------
+# Mega combined summary endpoint
+# ------------------------------
+@app.post("/mega_summary")
+def mega_summary(payload: BatchRequest):
+    """
+    Improved mega summary:
+    short per-article summaries → mega summary.
+    """
+
+    per_article_summaries = []
+
+    for art in payload.articles:
+        text = clean_text(art.body)
+        text = normalize_spacing(text)
+
+        lang = art.language or "en"
+        if lang != "en":
+            text = translate_text(text, target_language="en")
+
+        short_summary = hierarchical_summarize(text)
+        per_article_summaries.append(short_summary)
+
+    mega = mega_summary(
+        per_article_summaries,
+        per_article_min=60,
+        per_article_max=120,
+        final_min=250, 
+        final_max=450,
     )
 
     return {
