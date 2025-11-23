@@ -3,9 +3,9 @@ from Bild.bild_scraping import get_bild_articles
 from FoxNews.foxnews_scraper import get_foxnews_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
 from RSS.rss_fetching import fetch_rss_articles
-from guardian_scraper import get_guardian_articles
+from Guardian.guardian_scraper import get_guardian_articles
 from nytimes_scraper import get_nyt_articles
-from nbc_scraper import get_nbc_articles
+from NBC.nbc_scraper import get_nbc_articles
 from constants import RSS
 import json, time
 
@@ -13,14 +13,36 @@ import json, time
 
 def crawl_outlets():
     start = time.time()
-    tagesspiegel_articles = get_all_articles_content()
-    bild_articles = get_bild_articles(RSS.bild_rss)
-    rss_articles = fetch_rss_articles(RSS.rss_feeds)
-    foxnews_articles = get_foxnews_articles(RSS.foxnews_rss)
-    yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss)
+    all_articles=[]
+
+    # ######### Tagesspiegel #########
+    # tagesspiegel_articles = get_all_articles_content()
+    # all_articles+=tagesspiegel_articles
+
+    # ######### BILD #########
+    # bild_articles = get_bild_articles(RSS.bild_rss)
+    # all_articles+= bild_articles
+
+    # ######### RSS #########
+    # rss_articles = fetch_rss_articles(RSS.rss_feeds)
+    # all_articles+=rss_articles
+
+    # ######### FoxNews #########
+    # foxnews_articles = get_foxnews_articles(RSS.foxnews_rss)
+    # all_articles+=foxnews_articles
+
+    # ######### YahooFinance #########
+    # yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss)
+    # all_articles+=yahoofinance_articles
+
+    ######### Guardian #########
     guardian_articles = get_guardian_articles (limit=5)
+    all_articles+=guardian_articles
+
+    ######### NBC #########
     nbc_articles = get_nbc_articles(limit=5)
-    all_articles = tagesspiegel_articles+bild_articles+foxnews_articles+yahoofinance_articles+nbc_articles+guardian_articles+rss_articles
+    all_articles+=nbc_articles
+
     with open('articles.json','w') as jsonfile:
         json.dump(all_articles, jsonfile, indent=4)
         print("written to articles.json")
