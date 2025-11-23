@@ -30,6 +30,7 @@ from summarizer import (
     hierarchical_summarize, 
     hierarchical_summarize_summaries, 
     mega_summary,
+    new_mega_summary,
 )
 
 
@@ -186,13 +187,19 @@ def run_summarizer_demo(
     #    final_max_length=250,
     #)
 
-    mega = mega_summary(   
+    # mega = mega_summary(   
+    #     per_article_summaries,
+    #     per_article_min=40,
+    #     per_article_max=60,
+    #     final_min=250,
+    #     final_max=450,
+    # )
+
+    mega = new_mega_summary(
         per_article_summaries,
-        per_article_min=60,
-        per_article_max=120,
-        final_min=250,
-        final_max=450,
-    )
+        per_article_min=40,
+        per_article_max=60,
+)
 
     print(mega)
     print("\n" + "#" * 80 + "\n")

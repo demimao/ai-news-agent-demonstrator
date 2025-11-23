@@ -31,6 +31,7 @@ from llm_engine.summarizer import (
     hierarchical_summarize,
     hierarchical_summarize_summaries,
     mega_summary as create_mega,
+    new_mega_summary
 )
 
 
@@ -199,5 +200,38 @@ def mega_summary(payload: BatchRequest):
         "model": "bart-large-cnn",
         "language": "en",
         "final_summary": mega,
+        "processed_at": datetime.utcnow().isoformat()
+    }
+
+@app.post("/mega_summary_v2")
+def mega_summary_v2(payload: BatchRequest):
+
+    per_article_summaries = []
+
+    for art in payload.articles:
+        text = clean_text(art.body)
+        text = normalize_spacing(text)
+
+        lang = art.language or "en"
+        if lang != "en":
+            text = translate_text(text, target_language="en")
+
+        short_summary = hierarchical_summarize(text)
+        per_article_summaries.append(short_summary)
+
+    final_output = new_mega_summary(
+        per_article_summaries,
+        per_article_min=40,
+        per_article_max=60,
+    )
+
+    return {
+        "request_id": payload.request_id,
+        "summary_type": "new_mega_summary",
+        "filters_used": payload.filters_used or {},
+        "article_count": len(payload.articles),
+        "model": "bart-large-cnn",
+        "language": "en",
+        "final_summary": final_output,
         "processed_at": datetime.utcnow().isoformat()
     }

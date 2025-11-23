@@ -1,0 +1,12 @@
+{
+  "request_id": "local_test_2025-11-23T22:18:58.684718",
+  "summary_type": "mega_summary",
+  "filters_used": {
+    "source": "local_test"
+  },
+  "article_count": 20,
+  "model": "bart-large-cnn",
+  "language": "en",
+  "final_summary": "The recall includes some Honda Odysseys of model years 2005 through 2010. The automaker said it expects replacement parts won't be available until the summer. Last year Honda recalled 344,000 Odyssey minivans of model year 2007 and 2008.",
+  "processed_at": "2025-11-23T22:18:58.684798"
+}

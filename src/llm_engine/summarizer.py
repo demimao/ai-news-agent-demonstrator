@@ -293,4 +293,36 @@ def mega_summary(
 
     return final
 
+"""
+- Summarize each article into one short sentence (20-40 tokens)
+- Combine/Concatenate all short summaries
+"""
 
+def new_mega_summary(
+    article_summaries: List[str],
+    per_article_min: int = 40,
+    per_article_max: int = 60,
+) -> str:
+
+    if not article_summaries:
+        return ""
+
+    mini_summaries = []
+
+    # each article -> short summary
+    for s in article_summaries:
+        short = summarize_text(
+             s,
+             min_length=per_article_min,
+             max_length=per_article_max,
+        )
+    
+        mini_summaries.append(short)
+
+    # combine all mini summaries
+    combined = " ".join(mini_summaries)
+
+    return combined
+
+
+    

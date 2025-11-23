@@ -1,0 +1,12 @@
+{
+  "request_id": "local_test_2025-11-23T18:50:21.919514",
+  "summary_type": "mega_summary",
+  "filters_used": {
+    "source": "local_test"
+  },
+  "article_count": 20,
+  "model": "bart-large-cnn",
+  "language": "en",
+  "final_summary": "### ARTICLE SUMMARIES\n\n\u2022 Article 1 \u2014 Eddie Fisher died Wednesday night of complications from hip surgery. He sold millions of records with 32 hit songs. His fame was enhanced by his 1955 marriage to movie darling Debbie Reynolds.\n\u2022 Article 2 \u2014 Fareed: Sarah Palin seems to think everyone else is just too stupid to see how dazzlingly smart she is. Sarah Palin--Don't judge me by what I said, rather\n\u2022 Article 3 \u2014 CNN has the best updates on everything globally. Fareed is just another socialist that hated socialism in the country he came from \u2013 only to try to implement it in the US once he arrived\n\u2022 Article 4 \u2014 The Crystal Cathedral ministry could be relocating to a Catholic church down the street sooner than originally expected. St. Callistus in Garden Grove was the only option the bankrupt ministry is considering\n\u2022 Article 5 \u2014 The recall includes some Honda Odysseys of model years 2005 through 2010. The automaker said it expects replacement parts won't be available until the summer. Honda said it would begin not\n\n\n### MEGA SUMMARY\n\nEddie Fisher died Wednesday night of complications from hip surgery. The Crystal Cathedral ministry could be relocating to a Catholic church down the street sooner than originally expected. The recall includes some Honda Odysseys of model years 2005 through 2010. The automaker said it expects replacement parts won't be available until the summer. and CNN has the best updates on everything globally. Follow us on Twitter @CNNOpinion and @cnnOpinions. Back to the page you came from.  For the latest from CNN, follow us on Facebook and Twitter @CNNOpinION and @CN_Opinious. and   \u00a0For the latest on CNN, visit the CNN home page. and the CNN iReport. \u00a0 For the most recent from CNN",
+  "processed_at": "2025-11-23T18:50:21.919827"
+}
