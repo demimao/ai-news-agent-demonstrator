@@ -18,6 +18,8 @@ def get_nbc_articles(limit=5):
 		print(url)
 	"""
 
+	urls = urls[:limit]
+
 	# fetching the HTML using response
 	print("Fetching raw HTML...")
 	raw_html = []
