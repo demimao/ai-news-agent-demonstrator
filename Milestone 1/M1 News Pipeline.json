@@ -17,8 +17,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -976,
-        -176
+        -752,
+        16
       ]
     },
     {
@@ -31,8 +31,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -1216,
-        -192
+        -1232,
+        16
       ],
       "id": "ee0a0db2-b993-480c-9842-f339860d1cf8",
       "name": "Schedule Info"
@@ -62,8 +62,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -736,
-        -176
+        -528,
+        -80
       ]
     },
     {
@@ -75,8 +75,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -528,
-        -176
+        -304,
+        -80
       ]
     },
     {
@@ -88,8 +88,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -128,
-        -176
+        368,
+        -80
       ]
     },
     {
@@ -101,8 +101,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        272,
-        -176
+        816,
+        -80
       ]
     },
     {
@@ -119,8 +119,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        -768,
-        288
+        -976,
+        240
       ],
       "webhookId": "dashboard-always-on"
     },
@@ -133,8 +133,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -560,
-        288
+        -752,
+        240
       ]
     },
     {
@@ -147,8 +147,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -560,
-        -480
+        -240,
+        -432
       ],
       "id": "252e64b7-2750-4689-8754-a11a9d1667d2",
       "name": "Flow Info"
@@ -163,8 +163,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -1216,
-        32
+        -1232,
+        -176
       ],
       "id": "c2ada1b7-cc08-4be7-85b6-e7e31706e490",
       "name": "Manual Trigger Info"
@@ -179,7 +179,7 @@
       "typeVersion": 1.1,
       "position": [
         -976,
-        16
+        -176
       ]
     },
     {
@@ -191,8 +191,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -736,
-        16
+        -752,
+        -176
       ]
     },
     {
@@ -217,8 +217,8 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        -320,
-        -176
+        144,
+        -80
       ],
       "name": "2. Call LLM-Summarization",
       "id": "0262659c-adc9-4b51-b75b-e3aadd25421e"
@@ -245,11 +245,24 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.2,
       "position": [
-        64,
-        -176
+        592,
+        -80
       ],
       "name": "Call 3. Mega Summary",
       "id": "9b43ab36-daf1-4d09-868a-2e4a5c0598c1"
+    },
+    {
+      "parameters": {
+        "command": "rm -f /llm/data/successes/* /llm/data/errors/*"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -80
+      ],
+      "id": "3bf7b136-26a9-4078-9bee-4607505001be",
+      "name": "Delete Files"
     }
   ],
   "pinData": {},
@@ -280,7 +293,7 @@
       "main": [
         [
           {
-            "node": "2. Call LLM-Summarization",
+            "node": "Delete Files",
             "type": "main",
             "index": 0
           }
@@ -352,13 +365,24 @@
           }
         ]
       ]
+    },
+    "Delete Files": {
+      "main": [
+        [
+          {
+            "node": "2. Call LLM-Summarization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "bca85c35-a07e-4990-ba88-a32a79c25f53",
+  "versionId": "cc66722d-05c0-4fef-81d3-907ab4ab2367",
   "meta": {
     "instanceId": "1a3858aba68429b9782f815a4304eafd33a3c8405f954572f245dd36e44340b3"
   },
