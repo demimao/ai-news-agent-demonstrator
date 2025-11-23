@@ -23,11 +23,13 @@ def scrape_article(url):
         content += p.text.strip()
     return content,title, publish_at
 
-def get_yahoofinance_articles(rss_link):
+def get_yahoofinance_articles(rss_link, limit = None):
     links = fetch_article_links(rss_link)
     articles = []
-    counter = 0
+    counter = 1
     for link in links:
+        if limit and counter>limit:
+            return articles
         content, title, publish_at = scrape_article(link)
         if content and title and publish_at:
             id=f"YahooFinance-{publish_at}-{counter}"

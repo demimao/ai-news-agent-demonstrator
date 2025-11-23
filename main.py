@@ -4,7 +4,6 @@ from FoxNews.foxnews_scraper import get_foxnews_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
 from RSS.rss_fetching import fetch_rss_articles
 from Guardian.guardian_scraper import get_guardian_articles
-from nytimes_scraper import get_nyt_articles
 from NBC.nbc_scraper import get_nbc_articles
 from constants import RSS
 import json, time
@@ -16,23 +15,23 @@ def crawl_outlets():
     all_articles=[]
 
     # ######### Tagesspiegel #########
-    # tagesspiegel_articles = get_all_articles_content()
+    # tagesspiegel_articles = get_all_articles_content(limit=5)
     # all_articles+=tagesspiegel_articles
 
     # ######### BILD #########
-    # bild_articles = get_bild_articles(RSS.bild_rss)
+    # bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
     # all_articles+= bild_articles
 
     # ######### RSS #########
-    # rss_articles = fetch_rss_articles(RSS.rss_feeds)
+    # rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
     # all_articles+=rss_articles
 
     # ######### FoxNews #########
-    # foxnews_articles = get_foxnews_articles(RSS.foxnews_rss)
+    # foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
     # all_articles+=foxnews_articles
 
     # ######### YahooFinance #########
-    # yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss)
+    # yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
     # all_articles+=yahoofinance_articles
 
     ######### Guardian #########
@@ -51,5 +50,6 @@ def crawl_outlets():
 
 if __name__ == "__main__":
     crawl_outlets()
+
 
 

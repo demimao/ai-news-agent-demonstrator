@@ -4,13 +4,15 @@ from constants import Article_object
 from datetime import date
 
 
-def fetch_rss_articles(rss_feeds):
+def fetch_rss_articles(rss_feeds, limit = None):
 	articles = []
 	for outlet, rss_link in rss_feeds:
 		feed = feedparser.parse(rss_link)
-		counter = 0
+		counter = 1
 		for entry in feed.entries:
 			try:
+				if limit and counter>limit:
+					break
 				url = entry.link
 				article = Article(url)
 				article.download()

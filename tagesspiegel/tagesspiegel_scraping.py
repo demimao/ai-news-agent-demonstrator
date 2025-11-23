@@ -45,13 +45,15 @@ def check_article_existence(link):
     exclusiv = soup.find_all(True,id='paywall')
     return True if exclusiv else False
   
-def get_all_articles_content():
+def get_all_articles_content(limit = None):
     outlet = "https://tagesspiegel.de"
     article_references = scrape_article_links()
-    counter = 0
+    counter = 1
     articles = []
     try:
         for link in article_references:
+            if limit and counter>limit:
+                return articles
             link = outlet+link
             if not check_article_existence(link):
                 content,published_at,title = scrape_article(link)
