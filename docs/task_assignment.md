@@ -111,5 +111,17 @@ with summarized content. Do same on cleaned data provided by TM1
 | TM2    | `feature/summarizer_module`   |    
 
 
+## Milestone 1 (LLM Pipeline, Topic Clustering & Evaluation)
+**Timeline: Nov 27 - Jan 6**
+---
+
+### Phase 1: Core Pipeline Implementation (Preprocessing + Summarization) - Nov 12 - 15
+**Deliverable: End-to-end working pipeline on local machine**
+
+#### SPL
+**Focus: System integration, endpoint logic, and team coordination**
+**Branch: feature/api_integration**
+
+##### Tasks
 
 
