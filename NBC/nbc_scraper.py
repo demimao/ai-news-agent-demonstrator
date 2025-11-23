@@ -11,8 +11,8 @@ def get_nbc_articles(limit=5):
 	RSS_URL = RSS.nbc_rss
 	print("Fetching URLs...")
 	feed = feedparser.parse(RSS_URL)
-	urls = [entry.link for entry in feed.entries if "/video/" not in entry.link]	# urls is a list of strings, so we can easily limit the amount of URLs here.
-	# for this specific rss feed i filtered out the /video, as those dont offer articles
+	urls = [e.link for e in feed.entries if any(s in e.link for s in ["/politics/", "/economy/", "/us-news/", "/world/"])]	# urls is a list of strings, so we can easily limit the amount of URLs here.
+	# for this specific rss feed we filter nbcnews for only politics, economy, us-news and world.
 	"""
 	for url in urls:
 		print(url)
