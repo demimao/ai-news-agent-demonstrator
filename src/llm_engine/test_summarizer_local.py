@@ -179,29 +179,42 @@ def run_summarizer_demo(
 
     # Mega summary over all per-article summaries (hierarchical to avoid token limits)
     print("\n\n########## MEGA SUMMARY OVER ALL ARTICLES ##########\n")
-    #mega = hierarchical_summary(
-    #    per_article_summaries,
-    #    max_words=300,         # how big each chunk of combined summaries is (in words)
-    #    overlap_words=50,      # overlap between chunks for context
-    #    final_min_length=80,   # length of final mega summary (tokens)
-    #    final_max_length=250,
-    #)
-
-    # mega = mega_summary(   
-    #     per_article_summaries,
-    #     per_article_min=40,
-    #     per_article_max=60,
-    #     final_min=250,
-    #     final_max=450,
-    # )
-
-    mega = new_mega_summary(
+    mega_hierarchical = hierarchical_summarize_summaries(
         per_article_summaries,
-        per_article_min=40,
-        per_article_max=60,
-)
+        max_words=800,         # how big each chunk of combined summaries is (in words)
+        overlap_words=120,      # overlap between chunks for context
+        final_min_length=250,   # length of final mega summary (tokens)
+        final_max_length=450,
+    )
 
-    print(mega)
+    mega_combined_summarized = mega_summary(   
+        per_article_summaries,
+        per_article_min=60,
+        per_article_max=150,
+        final_min=250,
+        final_max=450,
+    )
+
+    mega_combined = new_mega_summary(
+        per_article_summaries,
+        per_article_min=60,
+        per_article_max=150,
+   )
+
+
+    print("mega_hierarchical\n")
+    print(mega_hierarchical)
+
+    print("\n=====================================================\n")
+
+    print("mega_combined_summarized\n")
+    print(mega_combined_summarized)
+
+    print("\n=====================================================\n")
+
+    print("mega_combined\n")
+    print(mega_combined)
+
     print("\n" + "#" * 80 + "\n")
 
     # output JSON in API format (for local testing)

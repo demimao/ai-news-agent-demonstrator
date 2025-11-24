@@ -30,6 +30,7 @@ from preprocessing.translate import translate_text
 from llm_engine.summarizer import (
     hierarchical_summarize,
     hierarchical_summarize_summaries,
+    summarize_text,
     mega_summary as create_mega,
     new_mega_summary
 )
@@ -112,7 +113,7 @@ def summarize_batch(payload: BatchRequest):
 # ------------------------------
 
 @app.post("/hierarchical_summary")
-def hierarchical_summary(payload: BatchRequest):
+def hierarchical_summary_endpoint(payload: BatchRequest):
     """
     Accepts the SAME structure as summarize_batch but:
     - Summarizes each article individually
@@ -165,7 +166,7 @@ def hierarchical_summary(payload: BatchRequest):
 # Mega combined summary endpoint
 # ------------------------------
 @app.post("/mega_summary")
-def mega_summary(payload: BatchRequest):
+def mega_summary_endpoint(payload: BatchRequest):
     """
     Improved mega summary:
     short per-article summaries → mega summary.
@@ -187,7 +188,7 @@ def mega_summary(payload: BatchRequest):
     mega = create_mega(
         per_article_summaries,
         per_article_min=60,
-        per_article_max=120,
+        per_article_max=150,
         final_min=250, 
         final_max=450,
     )
@@ -204,7 +205,7 @@ def mega_summary(payload: BatchRequest):
     }
 
 @app.post("/mega_summary_v2")
-def mega_summary_v2(payload: BatchRequest):
+def mega_summary_v2_endpoint(payload: BatchRequest):
 
     per_article_summaries = []
 

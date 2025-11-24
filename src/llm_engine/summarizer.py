@@ -127,14 +127,14 @@ def summarize_text(
     else:
         text = [_truncate_to_tokens(t) for t in text]
     # ------------------------------------------------
-    input_tokens = len(tokenizer.encode(text, add_special_tokens=False)) ###New
+    #input_tokens = len(tokenizer.encode(text, add_special_tokens=False)) ###New
 
     # Summary should not exceed input tokens
-    dynamic_max = min(max_length, int(input_tokens * 0.8))
+    #dynamic_max = min(max_length, int(input_tokens * 0.8))
 
     params: Dict[str, Any] = {
         "min_length": min_length,
-        "max_length": dynamic_max, # max_length,
+        "max_length": max_length, # max_length,
         "do_sample": do_sample,
         # keep truncation=True as an extra safeguard, though we already truncated
         "truncation": True,
@@ -193,7 +193,7 @@ of all partial summaries again to get a final mega-summary.
 """    
 def hierarchical_summarize(
     text: str,
-    max_words: int = 800,
+    max_words: int = 800, #150 - 250 words for each summary
     overlap_words: int = 120
 ) -> str:
     
@@ -204,7 +204,8 @@ def hierarchical_summarize(
     # Summarize each chunk
     partial_summaries = []
     for chunk in chunks:
-        partial = summarize_text(chunk)
+        partial = summarize_text(chunk, min_length=150, max_length=250,
+        )
         partial_summaries.append(partial)
 
     # If we have only one chunk, we’re done
@@ -213,14 +214,14 @@ def hierarchical_summarize(
     
     # If more, summarize the summaries
     combined = " ".join(partial_summaries)
-    final_summary = summarize_text(combined)
+    final_summary = summarize_text(combined, min_length=200, max_length=320,) 
     return final_summary      
 
 def hierarchical_summarize_summaries(
     summaries: List[str],
     max_words: int = 800,
     overlap_words: int = 120,
-    final_min_length: int = 300,
+    final_min_length: int = 250,
     final_max_length: int = 450,
 ) -> str:
     if not summaries:
@@ -261,8 +262,8 @@ This would work around BART's token limitations.
 
 def mega_summary(
     article_summaries: List[str],
-    per_article_min: int = 60,
-    per_article_max: int = 120,
+    per_article_min: int = 60, #40 
+    per_article_max: int = 150, #60
     final_min: int = 250,
     final_max: int = 450,
 ) -> str:
@@ -300,8 +301,8 @@ def mega_summary(
 
 def new_mega_summary(
     article_summaries: List[str],
-    per_article_min: int = 40,
-    per_article_max: int = 60,
+    per_article_min: int = 60,
+    per_article_max: int = 150,
 ) -> str:
 
     if not article_summaries:
