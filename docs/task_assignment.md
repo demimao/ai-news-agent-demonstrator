@@ -111,17 +111,171 @@ with summarized content. Do same on cleaned data provided by TM1
 | TM2    | `feature/summarizer_module`   |    
 
 
-## Milestone 1 (LLM Pipeline, Topic Clustering & Evaluation)
+## Milestone 2 (LLM Pipeline, Topic Clustering & Evaluation)
 **Timeline: Nov 27 - Jan 6**
+
+Phase 1: Nov 27 - Dec 16 (Research, Structure & Architecture)
+Phase 2: Dec 18 - Jan 6 (Full Integration & Evaluation)
+Phase 3: Jan 8 - Jan 13
 ---
 
-### Phase 1: Core Pipeline Implementation (Preprocessing + Summarization) - Nov 12 - 15
-**Deliverable: End-to-end working pipeline on local machine**
+### Phase 1: Research, Structure & Architecture - Nov 27 - Dec 17
+---
+#### WEEK 1 (27 Nov – 2 Dec) - Class Presentation on Dec 3
+**Overall Goal: Replace BART with LLaMa-3 + design clustering/topic detection flow**
 
-#### SPL
-**Focus: System integration, endpoint logic, and team coordination**
-**Branch: feature/api_integration**
+**Deliverables**
+
+- Decide which LLaMa-3 variant to use (8B, 3B, Instruct, CPU/GPU constraints)
+- Test LLaMa-3 summarization locally
+- Add model adapter layer so the pipeline supports multiple models (BART or LLaMa-3)
+- Research topic clustering methods: BERTopic, k-means on sentence embeddings, LLaMa-3 cluster prompts (most likely)
+- Produce:
+llm_engine/model_loader.py
+llm_engine/llama_summarizer.py
+- Update pipeline diagram to include clustering
+
+**Dependencies**
+
+GPU availability decision
+Model hosting decision (local? HF Inference? NLLB for translation?)
 
 ##### Tasks
+
+###### SPL
+
+###### TM1
+
+###### TM2
+
+---
+
+#### WEEK 2 (4 Dec – 9 Dec) - Class Presentation on Dec 10
+**Overall Goal: Implement clustering + multilingual summarizer**
+
+**Deliverables**
+- Implement topic detection & clustering
+- Output format:
+```
+{
+  "topic": "Economy",
+  "articles": [...],
+  "topic_summary": "..."
+}
+```
+- Add German → English → German translation using MarianMT or NLLB
+- Implement summarize_cluster(cluster) function
+- Update batch endpoint to detect language, cluster, summarize per cluster and merge final output
+
+**Dependencies**
+- Preprocessing must support multilingual cleaning
+- Translation models must load without performance issues
+
+##### Tasks
+
+###### SPL
+
+###### TM1
+
+###### TM2
+
+---
+
+#### WEEK 3 (11 Dec – 16 Dec) - Class Presentation on Dec 17
+
+**Overall Goal: Tone-based rewriting + filtering engine**
+
+**Deliverables**
+
+- Add editorial rewrites: neutral, liberal, conservative
+- Configurable via payload:
+
+```json
+{ "tone": "conservative" }
+```
+
+- Implement filtering engine: last 24h, last 1h, category filters, keywords
+- Create new endpoints:
+
+```
+POST /summarize_clustered
+POST /summarize_with_tone
+```
+
+**Dependencies**
+- Clustering & summarization must already be stable
+- LLaMa-3 inference latency tested
+
+##### Tasks
+
+###### SPL
+
+###### TM1
+
+###### TM2
+
+---
+
+### PHASE 2 — Full Integration & Evaluation (18 Dec – 6 Jan)
+---
+#### WEEK 4 (18 Dec – 23 Dec)
+
+**Goal: Integrated demonstrator + evaluation framework**
+
+**Deliverables**
+- Connect LLM pipeline to frontend UI
+- Create evaluation module: Lenght-based metrics, Readability metrics, LLM-as-judge rubric
+Store every summary in /data/evaluation/
+- Performance report: Latency per model, Latency per batch, Memory usage, Quality comparison (BART vs LLaMa-3)
+- As requested by the client: Academic evaluation metrics, which could measure the drift of "topics" given by that the 
+“specialized” sources (such as TechCrunch, Engadget, ZDNet, Tech.eu, etc. as opposed to more "proper" news and 
+show us that difference in a nice slide in the MS2 presentation.
+
+**Dependencies**
+- All M2 features implemented before Christmas
+
+##### Tasks
+
+###### SPL
+
+###### TM1
+
+###### TM2
+
+---
+
+#### WEEK 5 (5 Jan – 6 Jan) - Class Presentation Jan 7
+
+**Goal: Final polish, no new features**
+
+**Deliverables**
+-Fix all known bugs
+- Improve caching (avoid reloading LLaMa model)
+- Improve summary length control
+- Add optional: max_words, tone, cluster_strategy
+- Prepare final demonstration: real-time batch, filtering, clustering + tone, multilingual summarization
+
+##### Tasks
+
+###### SPL
+
+###### TM1
+
+###### TM2
+
+---
+
+### PHASE 3 — Final Buffer (8 Jan – 13 Jan) - Can also be Milestone 3
+
+**Goal: Stability and documentation**
+
+**Deliverables**
+- Final documentation
+- Clean codebase
+- Add comments + diagrams
+- Backup model weights
+
+
+
 
 
