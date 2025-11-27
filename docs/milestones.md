@@ -209,7 +209,7 @@ A full evaluation suite including:
 
 ---
 
-## **PHASE 1 — Research, Structure & Architecture
+## **PHASE 1 — Research, Structure & Architecture**
 
 27 Nov – 17 Dec**
 
@@ -320,7 +320,7 @@ A full evaluation suite including:
 
 ---
 
-# **PHASE 2 — Full Integration & Evaluation
+# **PHASE 2 — Full Integration & Evaluation**
 
 18 Dec – 6 Jan**
 
