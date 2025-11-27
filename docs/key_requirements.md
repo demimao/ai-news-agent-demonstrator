@@ -1,7 +1,7 @@
 
-# ** Key Requirements Summary**
+# **Key Requirements Summary**
 
-## ** 1. Categories (Mandatory)**
+## **1. Categories (Mandatory)**
 
 The system MUST operate with a fixed category set for filtering + clustering comparison:
 
@@ -21,7 +21,7 @@ The system MUST operate with a fixed category set for filtering + clustering com
 
 ---
 
-## ** 2. Summary Length Requirements**
+## **2. Summary Length Requirements**
 
 ### **Frontend Constraint**
 
@@ -45,7 +45,7 @@ All summarization endpoints must support:
 
 ---
 
-## ** 3. Summarization Strategy Requirements**
+## **3. Summarization Strategy Requirements**
 
 ### Two summarizers must be supported:
 
@@ -63,7 +63,7 @@ All summarization endpoints must support:
 
 ---
 
-## ** 4. Coverage Requirements**
+## **4. Coverage Requirements**
 
 ### The system must evaluate and report the **coverage ratio:**
 
@@ -81,7 +81,7 @@ coverage = (articles_represented_in_final_summary / total_articles) * 100
 
 ---
 
-## ** 5. Required Evaluation Metrics**
+##** 5. Required Evaluation Metrics**
 
 The evaluation suite MUST compute:
 
@@ -118,7 +118,7 @@ The evaluation suite MUST compute:
 
 ---
 
-## ** 6. Clustering Requirements**
+## **6. Clustering Requirements**
 
 ### **Embedding Model (Mandatory)**
 
@@ -148,7 +148,7 @@ The evaluation suite MUST compute:
 
 ---
 
-## ** 7. Filtering Requirements**
+## **7. Filtering Requirements**
 
 ### **Supported Filters (Mandatory Endpoints)**
 
@@ -173,7 +173,7 @@ The evaluation suite MUST compute:
 
 ---
 
-## ** 8. Multilingual Requirements**
+## **8. Multilingual Requirements**
 
 ### **Translation Pipeline**
 
@@ -191,7 +191,7 @@ The evaluation suite MUST compute:
 
 ---
 
-## ** 9. Architecture & Infrastructure Requirements**
+## **9. Architecture & Infrastructure Requirements**
 
 ### **Containerized LLaMA Inference**
 
@@ -219,7 +219,7 @@ crawler → filters → embeddings → clustering → cluster summaries → mega
 
 ---
 
-## ** 10. API Requirements**
+## **10. API Requirements**
 
 Must expose:
 
@@ -243,7 +243,7 @@ Must expose:
 
 ---
 
-## ** 11. Tone Rewriting Requirements**
+## **11. Tone Rewriting Requirements**
 
 Must support:
 
@@ -265,7 +265,7 @@ Format:
 
 ---
 
-## ** 12. Comparison of Topics**
+## **12. Comparison of Topics**
 
 System must:
 
@@ -280,7 +280,7 @@ System must:
 
 ---
 
-## ** 13. Evaluation Dataset Requirement**
+## **13. Evaluation Dataset Requirement**
 
 Must use:
 
@@ -294,7 +294,7 @@ Must use:
 
 ---
 
-## ** 14. Deterministic Summaries**
+## **14. Deterministic Summaries**
 
 All models must produce repeatable results:
 
