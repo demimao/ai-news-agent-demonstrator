@@ -159,11 +159,14 @@ This is **final, clean, copy-ready Markdown**.
 
 ### Tasks
 
-* Select LLaMA-3 variant (3B → CPU or 8B → GPU)
-* Implement **containerized LLaMA inference API** using:
+* Select LLaMA-3 variant (3B → CPU or 8B → GPU) and test local inference
+* Implement **containerized LLaMA-3 inference API (Dockerfile + docker-compose)** using:
 
+  * Created Dockerfile (Add docker-compose.yml) 
   * Ollama server
-  * Expose endpoint: `/llama/generate`
+  * Expose endpoint: `POST /llama/generate`
+  * Must run locally and on VM/server
+  * Must be callable from n8n
 * Build `model_loader.py` to support dynamic model switching:
 
   * `bart-large-cnn`
@@ -230,7 +233,7 @@ This is **final, clean, copy-ready Markdown**.
   * `/cluster_summary`
   * `/topic_summary`
   * `/summarize_clustered`
-* Finalize branching + Git flow structure
+* Finalize branching + Git flow/folder structure
 * Update and add documentation on: milestones, tasks, end-points, data format and key requirements.
 * Coordinate with n8n team:
 
