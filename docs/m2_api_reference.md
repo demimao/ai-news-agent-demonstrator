@@ -6,7 +6,7 @@ LLM Pipeline • Clustering • Filtering • Summarization • Evaluation
 
 ---
 
-# ** Base URL**
+# **Base URL**
 
 ```
 http://localhost:8000/
