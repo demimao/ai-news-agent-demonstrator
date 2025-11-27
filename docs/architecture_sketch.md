@@ -10,7 +10,7 @@ flowchart TD
 
     FilterAPI([Filtering API; Time / Category / Keyword / Geo])
     ClusterEngine([Clustering Engine; SBERT → KMeans/HDBSCAN])
-    Summarizer([Summarization Engine (LLaMA-3); short / medium / long<br>tone: neutral/liberal/conservative])
+    Summarizer([Summarization Engine (LLaMA-3); short / medium / long; tone: neutral/liberal/conservative])
 
     ClusterEngine --> ClusterSummary([Cluster-Level Summaries])
     Summarizer --> MiniSummaries([Mini Summaries per Article])
