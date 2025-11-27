@@ -20,7 +20,7 @@ http://localhost:11434/
 
 ---
 
-# ** Request Models**
+# **Request Models**
 
 ### **Article**
 
@@ -65,7 +65,7 @@ long      ≈ 450–800 tokens
 
 ---
 
-# ** Endpoints Overview**
+# **Endpoints Overview**
 
 | Endpoint                       | Purpose                                                          |
 | ------------------------------ | ---------------------------------------------------------------- |
@@ -82,7 +82,7 @@ long      ≈ 450–800 tokens
 
 # --------------------------------------------------------
 
-# ** 1. POST /summarize_batch**
+# **1. POST /summarize_batch**
 
 ### **Basic summarization using LLaMA (no clustering).**
 
@@ -114,7 +114,7 @@ long      ≈ 450–800 tokens
 
 # --------------------------------------------------------
 
-# ** 2. POST /hierarchical_summary**
+# **2. POST /hierarchical_summary**
 
 Hierarchical chunking → per-chunk summaries → combine.
 
@@ -132,7 +132,7 @@ Guarantee: **never exceeds 1000 words**.
 
 # --------------------------------------------------------
 
-# ** 3. POST /mega_summary**
+# **3. POST /mega_summary**
 
 Mini-summaries → combined → LLaMA mega summary.
 
@@ -153,7 +153,7 @@ Same as batch.
 
 # --------------------------------------------------------
 
-# ** 4. POST /cluster_articles**
+# **4. POST /cluster_articles**
 
 Clustering without summarization.
 
@@ -188,7 +188,7 @@ Uses **SBERT (MiniLM-L6-v2)**:
 
 # --------------------------------------------------------
 
-# ** 5. POST /cluster_summary**
+# **5. POST /cluster_summary**
 
 Summarizes each cluster.
 
@@ -213,7 +213,7 @@ Cluster summaries typically use **long** summarization.
 
 # --------------------------------------------------------
 
-# ** 6. POST /summarize_clustered**
+# **6. POST /summarize_clustered**
 
 End-to-end pipeline:
 
@@ -255,7 +255,7 @@ Filtering → Clustering → Cluster Summaries → Mega Summary
 
 # --------------------------------------------------------
 
-# ** 7. POST /summarize_with_tone**
+# **7. POST /summarize_with_tone**
 
 Editorial rewriting using LLaMA prompt.
 
@@ -281,7 +281,7 @@ Editorial rewriting using LLaMA prompt.
 
 # --------------------------------------------------------
 
-# ** 8. POST /evaluate**
+# **8. POST /evaluate**
 
 Evaluates summarization quality.
 
@@ -323,7 +323,7 @@ Evaluates summarization quality.
 
 ---
 
-# ** Payload Parameters Explained**
+# **Payload Parameters Explained**
 
 | Parameter        | Purpose                                                 |
 | ---------------- | ------------------------------------------------------- |
@@ -334,7 +334,7 @@ Evaluates summarization quality.
 
 ---
 
-# ** Word Limit Guarantee**
+# **Word Limit Guarantee**
 
 Every endpoint producing summaries **guarantees ≤ 1000 words**, using controls:
 
@@ -345,7 +345,7 @@ Every endpoint producing summaries **guarantees ≤ 1000 words**, using controls
 
 ---
 
-# ** Dependencies (Model Services)**
+# **Dependencies (Model Services)**
 
 ### SBERT (all-MiniLM-L6-v2)
 
@@ -362,7 +362,7 @@ Used for:
 
 ---
 
-# ** Error Codes**
+# **Error Codes**
 
 | Code  | Meaning                            |
 | ----- | ---------------------------------- |
@@ -374,7 +374,7 @@ Used for:
 
 ---
 
-# ** Versioning & Branching**
+# **Versioning & Branching**
 
 | Component       | Branch                      |
 | --------------- | --------------------------- |
