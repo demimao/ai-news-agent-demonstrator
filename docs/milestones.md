@@ -99,133 +99,318 @@ and gradually add AI summarization and translation features.
 - Implemented Preprocessing functions and summarizer module
 
 ---
-
-## Milestone 2 - 14th Jan: 
-**According to project offer:**
-
-Integrated Demonstrator
-- Integration of LLM pipeline with frontend interface
-- Demonstration of end-to-end workflow from news retrieval to user display.
-- Preliminary evaluation results
-- Initial system performance and quality report prepared, focusing on functional completeness.
-
-### Goals in detail
-Develop a configurable LLM pipeline that supports:
-- LLaMa-3 inference
-- Topic clustering
-- Multilingual summarization (real translation)
-- Editorial tone rewriting (neutral / liberal / conservative)
-- Real-time filtering (24h, keyword, category)
-- Summary quality evaluation and quality report
-- End-to-end demonstration with frontend
+Here is the **exact .md document**, clean, ready to paste into your repository.
 
 ---
 
-### Timeline
+# Milestone 2 – LLM Pipeline, Clustering & Evaluation
 
-#### PHASE 1 — Research, Structure & Architecture (27 Nov – 17 Dec)
+**Delivery Date: 14 January**
 
-##### WEEK 1 (27 Nov – 2 Dec) - Class Presentation on Dec 3
-**Goal: Replace BART with LLaMa-3 + design clustering flow**
+---
 
-**Deliverables**
-- Decide which LLaMa-3 variant to use (8B, 3B, Instruct, CPU/GPU constraints)
-- Test LLaMa-3 summarization locally
-- Add model adapter layer so the pipeline supports multiple models (BART or LLaMa-3)
-- Research topic clustering methods: BERTopic, k-means on sentence embeddings, LLaMa-3 cluster prompts (most likely)
-- Produce:
-llm_engine/model_loader.py
-llm_engine/llama_summarizer.py
-- Update pipeline diagram to include clustering
+## **According to Project Offer**
 
-Dependencies
-- GPU availability decision
-- Model hosting decision (local? HF Inference? NLLB for translation?)
+### Integrated Demonstrator
 
-##### WEEK 2 (4 Dec – 9 Dec) - Class Presentation on Dec 10
-**Goal: Implement clustering + multilingual summarizer**
+* Integration of LLM pipeline with frontend interface
+* Demonstration of end-to-end workflow from news retrieval to user display
+* Preliminary evaluation results
+* Initial system performance and quality report prepared, focusing on functional completeness
 
-**Deliverables**
-- Implement topic detection & clustering
-- Output format:
-```
-{
-  "topic": "Economy",
-  "articles": [...],
-  "topic_summary": "..."
-}
-```
-- Add German → English → German translation using MarianMT or NLLB
-- Implement summarize_cluster(cluster) function
-- Update batch endpoint to detect language, cluster, summarize per cluster and merge final output
+---
 
-**Dependencies**
-- Preprocessing must support multilingual cleaning
-- Translation models must load without performance issues
+# Milestone 2 – High-Level Goals
 
-##### WEEK 3 (11 Dec – 16 Dec) - Class Presentation on Dec 17
+Develop a configurable and production-ready LLM system that includes:
 
-**Goal: Tone-based rewriting + filtering engine**
+### **1. LLaMA-3 Summarization Pipeline**
 
-**Deliverables**
+* Containerized LLaMA-3 inference API for n8n
+* Updated summarization pipeline with:
 
-- Add editorial rewrites: neutral, liberal, conservative
-- Configurable via payload:
+  * `summary_length = short | medium | long`
+  * configurable style (stretch goal)
+  * deterministic summarization
+  * improved multi-article aggregation
+  * predictable mini-summaries
+  * robust mega-summaries with better coverage
 
-```json
-{ "tone": "conservative" }
-```
+### **2. Intelligent Summarization Layer**
 
-- Implement filtering engine: last 24h, last 1h, category filters, keywords
-- Create new endpoints:
+* Clustering implemented with SBERT embeddings
+* SBERT model: `all-MiniLM-L6-v2` (384-dimensional vectors)
+* Articles are clustered **before** summarization
+* Cluster-based mega summaries to avoid mixing unrelated topics
 
-```
-POST /summarize_clustered
-POST /summarize_with_tone
-```
+### **3. Topic Modeling & Topic Labeling**
 
-**Dependencies**
-- Clustering & summarization must already be stable
-- LLaMa-3 inference latency tested
+* Topic modeling using embeddings
+* Hard category comparison from crawler:
 
-#### PHASE 2 — Full Integration & Evaluation (18 Dec – 6 Jan)
-##### WEEK 4 (18 Dec – 23 Dec) - (24th holiday)
+  * News, Global Politics, Economics, Sports, Events
+* Experiments with:
 
-**Goal: Integrated demonstrator + evaluation framework**
+  * LLaMA topic classification
+  * Vector-based topic modeling
+  * Blended weighted categories
 
-**Deliverables**
-- Connect LLM pipeline to frontend UI
-- Create evaluation module: Lenght-based metrics, Readability metrics, LLM-as-judge rubric
-Store every summary in /data/evaluation/
-- Performance report: Latency per model, Latency per batch, Memory usage, Quality comparison (BART vs LLaMa-3)
-- As requested by the client: Academic evaluation metrics, which could measure the drift of "topics" given by that the 
-“specialized” sources (such as TechCrunch, Engadget, ZDNet, Tech.eu, etc. as opposed to more "proper" news and 
-show us that difference in a nice slide in the MS2 presentation.
+### **4. Multilingual Support**
 
-**Dependencies**
-- All M2 features implemented before Christmas
+* German → English → (optional) German
+* Using MarianMT or NLLB
+* Fully integrated into summarization pipeline
 
-##### WEEK 5 (5 Jan – 6 Jan) - Class Presentation Jan 7
+### **5. Filtering Engine**
 
-**Goal: Final polish, no new features**
+Filters exposed by endpoint:
 
-**Deliverables**
--Fix all known bugs
-- Improve caching (avoid reloading LLaMa model)
-- Improve summary length control
-- Add optional: max_words, tone, cluster_strategy
-- Prepare final demonstration: real-time batch, filtering, clustering + tone, multilingual summarization
+* Time filters: 1h, 24h, 7d
+* Category filters
+* Geolocation
+* Keyword-based (optional)
+* ElasticSearch feasibility study
+* Max 500 words shown per filter result
 
-#### PHASE 3 — Final Buffer (8 Jan – 13 Jan) - Can also be Milestone 3
+### **6. Evaluation Framework**
 
-**Goal: Stability and documentation**
+A full evaluation suite including:
 
-**Deliverables**
-- Final documentation
-- Clean codebase
-- Add comments + diagrams
-- Backup model weights
-- Prepare for handover + final client presentation
+* Coverage Ratio
+
+  * `(articles_present_in_summary / total_articles) * 100`
+* ROUGE / BERTScore
+* Token efficiency
+* Entity retention using spaCy NER
+* Faithfulness & redundancy metrics
+* Compression ratio
+* LLM-as-a-judge rubric
+* Pipeline performance:
+
+  * latency
+  * clustering time
+  * LLM inference time
+  * memory & token usage
+* Online sources used for evaluation
+* Outputs stored in `/data/evaluation/`
+
+### **7. Integration & Infrastructure**
+
+* Full pipeline accessible via containerized API
+* No more preprocessing for the LLM team
+
+  * crawler provides clean articles
+* Clustering and filtering exposed via endpoints
+* Ollama integration (optional alternative to FastAPI)
+
+---
+
+# Milestone 2 Timeline
+
+---
+
+## **PHASE 1 — Research, Structure & Architecture
+
+27 Nov – 17 Dec**
+
+---
+
+## **WEEK 1 (27 Nov – 2 Dec)**
+
+ *Class Presentation: Dec 3*
+
+### **Goal:** Replace BART with LLaMA-3 + design clustering architecture
+
+### **Deliverables**
+
+* Select LLaMA-3 model variant (3B, 8B, instruct)
+* Implement containerized LLaMA inference API
+* Add model adapter layer:
+
+  * BART
+  * LLaMA
+* Update:
+
+  * `model_loader.py`
+  * `llama_summarizer.py`
+* Add `summary_length` parameter (short/medium/long)
+* Research clustering methods:
+
+  * MiniLM embeddings
+  * k-means / HDBSCAN
+* Update global pipeline diagram to include clustering
+* Decide translation model (MarianMT or NLLB)
+
+### **Dependencies**
+
+* GPU availability
+* Containerization environment
+
+---
+
+## **WEEK 2 (4 Dec – 9 Dec)**
+
+ *Class Presentation: Dec 10*
+
+### **Goal:** Implement clustering + multilingual summarizer
+
+### **Deliverables**
+
+* Implement embedding extractor (SBERT MiniLM-L6-v2)
+* Implement topic clustering service:
+
+  ```
+  {
+    "cluster_id": 2,
+    "cluster_label": "Economy",
+    "articles": [...]
+  }
+  ```
+* Add German → English → summarization → back-translation
+* Add `summarize_cluster(cluster)`
+* Update batch endpoint to include topic + cluster summaries
+* Guarantee cluster-based mega summaries
+* JSON outputs for frontend
+
+### **Dependencies**
+
+* Clean articles from crawler
+* Translation performance validated
+
+---
+
+## **WEEK 3 (11 Dec – 16 Dec)**
+
+ *Class Presentation: Dec 17*
+
+### **Goal:** Tone rewriting + filtering system
+
+### **Deliverables**
+
+* Tone rewriting:
+
+  * neutral
+  * liberal
+  * conservative
+* Tone specified in request:
+
+  ```json
+  { "tone": "conservative" }
+  ```
+* Filtering engine:
+
+  * time
+  * categories
+  * geolocation
+  * keywords
+* New endpoints:
+
+  ```
+  POST /summarize_clustered
+  POST /summarize_with_tone
+  POST /filter_articles
+  ```
+* Topic modeling experiments
+* Compare LLaMA categories vs crawler hard categories
+
+### **Dependencies**
+
+* Working clustering
+* Working LLaMA summarizer
+
+---
+
+# **PHASE 2 — Full Integration & Evaluation
+
+18 Dec – 6 Jan**
+
+---
+
+## **WEEK 4 (18 Dec – 23 Dec)**
+
+ *24 Dec holiday*
+
+### **Goal:** Demonstrator + evaluation framework
+
+### **Deliverables**
+
+* Connect LLM → n8n → frontend
+* Evaluation module including:
+
+  * ROUGE
+  * BERTScore
+  * Token efficiency
+  * Coverage ratio
+  * NER-based entity retention
+  * Faithfulness scoring
+  * Redundancy detection
+* Pipeline performance evaluation
+* Store evaluation outputs in `/data/evaluation/`
+* Produce formal **Initial Evaluation Report**
+
+### **Dependencies**
+
+* Most M2 features finished pre-Christmas
+
+---
+
+## **WEEK 5 (5 Jan – 6 Jan)**
+
+ *Class Presentation: Jan 7*
+
+### **Goal:** Polish & final stabilization
+
+### **Deliverables**
+
+* Bug fixes
+* LLaMA caching improvements
+* Better length/coverage control
+* Optional configs exposed:
+
+  * `max_words`
+  * `tone`
+  * `cluster_strategy`
+* Prepare final demo:
+
+  * real-time filtering
+  * multilingual cluster summaries
+  * tone rewriting
+  * mega summaries
+
+---
+
+# **PHASE 3 — Final Buffer (8 Jan – 13 Jan)**
+
+### **Goal:** Documentation & Stability
+
+### **Deliverables**
+
+* Final documentation
+* Cleaned codebase
+* Architecture Diagram v2
+* Add comments
+* Backup model weights
+* Final handover + presentation preparation
+
+---
+
+# Milestone 2 Output Summary
+
+By the end of Milestone 2, the system will support:
+
+* Topic-aware summarization
+* Cluster-based mega summaries
+* LLaMA-driven summarization
+* Multilingual flows
+* Tone rewriting
+* Time/category/geolocation filters
+* Full evaluation suite
+* Frontend integration
+* Deterministic summary output
+* 1000-word summary constraint
+* Container-based architecture
+
+---
 
 #### Some notes for next milestones
 **Milestone 3**
