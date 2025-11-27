@@ -1,0 +1,39 @@
+import requests
+from bs4 import BeautifulSoup
+from Bild.bild_scraping import fetch_article_links
+from constants import Article_object, Static_values
+from datetime import date
+
+def scrape_article(url):
+    dom = requests.get(url)
+    soup = BeautifulSoup(dom.text,"html.parser")
+    maincontent = soup.find("div", id="maincontent")
+    paragraphs = maincontent.find_all("p")
+    title = soup.select("h1")
+    title = str(title).split('</h1>')[0].split('>')[1]
+    publish_at  = soup.find('details', attrs={'data-gu-name': 'dateline'})
+    publish_at = publish_at.find("span")
+    publish_at = str(publish_at).split('</span>')[0].split(">")[1].split(" ")
+    publish_at = f"{publish_at[3]}-{Static_values.months.index(publish_at[2])}-{publish_at[1]}"
+    content=""
+    for p in paragraphs:
+        content += p.text.strip()
+    return content,title, publish_at
+
+def get_guardiansport_articles(rss_link, limit = None):
+    links = fetch_article_links(rss_link)
+    articles = []
+    counter = 1
+    try:
+        for link in links:
+            if limit and counter>limit:
+                return articles
+            content, title, publish_at = scrape_article(link)
+            id=link
+            article = Article_object(id, "Guardian", link, title, content, "en", publish_at, str(date.today()))
+            article = article.create_json_item()
+            articles.append(article)
+            counter+=1
+    except:
+        pass
+    return articles
