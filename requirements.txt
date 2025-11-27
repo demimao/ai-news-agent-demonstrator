@@ -1,28 +1,61 @@
-# Core web framework
+# ============================================================
+# FastAPI Backend
+# ============================================================
 fastapi==0.115.0
 uvicorn[standard]==0.30.0
+pydantic==2.7.0
+python-dotenv==1.0.1
 
-# NLP and LLM tools
-transformers>=4.41.0
-torch>=2.1.0
-sentencepiece
-accelerate
-bitsandbytes
+# ============================================================
+# GPU LLM / Transformers / LLaMA
+# ============================================================
+# IMPORTANT: Install the CUDA version matching the server (e.g., CUDA 12.1)
+# If the GPU nodes use CUDA 12.1:
+torch==2.2.0+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
 
-# Preprocessing and language tools
-spacy
-beautifulsoup4
-langdetect
-regex
+transformers==4.41.2
+accelerate==0.31.0
 
-# Translation
-sentencepiece
-sacremoses
-protobuf
+# Optional but recommended for GPU quantization of LLaMA
+bitsandbytes==0.43.1
 
+sentencepiece==0.2.0
+
+# ============================================================
+# Embeddings & Clustering (SBERT MiniLM, KMeans)
+# ============================================================
+sentence-transformers==2.6.1
+scikit-learn==1.4.1
+numpy==1.26.4
+scipy==1.12.0
+
+# ============================================================
+# Translation (MarianMT / NLLB)
+# ============================================================
+sacremoses==0.1.1
+protobuf==4.25.3
+
+# ============================================================
+# Evaluation Tools
+# ============================================================
+rouge-score==0.1.2
+bert-score==0.7.0
+
+# ============================================================
 # Utilities
-requests
-python-dotenv
+# ============================================================
+requests==2.32.3
+tqdm==4.66.4
 
-#docker
-#pydantic
+flash-attn==2.5.6 #big speed boost
+xformers==0.0.25 #memory optimization
+
+
+#confirm the GPU server CUDA version
+#Run on the GPU host:
+```
+nvidia-smi
+```
+#If CUDA version is:
+#CUDA 12.1 → use torch==2.2.0+cu121 (recommended)
+#CUDA 11.8 → use torch==2.1.0+cu118
