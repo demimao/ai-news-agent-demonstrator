@@ -1,0 +1,57 @@
+from constants import RSS, Article_object
+import feedparser
+import requests
+from newspaper import Article
+import json
+from datetime import datetime
+
+def get_yahoonews_articles(limit=5):
+	# creating a list of URLs fetched from RSS using feedparser
+	RSS_URL = RSS.yahoonews_rss
+	feed = feedparser.parse(RSS_URL)
+	urls = [e.link for e in feed.entries if "finance" not in e.link.lower()] # we already have finance.yahoo, this rss feed also sometimes includes that
+	urls = urls[:limit]
+	for url in urls:
+		print(url)
+
+	# fetching the HTML using response
+	raw_html = []
+	for url in urls:
+		response = requests.get(url)
+		html_content = response.text
+		raw_html.append(html_content)
+
+	# parsing the articles using newspaper
+	parsed_articles = []
+	SOURCE_NAME = "YahooNews"
+	LANGUAGE = "en"
+	retrieved_at = datetime.utcnow().isoformat() + "Z"
+
+	for i, url in enumerate(urls, start=1):
+		try:
+			article = Article(url)
+			article.download()
+			article.parse()
+
+			title = article.title
+			body = article.text
+			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
+			word_count = len(body.split())
+
+			article_json = {
+				"id": url,
+				"title": title,
+				"body": body,
+				"language": LANGUAGE,
+				"source:": SOURCE_NAME,
+				"published_at": published_at,
+				"category": "none"		# placeholder, ill implement the logic later xd
+			}
+			
+			parsed_articles.append(article_json)
+
+		except Exception as e:
+			print("Error in Web-Scraper in YahooNews in yahoonews_scraper.py:", e)
+			continue
+
+	return parsed_articles
