@@ -1,11 +1,11 @@
 # from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
 # from Bild.bild_scraping import get_bild_articles 
-from FoxNews.foxnews_scraper import get_foxnews_articles
-from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
-from ESPN.espn_scraper import get_espn_articles
-from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
-from Goal.goal_scraper import get_goal_articles
-from RSS.rss_fetching import fetch_rss_articles
+#from FoxNews.foxnews_scraper import get_foxnews_articles
+#from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
+#from ESPN.espn_scraper import get_espn_articles
+#from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
+#from Goal.goal_scraper import get_goal_articles
+#from RSS.rss_fetching import fetch_rss_articles
 from Guardian.guardian_scraper import get_guardian_articles
 from NBC.nbc_scraper import get_nbc_articles
 from constants import RSS, Static_values
@@ -26,8 +26,8 @@ def crawl_outlets():
     # all_articles+= bild_articles
 
     ######### RSS #########
-    rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
-    all_articles+=rss_articles
+    # rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
+    # all_articles+=rss_articles
 
     # ######### FoxNews #########
     # foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
@@ -38,12 +38,12 @@ def crawl_outlets():
     # all_articles+=yahoofinance_articles
 
     # ######### Guardian #########
-    # guardian_articles = get_guardian_articles (limit=5)
-    # all_articles+=guardian_articles
+    guardian_articles = get_guardian_articles(limit=5)
+    all_articles+=guardian_articles
 
     # ######### NBC #########
-    # nbc_articles = get_nbc_articles(limit=5)
-    # all_articles+=nbc_articles
+    nbc_articles = get_nbc_articles(limit=5)
+    all_articles+=nbc_articles
 
     # ######### ESPN #########
     # espn_articles = get_espn_articles(RSS.espn_rss)
