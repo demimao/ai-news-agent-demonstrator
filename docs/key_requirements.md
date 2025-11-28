@@ -238,8 +238,7 @@ Must expose:
 ### **Model & Utility Endpoints**
 
 * `/llama/generate`
-* `/health`
-* `/config`
+* `/health` (optional)
 
 ---
 
