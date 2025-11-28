@@ -33,7 +33,7 @@ def get_yahoofinance_articles(rss_link, limit = None):
         content, title, publish_at = scrape_article(link)
         if content and title and publish_at:
             id=f"YahooFinance-{publish_at}-{counter}"
-            article = Article_object(id, "YahooFinance", link, title, content, "en", publish_at, str(date.today()))
+            article = Article_object(link, "YahooFinance", link, title, content, "en", publish_at, str(date.today()))
             article = article.create_json_item()
             articles.append(article)
             counter+=1

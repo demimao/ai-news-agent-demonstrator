@@ -59,7 +59,7 @@ def get_all_articles_content(limit = None):
                 content,published_at,title = scrape_article(link)
                 retrieved_at = str(date.today())
                 id=f'Tagesspiegel-{published_at}-{counter}'
-                article = Article_object(id, "Tagesspiegel", link, title, content, "de", published_at, retrieved_at)
+                article = Article_object(link, "Tagesspiegel", link, title, content, "de", published_at, retrieved_at)
                 article = article.create_json_item()
                 articles.append(article)
                 counter+=1

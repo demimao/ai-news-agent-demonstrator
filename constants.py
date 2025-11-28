@@ -22,7 +22,8 @@ class Article_object:
                 'body':self.body,
                 'language':self.language,
                 'published_at':self.published_at, 
-                'retrieved_at':self.retrieved_at
+                'retrieved_at':self.retrieved_at,
+                'meta':self.meta
                 }
 class RSS():
     bbc_rss = "https://feeds.bbci.co.uk/news/rss.xml"
@@ -30,6 +31,8 @@ class RSS():
     bild_rss = "https://www.bild.de/feed/alles.xml"
     foxnews_rss = "https://moxie.foxnews.com/google-publisher/world.xml"
     yahoofinance_rss = "https://finance.yahoo.com/news/rssindex" 
+    espn_rss = "https://www.espn.com/espn/rss/news"
+    guardian_sport_rss = "https://www.theguardian.com/uk/sport/rss"
     guardian_rss = "https://www.theguardian.com/international/rss"
     nbc_rss = "https://feeds.nbcnews.com/nbcnews/public/news"
     rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
@@ -39,7 +42,11 @@ class Static_values():
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
     "Accept-Language": "en-US,en;q=0.9",
     "Referer": "https://www.google.com/"
-}
+    }
+    months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Nov","Dec"]
+    goal_url = "https://www.goal.com/en"
+
+
 class Utils():
     def iso_now():
         """Return current time in ISO 8601 UTC format"""

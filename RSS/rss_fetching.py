@@ -30,7 +30,7 @@ def fetch_rss_articles(rss_feeds, limit = None):
 					published_at = str(article.publish_date)
 				id=f"{outlet}-{published_at}-{counter}"
 				retrieved_at = str(date.today())
-				article_object = Article_object(id, outlet,url,title,content,'en',published_at,retrieved_at)
+				article_object = Article_object(url, outlet,url,title,content,'en',published_at,retrieved_at)
 				article_object = article_object.create_json_item()
 				counter+=1
 				articles.append(article_object)
