@@ -81,7 +81,7 @@ coverage = (articles_represented_in_final_summary / total_articles) * 100
 
 ---
 
-##** 5. Required Evaluation Metrics**
+##**5. Required Evaluation Metrics**
 
 The evaluation suite MUST compute:
 
