@@ -1,61 +1,36 @@
-# ============================================================
-# FastAPI Backend
-# ============================================================
+# FastAPI backend
 fastapi==0.115.0
 uvicorn[standard]==0.30.0
-pydantic==2.7.0
-python-dotenv==1.0.1
 
-# ============================================================
-# GPU LLM / Transformers / LLaMA
-# ============================================================
-# IMPORTANT: Install the CUDA version matching the server (e.g., CUDA 12.1)
-# If the GPU nodes use CUDA 12.1:
-torch==2.2.0+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
+# HTTP requests (for calling Ollama API)
+requests==2.31.0
 
-transformers==4.41.2
-accelerate==0.31.0
+# Embeddings / clustering
+sentence-transformers==2.2.2
+scikit-learn==1.3.0
 
-# Optional but recommended for GPU quantization of LLaMA
-bitsandbytes==0.43.1
+# Preprocessing (minimal, crawler provides clean text)
+beautifulsoup4==4.12.2
+regex==2023.10.3
 
-sentencepiece==0.2.0
+# Language detection (only for milestone 2 translation)
+langdetect==1.0.9
 
-# ============================================================
-# Embeddings & Clustering (SBERT MiniLM, KMeans)
-# ============================================================
-sentence-transformers==2.6.1
-scikit-learn==1.4.1
-numpy==1.26.4
-scipy==1.12.0
+# Optional translation (Milestone 2)
+transformers>=4.41.0
+sacremoses
+sentencepiece
+protobuf
 
-# ============================================================
-# Translation (MarianMT / NLLB)
-# ============================================================
-sacremoses==0.1.1
-protobuf==4.25.3
+# Evaluation tools
+numpy
+scipy
+bert-score
+rouge-score
+spacy
 
-# ============================================================
-# Evaluation Tools
-# ============================================================
-rouge-score==0.1.2
-bert-score==0.7.0
+# Dotenv for secrets/config
+python-dotenv==1.0.0
 
-# ============================================================
-# Utilities
-# ============================================================
-requests==2.32.3
-tqdm==4.66.4
-
-flash-attn==2.5.6 #big speed boost
-xformers==0.0.25 #memory optimization
-
-
-#confirm the GPU server CUDA version
-#Run on the GPU host:
-```
-nvidia-smi
-```
-#If CUDA version is:
-#CUDA 12.1 → use torch==2.2.0+cu121 (recommended)
-#CUDA 11.8 → use torch==2.1.0+cu118
+# DO NOT install torch / accelerate / bitsandbytes
+# (Ollama handles all model inference)
