@@ -1,18 +1,20 @@
 
-# **API Reference — Milestone 2**
+# API Reference — Milestone 2
 
 LLM Pipeline • Clustering • Filtering • Summarization • Evaluation
-*Version: M2-pre-release (Dec 2024)*
+Version: M2-pre-release (Dec 2024)
 
 ---
 
-# **Base URL**
+# Base URLs
+
+Backend API:
 
 ```
 http://localhost:8000/
 ```
 
-If using **Ollama containerized inference**, the model service runs on:
+Ollama (LLaMA 3 inference):
 
 ```
 http://localhost:11434/
@@ -20,9 +22,9 @@ http://localhost:11434/
 
 ---
 
-# **Request Models**
+# Request Models
 
-### **Article**
+## Article
 
 ```json
 {
@@ -35,56 +37,55 @@ http://localhost:11434/
 }
 ```
 
-### **BatchRequest**
+## BatchRequest
 
 ```json
 {
   "request_id": "uuid-string",
-  "filters_used": {}, 
+  "filters_used": {},
   "tone": "neutral",
   "summary_length": "medium",
   "articles": [ ... ]
 }
 ```
 
-### Accepted `tone` values
+## Accepted tone values
 
 ```
-neutral  (default)
+neutral
 liberal
 conservative
 ```
 
-### Accepted `summary_length` values
+## Accepted summary_length values
 
 ```
-short     ≈ 120–200 tokens
-medium    ≈ 200–450 tokens
-long      ≈ 450–800 tokens
+short   = ~120–200 tokens
+medium  = ~200–450 tokens
+long    = ~450–800 tokens
 ```
 
 ---
 
-# **Endpoints Overview**
+# Endpoints Overview
 
-| Endpoint                       | Purpose                                                          |
-| ------------------------------ | ---------------------------------------------------------------- |
-| **POST /summarize_batch**      | Simple multi-article summarization (no clustering)               |
-| **POST /hierarchical_summary** | Hierarchical summarization of all articles                       |
-| **POST /mega_summary**         | Mini-summaries → mega summary                                    |
-| **POST /cluster_articles**     | Topic clustering (SBERT → KMeans/HDBSCAN)                        |
-| **POST /cluster_summary**      | Summaries per cluster                                            |
-| **POST /summarize_clustered**  | End-to-end: filter → cluster → summarize                         |
-| **POST /summarize_with_tone**  | Editorial rewrite (neutral/liberal/conservative)                 |
-| **POST /evaluate**             | Quality metrics (ROUGE, BERTScore, Coverage Ratio, LLM-as-Judge) |
+| Endpoint                   | Purpose                                               |
+| -------------------------- | ----------------------------------------------------- |
+| POST /summarize_batch      | Simple multi-article summarization (no clustering)    |
+| POST /hierarchical_summary | Hierarchical summary for long documents               |
+| POST /mega_summary         | Per-article mini summaries → combined mega summary    |
+| POST /cluster_articles     | Topic clustering using SBERT + KMeans/HDBSCAN         |
+| POST /cluster_summary      | Generate topic summary for each cluster               |
+| POST /summarize_clustered  | Filter → Cluster → Summaries → Mega Summary           |
+| POST /summarize_with_tone  | Editorial style rewriting using LLaMA                 |
+| POST /evaluate             | Evaluation metrics (ROUGE, BERTScore, Coverage, etc.) |
 
 ---
 
-# --------------------------------------------------------
+# 1. POST /summarize_batch
 
-# **1. POST /summarize_batch**
-
-### **Basic summarization using LLaMA (no clustering).**
+Basic LLaMA summarization.
+No clustering, no filtering.
 
 ### Request
 
@@ -105,40 +106,33 @@ long      ≈ 450–800 tokens
   "request_id": "123",
   "summary_type": "batch",
   "model": "llama3",
-  "final_summary": "…",
+  "final_summary": "...",
   "processed_at": "2024-12-01T10:00:00Z"
 }
 ```
 
 ---
 
-# --------------------------------------------------------
+# 2. POST /hierarchical_summary
 
-# **2. POST /hierarchical_summary**
+For long texts.
+Chunking → per-chunk summaries → combined summary.
 
-Hierarchical chunking → per-chunk summaries → combine.
-
-### Response format
+### Response
 
 ```json
 {
-  "final_summary": "…"
+  "final_summary": "..."
 }
 ```
 
-Guarantee: **never exceeds 1000 words**.
+Guarantee: maximum 1000 words.
 
 ---
 
-# --------------------------------------------------------
+# 3. POST /mega_summary
 
-# **3. POST /mega_summary**
-
-Mini-summaries → combined → LLaMA mega summary.
-
-### Request
-
-Same as batch.
+Per-article summarization (short) → combined → LLaMA mega-summary.
 
 ### Response
 
@@ -151,19 +145,10 @@ Same as batch.
 
 ---
 
-# --------------------------------------------------------
+# 4. POST /cluster_articles
 
-# **4. POST /cluster_articles**
-
-Clustering without summarization.
-
-### Description
-
-Uses **SBERT (MiniLM-L6-v2)**:
-
-* Converts articles → 384-dim embeddings
-* Runs KMeans/HDBSCAN
-* Returns topic clusters with IDs & auto-labels
+Topic clustering only.
+Uses SBERT MiniLM-L6-v2 embeddings.
 
 ### Response
 
@@ -178,19 +163,19 @@ Uses **SBERT (MiniLM-L6-v2)**:
     {
       "cluster_id": 1,
       "label": "Global Politics",
-      "articles": ["2","3","8"]
+      "articles": ["2", "3", "8"]
     }
   ]
 }
 ```
 
+Cluster labels generated by LLaMA.
+
 ---
 
-# --------------------------------------------------------
+# 5. POST /cluster_summary
 
-# **5. POST /cluster_summary**
-
-Summarizes each cluster.
+Generates one summary per cluster.
 
 ### Response
 
@@ -207,17 +192,13 @@ Summarizes each cluster.
 }
 ```
 
-Cluster summaries typically use **long** summarization.
-
 ---
 
-# --------------------------------------------------------
-
-# **6. POST /summarize_clustered**
+# 6. POST /summarize_clustered
 
 End-to-end pipeline:
 
-Filtering → Clustering → Cluster Summaries → Mega Summary
+Filter → Cluster → Per-cluster summaries → Mega-summary
 
 ### Request
 
@@ -243,7 +224,7 @@ Filtering → Clustering → Cluster Summaries → Mega Summary
     {
       "cluster_id": 1,
       "label": "US Politics",
-      "topic_summary": "…",
+      "topic_summary": "...",
       "articles": [...]
     }
   ],
@@ -253,9 +234,7 @@ Filtering → Clustering → Cluster Summaries → Mega Summary
 
 ---
 
-# --------------------------------------------------------
-
-# **7. POST /summarize_with_tone**
+# 7. POST /summarize_with_tone
 
 Editorial rewriting using LLaMA prompt.
 
@@ -273,28 +252,24 @@ Editorial rewriting using LLaMA prompt.
 ```json
 {
   "tone": "conservative",
-  "rewritten_summary": "…"
+  "rewritten_summary": "..."
 }
 ```
 
 ---
 
-# --------------------------------------------------------
+# 8. POST /evaluate
 
-# **8. POST /evaluate**
+Evaluation suite computing metrics:
 
-Evaluates summarization quality.
-
-### Metrics Implemented
-
-* **ROUGE-1 / ROUGE-L**
-* **BERTScore**
-* **Coverage Ratio**
-* **Redundancy Score**
-* **Entity Retention** (spaCy NER)
-* **Faithfulness** (LLM-as-Judge)
-* **Compression Ratio**
-* **Token efficiency**
+* ROUGE-1, ROUGE-L
+* BERTScore
+* Coverage Ratio
+* Entity Retention
+* Redundancy Score
+* Faithfulness Score
+* Compression Ratio
+* Token Efficiency
 
 ### Request
 
@@ -323,64 +298,77 @@ Evaluates summarization quality.
 
 ---
 
-# **Payload Parameters Explained**
+# Payload Parameters Explained
 
-| Parameter        | Purpose                                                 |
-| ---------------- | ------------------------------------------------------- |
-| `summary_length` | Controls length of summaries: short / medium / long     |
-| `tone`           | Optional style transformation                           |
-| `filters_used`   | Category, keyword, time-range, geolocation              |
-| `articles`       | Clean articles from crawler (no preprocessing required) |
-
----
-
-# **Word Limit Guarantee**
-
-Every endpoint producing summaries **guarantees ≤ 1000 words**, using controls:
-
-* max_tokens per article summary
-* cluster summary cap
-* mega summary cap
-* fallback compressor if limit exceeded
+| Parameter      | Purpose                                                 |
+| -------------- | ------------------------------------------------------- |
+| summary_length | short / medium / long summarization                     |
+| tone           | neutral / liberal / conservative                        |
+| filters_used   | category, keyword, time-range, geolocation              |
+| articles       | Clean articles from crawler (no preprocessing required) |
 
 ---
 
-# **Dependencies (Model Services)**
+# Word Limit Guarantee
 
-### SBERT (all-MiniLM-L6-v2)
+All summarization endpoints guarantee:
 
-Used for clustering.
+* Maximum **1000 words**
+* Hard caps in:
 
-### LLaMA 3 (containerized)
+  * article-level summaries
+  * cluster summaries
+  * mega summaries
+
+Fallback compression applied if needed.
+
+---
+
+# Dependencies (Model Services)
+
+### SBERT (MiniLM-L6-v2)
+
+* Used for topic clustering
+* 384-dim embedding vectors
+
+### LLaMA 3 via Ollama
 
 Used for:
 
 * Summarization
+* Hierarchical summarization
+* Mega summarization
 * Tone rewriting
-* Mega-summaries
-* LLM-as-judge for evaluation
+* Topic labeling
+* LLM-as-judge evaluation
+
+Backend must be running:
+
+```
+ollama run llama3
+```
 
 ---
 
-# **Error Codes**
+# Error Codes
 
-| Code  | Meaning                            |
-| ----- | ---------------------------------- |
-| `422` | Invalid payload                    |
-| `500` | LLaMA backend unreachable          |
-| `503` | Model loading timeout              |
-| `520` | Clustering failed                  |
-| `530` | Summary exceeds allowed word count |
+| Code | Meaning                   |
+| ---- | ------------------------- |
+| 422  | Invalid payload           |
+| 500  | LLaMA backend unreachable |
+| 503  | Model loading timeout     |
+| 520  | Clustering failed         |
+| 530  | Word limit exceeded       |
 
 ---
 
-# **Versioning & Branching**
+# Versioning & Branching
 
-| Component       | Branch                      |
-| --------------- | --------------------------- |
-| LLaMA inference | `feature/llama_integration` |
-| Clustering      | `feature/topic_clustering`  |
-| Filtering       | `feature/filtering_engine`  |
-| Tone rewriting  | `feature/tone_rewrite`      |
-| Evaluation      | `feature/evaluation_suite`  |
-| API integration | `milestone2-api`            |
+| Component       | Branch                    |
+| --------------- | ------------------------- |
+| LLaMA inference | feature/llama_integration |
+| Clustering      | feature/topic_clustering  |
+| Filtering       | feature/filtering_engine  |
+| Tone rewriting  | feature/tone_rewrite      |
+| Evaluation      | feature/evaluation_suite  |
+| API integration | milestone2-api            |
