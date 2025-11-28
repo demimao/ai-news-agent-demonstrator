@@ -1,11 +1,11 @@
 # from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
 # from Bild.bild_scraping import get_bild_articles 
-#from FoxNews.foxnews_scraper import get_foxnews_articles
-#from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
-#from ESPN.espn_scraper import get_espn_articles
-#from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
-#from Goal.goal_scraper import get_goal_articles
-#from RSS.rss_fetching import fetch_rss_articles
+from FoxNews.foxnews_scraper import get_foxnews_articles
+from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
+# from ESPN.espn_scraper import get_espn_articles
+from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
+from Goal.goal_scraper import get_goal_articles
+from RSS.rss_fetching import fetch_rss_articles
 from Guardian.guardian_scraper import get_guardian_articles
 from NBC.nbc_scraper import get_nbc_articles
 from constants import RSS, Static_values
@@ -17,45 +17,45 @@ def crawl_outlets():
     start = time.time()
     all_articles=[]
 
-    # ######### Tagesspiegel #########
+    # print("######## Tagesspiegel ########")
     # tagesspiegel_articles = get_all_articles_content(limit=5)
     # all_articles+=tagesspiegel_articles
 
-    # ######### BILD #########
+    # print("######## BILD ########")
     # bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
     # all_articles+= bild_articles
 
-    ######### RSS #########
-    # rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
-    # all_articles+=rss_articles
+    print("######## RSS ########")
+    rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
+    all_articles+=rss_articles
 
-    # ######### FoxNews #########
-    # foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
-    # all_articles+=foxnews_articles
+    print("######## FoxNews ########")
+    foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
+    all_articles+=foxnews_articles
 
-    # ######### YahooFinance #########
-    # yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
-    # all_articles+=yahoofinance_articles
+    print("######## YahooFinance ########")
+    yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
+    all_articles+=yahoofinance_articles
 
-    # ######### Guardian #########
+    print("######## Guardian ########")
     guardian_articles = get_guardian_articles(limit=5)
     all_articles+=guardian_articles
 
-    # ######### NBC #########
+    print("######## NBC ########")
     nbc_articles = get_nbc_articles(limit=5)
     all_articles+=nbc_articles
 
-    # ######### ESPN #########
+    # print("######## ESPN ########")
     # espn_articles = get_espn_articles(RSS.espn_rss)
     # all_articles+=espn_articles
 
-    # ######### Goal #########
-    # goal_articles = get_goal_articles(Static_values.goal_url)
-    # all_articles+=goal_articles
+    print("######## Goal ########")
+    goal_articles = get_goal_articles(Static_values.goal_url)
+    all_articles+=goal_articles
 
-    # ######### GuardianSport #########
-    # guardiansport_articles = get_guardiansport_articles(RSS.guardian_sport_rss)
-    # all_articles+=guardiansport_articles
+    print("######## GuardianSport ########")
+    guardiansport_articles = get_guardiansport_articles(RSS.guardian_sport_rss)
+    all_articles+=guardiansport_articles
 
 
 
