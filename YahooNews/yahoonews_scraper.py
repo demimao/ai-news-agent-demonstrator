@@ -9,10 +9,8 @@ def get_yahoonews_articles(limit=5):
 	# creating a list of URLs fetched from RSS using feedparser
 	RSS_URL = RSS.yahoonews_rss
 	feed = feedparser.parse(RSS_URL)
-	urls = [e.link for e in feed.entries if "finance" not in e.link.lower()] # we already have finance.yahoo, this rss feed also sometimes includes that
+	urls = [e.link for e in feed.entries if "finance" not in e.link and "video" not in e.link] # we already have finance.yahoo, this rss feed also sometimes includes that
 	urls = urls[:limit]
-	for url in urls:
-		print(url)
 
 	# fetching the HTML using response
 	raw_html = []

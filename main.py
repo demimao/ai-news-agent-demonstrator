@@ -9,6 +9,7 @@ from RSS.rss_fetching import fetch_rss_articles
 from Guardian.guardian_scraper import get_guardian_articles
 from NBC.nbc_scraper import get_nbc_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
+from CNN.cnn_scraper import get_cnn_articles
 from constants import RSS, Static_values
 import json, time
 
@@ -61,11 +62,14 @@ def crawl_outlets():
 	yahoonews_articles = get_yahoonews_articles(limit=5)
 	all_articles+=yahoonews_articles
 
+	print("######## CNN ########")
+	cnn_articles = get_cnn_articles(limit=5)
+	all_articles+=cnn_articles
 
-	####### Character limitiation for Milestone 1 #######
+	print("######## Limit Article Bodies to 3000 Characters ########")
 	for article in all_articles:
 		article['body']= article['body'][:3000]
-	############################ END ####################
+	########################### END ############################
 	
 	with open('articles.json','w') as jsonfile:
 		json.dump(all_articles, jsonfile, indent=4)

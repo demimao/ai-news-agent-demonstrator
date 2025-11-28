@@ -38,6 +38,7 @@ class RSS():
 	guardian_rss = "https://www.theguardian.com/international/rss"
 	nbc_rss = "https://feeds.nbcnews.com/nbcnews/public/news"
 	yahoonews_rss = "http://rss.news.yahoo.com/rss/topstories"
+	cnn_rss = "http://rss.cnn.com/rss/cnn_topstories.rss"
 	rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
 
 
