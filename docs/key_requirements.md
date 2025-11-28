@@ -122,7 +122,7 @@ The evaluation suite MUST compute:
 
 ### **Embedding Model (Mandatory)**
 
-* Must use **MiniLM-L6-v2 (384-dim)**
+* Considering **MiniLM-L6-v2 (384-dim)**
 * Output embeddings per article
 
 ### **Clustering Specs**
@@ -159,7 +159,7 @@ The evaluation suite MUST compute:
 * Category-based:
 
   * news, politics, economy, sports, events
-* Geolocation filter
+* Geolocation filter (excellent exploration)
 * Keyword filter (optional)
 * Elastic filtering (optional exploration)
 
@@ -178,7 +178,7 @@ The evaluation suite MUST compute:
 ### **Translation Pipeline**
 
 * No preprocessing needed—crawler supplies clean articles
-* German → English (summarization) → German (optional)
+* German → English → German
 * Supported via:
 
   * MarianMT (primary)
