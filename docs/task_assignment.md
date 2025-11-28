@@ -28,7 +28,7 @@ Goal: Replace BART with LLaMA3 + design clustering system
 * Select LLaMA-3 model variant (3B/8B)
 * Implement **containerized LLaMA-3 inference API** (Dockerfile + docker-compose)
   Runs Ollama server, exposes `/llama/generate`
-* Build `model_loader.py` supporting **BART ↔ LLaMA**
+* Build `model_loader.py` supporting **BART to LLaMA**
 * Add **summary_length** parameter:
 
   * short = 50–100 words
