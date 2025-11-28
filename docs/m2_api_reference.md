@@ -200,6 +200,8 @@ End-to-end pipeline:
 
 Filter → Cluster → Per-cluster summaries → Mega-summary
 
+Filtered summaries are capped at 500 words (frontend requirement) and summary_length preset is overridden to "short" or "medium" if necessary.
+
 ### Request
 
 ```json
