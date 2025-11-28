@@ -387,7 +387,7 @@ Goal: Documentation & final buffer
 
 ## Multilingual Pipeline
 
-* translation layer (DE ↔ EN)
+* translation layer (DE to EN)
 
 ## Evaluation Suite
 
