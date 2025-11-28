@@ -345,7 +345,7 @@ It outputs a structured JSON file containing quantitative quality metrics and op
 
 # MILESTONE 2 PROPOSED DATA FORMATS
 
-Below is the **corrected + fully aligned** data specification, updated to satisfy **ALL Key Requirements** including:
+Below is the data specification, updated to satisfy **ALL Key Requirements** including:
 
 * fixed category set
 * cluster output format
@@ -355,8 +355,6 @@ Below is the **corrected + fully aligned** data specification, updated to satisf
 * summary_length presets
 * deterministic constraints
 * clustering fields integrated
-
-This version can be used **as-is** for Milestone 2 documentation.
 
 ---
 
