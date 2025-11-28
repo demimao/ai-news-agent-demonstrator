@@ -1,34 +1,20 @@
+# **Milestone 2 – Folder Structure (Final Version)**
 
-# Milestone 2 – Folder Structure Sketch
-
-**LLM Pipeline • LLaMA • Clustering • Evaluation • Filtering • API**
-
-This structure reflects:
-
-- LLaMA summarization
-- summarization length control
-- clustering (SBERT, embeddings, BERTopic/KMeans)
-- multilingual flow
-- editorial tone rewriting
-- evaluation suite
-- containerized API for n8n/frontend
-- topic modeling + categories
-- filtering API
-- clean separation between API, models, pipeline & evaluation
+**LLM Pipeline • LLaMA (Ollama) • Clustering • Filtering • Evaluation • API**
 
 ---
 
-# **Top-Level Structure**
+# **Top-Level Project Layout**
 
-```
+```txt
 project-root/
 │
 ├── src/
 │   ├── api/
 │   ├── llm_engine/
 │   ├── clustering/
-│   ├── evaluation/
 │   ├── filtering/
+│   ├── evaluation/
 │   ├── models/
 │   ├── utils/
 │   ├── config/
@@ -36,10 +22,9 @@ project-root/
 │
 ├── data/
 │   ├── input/
-│   ├── cleaned/
 │   ├── clustered/
 │   ├── evaluation/
-│   └── output/
+│   ├── output/
 │
 ├── notebooks/
 │
@@ -54,81 +39,112 @@ project-root/
 
 ---
 
-# **1. `src/` — Main Application Code**
+# **1. `src/` — Application Code**
 
-### **`src/api/`**
+---
 
-FastAPI / Ollama endpoints for n8n & frontend.
+## **`src/api/` – All API Endpoints (FastAPI)**
 
-```
+Handles communication with n8n + frontend.
+
+```txt
 src/api/
 │── endpoints/
 │   ├── summarize.py
+│   ├── hierarchical_summary.py
+│   ├── mega_summary.py
+│   ├── cluster_articles.py
+│   ├── cluster_summary.py
 │   ├── summarize_clustered.py
 │   ├── summarize_with_tone.py
 │   ├── filter_articles.py
-│   ├── cluster_summary.py
+│   ├── evaluate.py
 │   ├── healthcheck.py
+│
 │── schemas/
 │── router.py
 ```
 
 ---
 
-### **`src/llm_engine/`**
+## **`src/llm_engine/` – LLaMA Client + Summarization Pipeline**
 
-All LLM-related functionality (BART, LLaMA, adapters).
+LLaMA is **not loaded locally** — communication is via **Ollama REST API**.
 
-```
+```txt
 src/llm_engine/
-│── model_loader.py        (loads bart/llama and switches)
-│── llama_summarizer.py    (llama inference)
-│── bart_summarizer.py     (legacy fallback)
-│── summarization_pipeline.py
-│── tone_rewriter.py
-│── multilingual.py        (translation logic)
-│── aggregation.py         (mini + mega summaries)
-│── tokenizer_utils.py
+│── llama_client.py              # sends prompts to Ollama (model = llama3)
+│── summarizer_llama.py          # wrap summarization logic
+│── summarization_pipeline.py    # summary_length logic (short/medium/long)
+│── tone_rewriter.py             # editorial rewriting
+│── multilingual.py              # translation (fallback/optional)
+│── aggregation.py               # hierarchical & mega-summary logic
+│── model_loader.py              # legacy support for BART if needed
+```
+
+Prompts stored here:
+
+```txt
+src/llm_engine/prompts/
+│── summary_short.txt
+│── summary_medium.txt
+│── summary_long.txt
+│── tone_conservative.txt
+│── tone_liberal.txt
+│── mega_summary.txt
 ```
 
 ---
 
-### **`src/clustering/`**
+## **`src/clustering/` – Topic Clustering**
 
-Topic detection + clustering using embeddings.
+Uses **SBERT MiniLM-L6-v2** (384-dim embeddings) + KMeans/HDBSCAN.
 
-```
+```txt
 src/clustering/
-│── embedder.py        (SBERT MiniLM model)
-│── clusterer.py       (kmeans/hdbscan)
-│── topic_labeler.py   (LLaMA topic labeling)
-│── cluster_pipeline.py
+│── embedder.py         # SBERT sentence embeddings
+│── clusterer.py        # KMeans or HDBSCAN
+│── topic_labeler.py    # auto-label clusters (LLaMA prompt)
+│── cluster_pipeline.py # end-to-end clustering flow
 │── utils.py
 ```
 
 ---
 
-### **`src/filtering/`**
+## **`src/filtering/` – Filtering Engine**
 
-Filtering engine for category, time, keywords, geolocation.
+Filtering by:
 
-```
+* category
+* keywords
+* time windows
+* geolocation
+* optional elastic filtering
+
+```txt
 src/filtering/
 │── time_filter.py
 │── category_filter.py
 │── keyword_filter.py
 │── geo_filter.py
-│── elastic_filter.py (optional)
 │── filter_pipeline.py
 ```
 
 ---
 
-### **`src/evaluation/`**
+## **`src/evaluation/` – Evaluation Suite**
 
-Evaluation suite + scripts.
+Metrics required in Milestone 2:
 
-```
+* ROUGE
+* BERTScore
+* Coverage ratio
+* Token efficiency
+* Redundancy score
+* Entity retention (NER)
+* Faithfulness (LLM-as-judge)
+
+```txt
 src/evaluation/
 │── metrics/
 │   ├── rouge_metrics.py
@@ -136,48 +152,46 @@ src/evaluation/
 │   ├── coverage.py
 │   ├── token_efficiency.py
 │   ├── entity_retention.py
-│   ├── faithfulness.py
 │   ├── redundancy.py
+│   ├── faithfulness.py
+│
 │── pipeline_benchmarks.py
 │── evaluation_runner.py
 │── llm_judge.py
 ```
 
-Outputs stored automatically in:
-`data/evaluation/`
+Outputs stored in `data/evaluation/`.
 
 ---
 
-### **`src/models/`**
+## **`src/models/` – Model Config Files**
 
-```
+```txt
 src/models/
 │── llm_configs/
-│   ├── llama3.yaml
-│   ├── bart.yaml
+│   ├── llama3.yaml     # inference settings for Ollama
+│   ├── bart.yaml       # legacy fallback
 │── tuning/
 ```
 
 ---
 
-### **`src/utils/`**
+## **`src/utils/` – Utilities**
 
-General-purpose helpers.
-
-```
+```txt
 src/utils/
 │── text.py
-│── time.py
 │── logger.py
-│── normalizer.py
+│── time.py
 │── validators.py
+│── normalizer.py   # NOTE: now minimal, no heavy preprocessing
 ```
 
 ---
 
-### **`src/config/`**
+## **`src/config/` – Global Settings**
 
-```
+```txt
 src/config/
 │── settings.py
 │── paths.py
@@ -186,56 +200,52 @@ src/config/
 
 ---
 
-### **`src/main.py`**
+## **`src/main.py`**
 
-FastAPI/Ollama app initialization
-→ imports routers
-→ model loading on startup
-→ config loading
+* FastAPI initialization
+* Router registration
+* Loads SBERT embeddings
+* Connects to Ollama
 
 ---
 
-# **2. `data/`**
+# **2. `data/` – Pipeline Files**
 
-### Input → processing → clustering → evaluation → output
-
-```
+```txt
 data/
-│── input/          (raw articles from crawler)
-│── cleaned/        (cleaned text)
-│── clustered/      (cluster output json)
-│── evaluation/     (metrics, reports, logs)
-│── output/         (final summaries)
+│── input/          # articles from crawler (cleaned)
+│── clustered/      # cluster results
+│── evaluation/     # rouge/bertscore/coverage reports
+│── output/         # final summaries
 ```
+
+No preprocessing folder is needed.
 
 ---
 
-# **3. `notebooks/`**
+# **3. `notebooks/` – Experiments**
 
-For exploration, clustering experiments, evaluation investigation.
-
-```
+```txt
 notebooks/
 │── topic_modeling.ipynb
+│── clustering_eval.ipynb
+│── llama_summarization_tests.ipynb
 │── evaluation_experiments.ipynb
-│── llama_tests.ipynb
 ```
 
 ---
 
-# **4. `docker/`**
+# **4. `docker/` – Containers**
 
-Containerized runtime:
+Two services:
 
-* LLaMA
-* API
-* embedding model
-* evaluation tools
+* FastAPI backend
+* Ollama model service
 
-```
+```txt
 docker/
 │── Dockerfile.api
-│── Dockerfile.llama
+│── Dockerfile.ollama
 │── docker-compose.yaml
 │── entrypoint.sh
 ```
@@ -244,11 +254,10 @@ docker/
 
 # **5. `tests/`**
 
-Unit tests + integration tests.
-
-```
+```txt
 tests/
 │── test_summarizer.py
+│── test_llama_client.py
 │── test_clustering.py
 │── test_filtering.py
 │── test_endpoints.py
@@ -259,34 +268,43 @@ tests/
 
 # **6. `docs/`**
 
-```
+```txt
 docs/
 │── API.md
 │── M2_architecture.md
 │── evaluation_methodology.md
 │── summarization_design.md
-│── filtering_design.md
 │── clustering_flow.md
+│── filtering_design.md
+│── tone_rewriting.md
 ```
 
 ---
 
-# **7. `requirements.txt`**
+# **7. `requirements.txt` (Final)**
 
-Include:
+✔ Updated for Ollama-based LLaMA (no torch/accelerate needed)
+✔ Minimal, clean, correct
 
-```
+```txt
 fastapi
+uvicorn[standard]
+
+# Clustering + Embeddings
 sentence-transformers
-transformers
-torch
-uvicorn
-langdetect
-spacy
 scikit-learn
+
+# Evaluation
 bert-score
 rouge-score
+spacy
+
+# JSON + config
 python-dotenv
+pydantic
+
+# HTTP
+requests
 ```
 
----
+*(No PyTorch, no accelerate, no transformers for inference — because LLaMA runs in Ollama.)*
