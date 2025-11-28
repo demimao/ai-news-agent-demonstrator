@@ -12,8 +12,6 @@ from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from constants import RSS, Static_values
 import json, time
 
-# LOGIC MISTAKE IN ID CREATION !!!!!!!!!!!!!!!!!!
-
 def crawl_outlets():
     start = time.time()
     all_articles=[]
@@ -68,13 +66,11 @@ def crawl_outlets():
         article['body']= article['body'][:3000]
     ############################ END ####################
     
-
     with open('articles.json','w') as jsonfile:
         json.dump(all_articles, jsonfile, indent=4)
         print("written to articles.json")
         end = time.time()
         print(f"duration {end-start}")
-
 
 if __name__ == "__main__":
     crawl_outlets()

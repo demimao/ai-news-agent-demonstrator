@@ -16,16 +16,16 @@ class Article_object:
 
     def create_json_item(self):
         return {
-                'id':self.id,
-                'source':self.source,
-                'url':self.url,
-                'title':self.title,
-                'body':self.body,
-                'language':self.language,
-                'published_at':self.published_at, 
-                'retrieved_at':self.retrieved_at,
-                'meta':self.meta
-                }
+            'id':self.id,
+            'source':self.source,
+            'url':self.url,
+            'title':self.title,
+            'body':self.body,
+            'language':self.language,
+            'published_at':self.published_at, 
+            'retrieved_at':self.retrieved_at,
+            'meta':self.meta
+            }
 
 
 class RSS():
