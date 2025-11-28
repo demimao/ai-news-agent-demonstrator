@@ -225,9 +225,11 @@ Must expose:
 
 ### **Summarization Endpoints**
 
+* `/summarize_batch`
 * `/hierarchical_summary`
 * `/mega_summary`
 * `/summarize_clustered`
+* `/cluster_summary`
 * `/summarize_with_tone`
 
 ### **Filtering & Clustering Endpoints**
@@ -239,6 +241,7 @@ Must expose:
 
 * `/llama/generate`
 * `/health` (optional)
+
 
 ---
 
