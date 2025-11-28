@@ -208,8 +208,7 @@ The evaluation suite MUST compute:
 
 ### **Ollama Integration**
 
-* Prefer Ollama for local inference
-* Can replace FastAPI LLaMA inference (if approved)
+* Ollama for local inference
 
 ### **Pipeline**
 
