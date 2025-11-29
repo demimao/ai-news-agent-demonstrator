@@ -40,7 +40,6 @@ def get_nbc_articles(limit=5):
 
 			# find category from url
 			category = Categories.get_category(url)
-			print(url, category)
 
 			article_json = {
 				"id": url,

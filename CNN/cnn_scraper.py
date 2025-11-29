@@ -1,4 +1,4 @@
-from constants import RSS, Article_object
+from constants import RSS, Article_object, Categories
 import feedparser
 import requests
 from newspaper import Article
@@ -36,6 +36,9 @@ def get_cnn_articles(limit=5):
 			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
 			word_count = len(body.split())
 
+			# find category from url
+			category = Categories.get_category(url)
+
 			article_json = {
 				"id": url,
 				"title": title,
@@ -43,7 +46,7 @@ def get_cnn_articles(limit=5):
 				"language": LANGUAGE,
 				"source:": SOURCE_NAME,
 				"published_at": published_at,
-				"category": "none"		# placeholder, ill implement the logic later xd
+				"category": category		# placeholder, ill implement the logic later xd
 			}
 			
 			parsed_articles.append(article_json)

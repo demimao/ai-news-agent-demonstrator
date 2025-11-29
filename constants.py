@@ -55,7 +55,8 @@ class Categories():
 		"innovation",
 		"earth",
 		"science",
-		"lifestyle"
+		"lifestyle",
+		"media"
 	]
 
 	def get_category(url):

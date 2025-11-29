@@ -1,4 +1,4 @@
-from constants import RSS, Article_object, Utils
+from constants import RSS, Article_object, Utils, Categories
 import feedparser
 from newspaper import Article as NPArticle
 
@@ -36,6 +36,9 @@ def get_guardian_articles(limit=5):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
 			t = entry.published_parsed
 			published_at = f"{t.tm_year:04d}-{t.tm_mon:02d}-{t.tm_mday:02d}T{t.tm_hour:02d}:{t.tm_min:02d}:{t.tm_sec:02d}Z"
 		
+		# find category from url
+		category = Categories.get_category(url)
+
 		article_json = {
 			"id": url,
 			"title": clean_text(entry.title),
@@ -43,7 +46,7 @@ def get_guardian_articles(limit=5):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
 			"language": "en",
 			"source": "Guardian",
 			"published_at": published_at,
-			"category": "none"  # placeholder
+			"category": category  # placeholder
 		}
 		
 		results.append(article_json)

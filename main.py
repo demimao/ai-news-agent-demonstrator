@@ -38,9 +38,9 @@ def crawl_outlets():
 	# yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
 	# all_articles+=yahoofinance_articles
 
-	# print("######## Guardian ########")
-	# guardian_articles = get_guardian_articles(limit=5)
-	# all_articles+=guardian_articles
+	print("######## Guardian ########")
+	guardian_articles = get_guardian_articles(limit=5)
+	all_articles+=guardian_articles
 
 	print("######## NBC ########")
 	nbc_articles = get_nbc_articles(limit=5)
@@ -58,13 +58,13 @@ def crawl_outlets():
 	# guardiansport_articles = get_guardiansport_articles(RSS.guardian_sport_rss)
 	# all_articles+=guardiansport_articles
 
-	# print("######## YahooNews ########")
-	# yahoonews_articles = get_yahoonews_articles(limit=5)
-	# all_articles+=yahoonews_articles
+	print("######## YahooNews ########")
+	yahoonews_articles = get_yahoonews_articles(limit=5)
+	all_articles+=yahoonews_articles
 
-	# print("######## CNN ########")
-	# cnn_articles = get_cnn_articles(limit=5)
-	# all_articles+=cnn_articles
+	print("######## CNN ########")
+	cnn_articles = get_cnn_articles(limit=5)
+	all_articles+=cnn_articles
 
 	print("######## Limit Article Bodies to 3000 Characters ########")
 	for article in all_articles:
