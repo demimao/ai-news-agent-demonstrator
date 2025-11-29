@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object
+from constants import Article_object, Categories
 from datetime import date
 
 
@@ -31,10 +31,20 @@ def get_foxnews_articles(rss_link, limit = None):
             if limit and counter>limit:
                 return articles
             content, title, publish_at = scrape_article(link)
-            id=f"FoxNews-{publish_at}-{counter}"
-            article = Article_object(link, "FoxNews", link, title, content, "en", publish_at, str(date.today()))
-            article = article.create_json_item()
-            articles.append(article)
+
+
+            category = Categories.get_category(link)
+            article_json = {
+                "id": link,
+                "title": title,
+                "body": content,
+                "language": "en",
+                "source:": "FoxNews",
+                "published_at": publish_at,
+                "category": category
+            }
+
+            articles.append(article_json)
             counter+=1
     except:
         pass
