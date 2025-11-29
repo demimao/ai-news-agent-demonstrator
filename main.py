@@ -10,6 +10,7 @@ from Guardian.guardian_scraper import get_guardian_articles
 from NBC.nbc_scraper import get_nbc_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from CNN.cnn_scraper import get_cnn_articles
+from ChinaDaily.chinadaily_scraper import get_chinadaily_articles
 from constants import RSS, Static_values
 import json, time
 
@@ -65,6 +66,11 @@ def crawl_outlets():
 	print("######## CNN ########")
 	cnn_articles = get_cnn_articles(limit=5)
 	all_articles+=cnn_articles
+
+	# scraper doesnt work yet, has no categories in url
+	# print("######## China Daily ########")
+	# chinadaily_articles = get_chinadaily_articles(limit=5)
+	# all_articles+=chinadaily_articles
 
 	print("######## Limit Article Bodies to 3000 Characters ########")
 	for article in all_articles:

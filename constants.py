@@ -39,6 +39,7 @@ class RSS():
 	nbc_rss = "https://feeds.nbcnews.com/nbcnews/public/news"
 	yahoonews_rss = "http://rss.news.yahoo.com/rss/topstories"
 	cnn_rss = "http://rss.cnn.com/rss/cnn_topstories.rss"
+	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
 	rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
 
 class Categories():
