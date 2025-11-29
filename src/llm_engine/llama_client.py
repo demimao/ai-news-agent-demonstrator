@@ -1,0 +1,1 @@
+# sends prompts to Ollama (model = llama3)
