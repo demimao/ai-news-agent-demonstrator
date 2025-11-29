@@ -1,7 +1,14 @@
-#Webcrawler Repository
+# Web Crawler
 
-This repository serves as the Main branch of the Webcrawling Team, lead by Levin Schellhas.
-The required packages for succesfully compiling all files of this repository are as following (might be incomplete):
+## Globals
+
+### ```get_category(url)```
+
+```get_category(url)``` is in the ```constants.py``` file and can be used like this:
+```category = Categories.get_category(url)```
+then we can just add the category to the json. This version only searches for the category in the URL, not in the meta data.
+
+## Dependencies
 - requests
 - bs4
 - feedparser
