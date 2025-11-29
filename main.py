@@ -26,21 +26,21 @@ def crawl_outlets():
 	# bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
 	# all_articles+= bild_articles
 
-	print("######## RSS ########")
-	rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
-	all_articles+=rss_articles
+	# print("######## RSS ########")
+	# rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
+	# all_articles+=rss_articles
 
-	print("######## FoxNews ########")
-	foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
-	all_articles+=foxnews_articles
+	# print("######## FoxNews ########")
+	# foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
+	# all_articles+=foxnews_articles
 
-	print("######## YahooFinance ########")
-	yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
-	all_articles+=yahoofinance_articles
+	# print("######## YahooFinance ########")
+	# yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
+	# all_articles+=yahoofinance_articles
 
-	print("######## Guardian ########")
-	guardian_articles = get_guardian_articles(limit=5)
-	all_articles+=guardian_articles
+	# print("######## Guardian ########")
+	# guardian_articles = get_guardian_articles(limit=5)
+	# all_articles+=guardian_articles
 
 	print("######## NBC ########")
 	nbc_articles = get_nbc_articles(limit=5)
@@ -50,21 +50,21 @@ def crawl_outlets():
 	# espn_articles = get_espn_articles(RSS.espn_rss)
 	# all_articles+=espn_articles
 
-	print("######## Goal ########")
-	goal_articles = get_goal_articles(Static_values.goal_url)
-	all_articles+=goal_articles
+	# print("######## Goal ########")
+	# goal_articles = get_goal_articles(Static_values.goal_url)
+	# all_articles+=goal_articles
 
-	print("######## GuardianSport ########")
-	guardiansport_articles = get_guardiansport_articles(RSS.guardian_sport_rss)
-	all_articles+=guardiansport_articles
+	# print("######## GuardianSport ########")
+	# guardiansport_articles = get_guardiansport_articles(RSS.guardian_sport_rss)
+	# all_articles+=guardiansport_articles
 
-	print("######## YahooNews ########")
-	yahoonews_articles = get_yahoonews_articles(limit=5)
-	all_articles+=yahoonews_articles
+	# print("######## YahooNews ########")
+	# yahoonews_articles = get_yahoonews_articles(limit=5)
+	# all_articles+=yahoonews_articles
 
-	print("######## CNN ########")
-	cnn_articles = get_cnn_articles(limit=5)
-	all_articles+=cnn_articles
+	# print("######## CNN ########")
+	# cnn_articles = get_cnn_articles(limit=5)
+	# all_articles+=cnn_articles
 
 	print("######## Limit Article Bodies to 3000 Characters ########")
 	for article in all_articles:

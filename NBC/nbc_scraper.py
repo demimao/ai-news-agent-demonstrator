@@ -1,4 +1,4 @@
-from constants import RSS, Article_object
+from constants import RSS, Article_object, Categories
 import feedparser
 import requests
 from newspaper import Article
@@ -25,6 +25,8 @@ def get_nbc_articles(limit=5):
 	LANGUAGE = "en"
 	retrieved_at = datetime.utcnow().isoformat() + "Z"
 
+
+
 	for i, url in enumerate(urls, start=1):
 		try:
 			article = Article(url)
@@ -36,6 +38,10 @@ def get_nbc_articles(limit=5):
 			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
 			word_count = len(body.split())
 
+			# find category from url
+			category = Categories.get_category(url)
+			print(url, category)
+
 			article_json = {
 				"id": url,
 				"title": title,
@@ -43,7 +49,7 @@ def get_nbc_articles(limit=5):
 				"language": LANGUAGE,
 				"source:": SOURCE_NAME,
 				"published_at": published_at,
-				"category": "none"		# placeholder, ill implement the logic later xd
+				"category": category		# placeholder, ill implement the logic later xd
 			}
 			
 			parsed_articles.append(article_json)
