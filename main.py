@@ -55,9 +55,9 @@ def crawl_outlets():
 	goal_articles = get_goal_articles(Static_values.goal_url)
 	all_articles+=goal_articles
 
-	# print("######## GuardianSport ########")
-	# guardiansport_articles = get_guardiansport_articles(RSS.guardian_sport_rss)
-	# all_articles+=guardiansport_articles
+	print("######## GuardianSport ########")
+	guardiansport_articles = get_guardiansport_articles(RSS.guardian_sport_rss)
+	all_articles+=guardiansport_articles
 
 	print("######## YahooNews ########")
 	yahoonews_articles = get_yahoonews_articles(limit=5)
