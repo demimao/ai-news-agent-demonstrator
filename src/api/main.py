@@ -20,6 +20,11 @@ This service exposes several summarization-related endpoints, including:
 - /mega_summary, /mega_summary_v2
     * Experimental mega-summarization strategies for Milestone 1
 
+- /llama/generate
+    * Low-level debugging endpoint
+    * Sends a raw prompt to LLaMA (via llama_client / Ollama)
+    * Useful for testing the LLaMA backend in isolation
+
 Milestone 2 update
 ------------------
 The /summarize_batch endpoint no longer calls the BART summarizer directly.
@@ -35,7 +40,7 @@ is being developed.
 
 from fastapi import FastAPI
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Literal
 from datetime import datetime
 
 # Initialize FastAPI app
@@ -59,6 +64,9 @@ from llm_engine.summarizer import (
 # New unified model loader (BART <-> LLaMA adapter)
 from llm_engine.model_loader import get_summarizer_backend
 
+# Low-level LLaMA client (for /llama/generate)
+from llm_engine import llama_client
+
 
 # ------------------------------
 # Pydantic Models
@@ -77,6 +85,38 @@ class BatchRequest(BaseModel):
     request_id: str
     filters_used: dict
     articles: List[Article]
+
+
+# For /llama/generate endpoint
+SummaryLengthLiteral = Literal["short", "medium", "long"]
+
+
+class LlamaGenerateRequest(BaseModel):
+    """
+    Request body for /llama/generate.
+
+    This is a low-level debugging endpoint that forwards the prompt
+    more or less directly to LLaMA, with minimal processing.
+    """
+    prompt: str
+    max_tokens: Optional[int] = None
+    summary_length: Optional[SummaryLengthLiteral] = None
+
+
+class LlamaGenerateResponse(BaseModel):
+    """
+    Response body for /llama/generate.
+
+    Exposes:
+    - model: which LLaMA model was used (e.g. llama3.2:3b)
+    - used_summary_length: which preset was applied (if any)
+    - max_tokens: final max_tokens value used for generation
+    - response: raw text returned by LLaMA
+    """
+    model: str
+    used_summary_length: Optional[SummaryLengthLiteral]
+    max_tokens: int
+    response: str
 
 
 # ------------------------------
@@ -156,6 +196,62 @@ def summarize_batch(payload: BatchRequest):
         "final_summary": final_summary,
         "processed_at": datetime.utcnow().isoformat(),
     }
+
+
+# ------------------------------
+# Low-level LLaMA generate endpoint
+# ------------------------------
+
+@app.post("/llama/generate", response_model=LlamaGenerateResponse)
+def llama_generate(payload: LlamaGenerateRequest) -> LlamaGenerateResponse:
+    """
+    Low-level LLaMA generation endpoint for debugging and local testing.
+
+    This endpoint:
+    - Forwards the raw prompt to LLaMA via llama_client
+    - Optionally uses:
+        * max_tokens (explicit)
+        * summary_length preset (short/medium/long)
+    - Returns the raw generated text plus metadata.
+
+    It does NOT:
+    - Clean HTML
+    - Detect language
+    - Perform hierarchical summarization
+
+    It is meant for:
+    - Verifying that Ollama and LLaMA are correctly configured
+    - Inspecting deterministic generation behavior
+    - Manually probing prompts during development
+    """
+    # Decide the effective max_tokens value (for transparency in the response)
+    effective_max_tokens: Optional[int] = payload.max_tokens
+
+    if effective_max_tokens is None and payload.summary_length is not None:
+        # Look up the preset from llama_client
+        preset = llama_client.get_summary_length_preset(payload.summary_length)
+        effective_max_tokens = preset["max_tokens"]
+
+    if effective_max_tokens is None:
+        # Hard default if neither max_tokens nor summary_length is given
+        effective_max_tokens = 512
+
+    # Call LLaMA via the low-level client
+    generated = llama_client.generate_raw(
+        prompt=payload.prompt,
+        max_tokens=effective_max_tokens,
+        summary_length=payload.summary_length,
+    )
+
+    # Discover which model is currently active
+    model_name = llama_client.get_model_name()
+
+    return LlamaGenerateResponse(
+        model=model_name,
+        used_summary_length=payload.summary_length,
+        max_tokens=effective_max_tokens,
+        response=generated,
+    )
 
 
 # ------------------------------
