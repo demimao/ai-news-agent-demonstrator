@@ -33,6 +33,11 @@ def get_nbc_articles(limit=5):
 			article.download()
 			article.parse()
 
+			# try to extract geolocation from metadata
+			og_data = article.meta_data.get("og", {})
+			geolocation = og_data.get("locale", None)
+			print("geolocation:", geolocation)
+
 			title = article.title
 			body = article.text
 			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
