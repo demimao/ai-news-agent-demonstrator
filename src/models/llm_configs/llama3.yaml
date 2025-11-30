@@ -1,0 +1,62 @@
+# llama3.yaml
+# ===========
+# Configuration file for LLaMA 3 in this project.
+#
+# Purpose:
+# - Define which LLaMA 3 variants we use (3B for dev, 8B for prod)
+# - Store the Ollama model names (e.g. "llama3.2:3b", "llama3.1:8b")
+# - Provide context window hints (context_tokens) to the summarizer
+# - Configure deterministic generation parameters (temperature, seed, etc.)
+# - Define summary length presets (short / medium / long)
+#
+# Benefit:
+# - Switching from 3B to 8B later only requires changing this config (or env),
+#   not touching the Python code.
+
+
+name: llama3
+backend: ollama
+
+# Which variant to use by default:
+
+default_variant: dev_3b
+
+variants:
+  dev_3b:
+    model_name: llama3.2:3b
+    # Approximate maximum context length (in tokens) that we plan to use.
+    # This is not a hard limit, but a hint for the summarizer to decide
+    # whether to chunk or not.
+    context_tokens: 8000
+
+  prod_8b:
+    model_name: llama3.1:8b
+    # Larger context budget for mega / cluster-based summaries
+    context_tokens: 16000
+
+generation:
+  # temperature = 0.0 → fully deterministic output
+  temperature: 0.0
+
+  # top_p = 1.0 → no nucleus sampling cutoff (combined with temp=0.0, effectively greedy)
+  top_p: 1.0
+
+  # top_k = 0 → use backend default (usually means "no explicit top-k restriction")
+  top_k: 0
+
+  seed: 42
+
+
+  summary_length_presets:
+    
+    short:
+      target_words: 80
+      max_tokens: 130
+
+    medium:
+      target_words: 200
+      max_tokens: 320
+
+    long:
+      target_words: 450
+      max_tokens: 720
