@@ -3,14 +3,34 @@ main.py
 ========
 Initializes FastAPI for the LLM Processing Pipeline.
 
-This service exposes the /summarize_batch endpoint, which:
-- Accepts a batch of articles from n8n or the crawler
-- Cleans HTML/content
-- Performs language detection + optional translation
-- Runs hierarchical summarization over all articles
-- Returns a structured JSON multi-article summary
+Purpose
+-------
+This service exposes several summarization-related endpoints, including:
 
-Used for Milestone 1 integration testing.
+- /summarize_batch
+    * Accepts a batch of articles from n8n or the crawler
+    * Cleans HTML/content
+    * Performs language detection + optional translation
+    * Calls the LLM backend (BART or LLaMA via model_loader)
+    * Returns a structured JSON multi-article summary
+
+- /hierarchical_summary
+    * Summarizes each article individually, then merges summaries
+
+- /mega_summary, /mega_summary_v2
+    * Experimental mega-summarization strategies for Milestone 1
+
+Milestone 2 update
+------------------
+The /summarize_batch endpoint no longer calls the BART summarizer directly.
+Instead, it uses the unified model_loader interface so that the backend
+can be switched between:
+    - BART (legacy baseline)
+    - LLaMA (Ollama-based, deterministic)
+
+Other endpoints still use the legacy BART-based summarizer for now
+to minimize changes and keep behavior stable while LLaMA integration
+is being developed.
 """
 
 from fastapi import FastAPI
@@ -27,13 +47,17 @@ app = FastAPI(title="LLM Processing Pipeline API")
 from preprocessing.cleaner import clean_text, normalize_spacing
 from preprocessing.language_detect import detect_language
 from preprocessing.translate import translate_text
+
+# Legacy BART-based summarization utilities (still used by some endpoints)
 from llm_engine.summarizer import (
     hierarchical_summarize,
     hierarchical_summarize_summaries,
-    summarize_text,
     mega_summary as create_mega,
-    new_mega_summary
+    new_mega_summary,
 )
+
+# New unified model loader (BART <-> LLaMA adapter)
+from llm_engine.model_loader import get_summarizer_backend
 
 
 # ------------------------------
@@ -64,48 +88,74 @@ def summarize_batch(payload: BatchRequest):
     """
     Endpoint called by n8n every ~5 minutes.
     Processes multiple articles → merged mega-summary.
+
+    Milestone 2 change:
+    - Previously: directly called BART hierarchical_summarize()
+    - Now: uses the unified model_loader backend so that we can
+      switch between BART and LLaMA by configuration.
     """
 
-    cleaned_articles = []
+    cleaned_articles: List[str] = []
 
     for art in payload.articles:
-
-        # Clean HTML + normalize text
+        # 1) Clean HTML + normalize text
         cleaned_body = clean_text(art.body)
-
-        # Normalize multiple spaces/newlines after cleaning
         cleaned_body = normalize_spacing(cleaned_body)
 
-        # Detect language and translate if needed
-        # (Milestone 1 uses mock translator, MarianMT added in Milestone 2)
-        # detected = detect_language(cleaned_body)
-
-        # if detected != "en":
+        # 2) Language handling
+        #    For Milestone 1/2 we assume:
+        #      - input language field is provided by the crawler
+        #      - we translate non-English content into English
         if art.language != "en":
             cleaned_body = translate_text(cleaned_body, target_language="en")
 
-        # Include title to improve summarization context
+        # 3) Include the title to improve summarization context
         title_prefix = f"{art.title}. " if art.title else ""
         cleaned_articles.append(title_prefix + cleaned_body)
 
-    # Join all articles into one large document
+    # 4) Join all articles into one large document for batch-level summarization
     combined_text = " ".join(cleaned_articles)
 
-    # Hierarchical summarization
-    final_summary = hierarchical_summarize(combined_text)
+    # 5) Select the summarization backend via model_loader
+    #
+    #    The backend is responsible for:
+    #    - Using BART or LLaMA depending on configuration
+    #    - Applying hierarchical summarization if needed
+    #    - Respecting summary_length presets (short/medium/long)
+    #
+    #    For now we use "medium" as the default summary length.
+    backend = get_summarizer_backend()
+    summary_length = "medium"  # TODO: wire this to request options in Milestone 2
 
-    # Build response JSON for frontend/n8n/backend
+    final_summary = backend.summarize(
+        text=combined_text,
+        summary_length=summary_length,
+        language="en",
+    )
+
+    # 6) Try to expose the backend model name in the response if available.
+    #    This is optional and depends on the backend implementation.
+    model_name = getattr(backend, "model_name", None)
+    if model_name is None and hasattr(backend, "get_model_name"):
+        try:
+            model_name = backend.get_model_name()
+        except Exception:
+            model_name = None
+    if model_name is None:
+        # Fallback if backend does not expose a model identifier
+        model_name = "llm-backend"
+
+    # 7) Build response JSON for frontend / n8n / evaluation
     return {
         "request_id": payload.request_id,
         "summary_type": "batch_summary",
         "filters_used": payload.filters_used,
         "article_count": len(payload.articles),
-        "model": "bart-large-cnn",
+        "model": model_name,
         "language": "en",
         "final_summary": final_summary,
-        "processed_at": datetime.utcnow().isoformat()
+        "processed_at": datetime.utcnow().isoformat(),
     }
-
 
 
 # ------------------------------
@@ -116,21 +166,24 @@ def summarize_batch(payload: BatchRequest):
 def hierarchical_summary_endpoint(payload: BatchRequest):
     """
     Accepts the SAME structure as summarize_batch but:
-    - Summarizes each article individually
+    - Summarizes each article individually (using legacy BART backend)
     - Combines those summaries into one mega-summary
 
     This is equivalent to:
-    run_summarizer_demo() in API form
-    """
+    run_summarizer_demo() in API form.
 
-    per_article_summaries = []
+    NOTE:
+    -----
+    This endpoint still uses the original BART-based summarizer to keep
+    behavior stable while LLaMA integration is rolled out incrementally.
+    """
+    per_article_summaries: List[str] = []
 
     for art in payload.articles:
-
         text = clean_text(art.body)
         text = normalize_spacing(text)
 
-        # auto language detection (optional)
+        # Auto language detection (best-effort)
         try:
             lang = detect_language(text)
         except Exception:
@@ -155,24 +208,29 @@ def hierarchical_summary_endpoint(payload: BatchRequest):
         "summary_type": "mega_summary",
         "filters_used": payload.filters_used or {},
         "article_count": len(payload.articles),
-        "model": "bart-large-cnn",
+        "model": "bart-large-cnn",  # still using BART here
         "language": "en",
         "final_summary": mega,
-        "processed_at": datetime.utcnow().isoformat()
+        "processed_at": datetime.utcnow().isoformat(),
     }
 
 
 # ------------------------------
 # Mega combined summary endpoint
 # ------------------------------
+
 @app.post("/mega_summary")
 def mega_summary_endpoint(payload: BatchRequest):
     """
     Improved mega summary:
     short per-article summaries → mega summary.
-    """
 
-    per_article_summaries = []
+    NOTE:
+    -----
+    This endpoint currently uses the BART-based hierarchical_summarize
+    and mega_summary helper (legacy Milestone 1 behavior).
+    """
+    per_article_summaries: List[str] = []
 
     for art in payload.articles:
         text = clean_text(art.body)
@@ -189,7 +247,7 @@ def mega_summary_endpoint(payload: BatchRequest):
         per_article_summaries,
         per_article_min=60,
         per_article_max=150,
-        final_min=250, 
+        final_min=250,
         final_max=450,
     )
 
@@ -201,13 +259,25 @@ def mega_summary_endpoint(payload: BatchRequest):
         "model": "bart-large-cnn",
         "language": "en",
         "final_summary": mega,
-        "processed_at": datetime.utcnow().isoformat()
+        "processed_at": datetime.utcnow().isoformat(),
     }
+
 
 @app.post("/mega_summary_v2")
 def mega_summary_v2_endpoint(payload: BatchRequest):
+    """
+    Variant of mega summary endpoint.
 
-    per_article_summaries = []
+    Steps:
+    - Summarize each article individually (short summary)
+    - Concatenate all short summaries into a long text
+    - Return the concatenation as the "new mega summary"
+
+    NOTE:
+    -----
+    This endpoint is also still using the legacy BART-based summarizer.
+    """
+    per_article_summaries: List[str] = []
 
     for art in payload.articles:
         text = clean_text(art.body)
@@ -234,5 +304,5 @@ def mega_summary_v2_endpoint(payload: BatchRequest):
         "model": "bart-large-cnn",
         "language": "en",
         "final_summary": final_output,
-        "processed_at": datetime.utcnow().isoformat()
+        "processed_at": datetime.utcnow().isoformat(),
     }
