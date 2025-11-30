@@ -35,9 +35,9 @@ def crawl_outlets():
 	foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
 	all_articles+=foxnews_articles
 
-	# print("######## YahooFinance ########")
-	# yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
-	# all_articles+=yahoofinance_articles
+	print("######## YahooFinance ########")
+	yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
+	all_articles+=yahoofinance_articles
 
 	print("######## Guardian ########")
 	guardian_articles = get_guardian_articles(limit=5)
