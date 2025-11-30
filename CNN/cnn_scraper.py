@@ -46,7 +46,7 @@ def get_cnn_articles(limit=5):
 				"language": LANGUAGE,
 				"source:": SOURCE_NAME,
 				"published_at": published_at,
-				"category": category		# placeholder, ill implement the logic later xd
+				"category": category
 			}
 			
 			parsed_articles.append(article_json)

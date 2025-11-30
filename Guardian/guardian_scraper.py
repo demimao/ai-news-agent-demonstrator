@@ -46,7 +46,7 @@ def get_guardian_articles(limit=5):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
 			"language": "en",
 			"source": "Guardian",
 			"published_at": published_at,
-			"category": category  # placeholder
+			"category": category
 		}
 		
 		results.append(article_json)
