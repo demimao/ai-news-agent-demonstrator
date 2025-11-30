@@ -26,11 +26,18 @@ def get_espn_articles(rss_link, limit = None):
         for link in links:
             if limit and counter>limit:
                 return articles
-            content, title, publish_at = scrape_article(link)
-            id=link
-            article = Article_object(id, "ESPN", link, title, content, "en", publish_at, str(date.today()),{'category':'sport'})
-            article = article.create_json_item()
-            articles.append(article)
+            content, title, publish_at = scrape_article(link)		
+            
+            article_json = {
+				"id": link,
+				"title": title,
+				"body": content,
+				"language": "en",
+				"source:": "ESPN",
+				"published_at": publish_at,
+				"category": "sports"
+			}
+            articles.append(article_json)
             counter+=1
     except:
         pass

@@ -2,7 +2,7 @@
 # from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
-# from ESPN.espn_scraper import get_espn_articles
+from ESPN.espn_scraper import get_espn_articles
 from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
 from Goal.goal_scraper import get_goal_articles
 from RSS.rss_fetching import fetch_rss_articles
@@ -47,9 +47,9 @@ def crawl_outlets():
 	nbc_articles = get_nbc_articles(limit=5)
 	all_articles+=nbc_articles
 
-	# print("######## ESPN ########")
-	# espn_articles = get_espn_articles(RSS.espn_rss)
-	# all_articles+=espn_articles
+	print("######## ESPN ########")
+	espn_articles = get_espn_articles(RSS.espn_rss)
+	all_articles+=espn_articles
 
 	print("######## Goal ########")
 	goal_articles = get_goal_articles(Static_values.goal_url)
