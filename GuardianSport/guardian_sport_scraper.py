@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values
+from constants import Article_object, Static_values, RSS
 from datetime import date
 
 def scrape_article(url):
@@ -20,8 +20,8 @@ def scrape_article(url):
         content += p.text.strip()
     return content,title, publish_at
 
-def get_guardiansport_articles(rss_link, limit = None):
-    links = fetch_article_links(rss_link)
+def get_guardiansport_articles(limit = None):
+    links = fetch_article_links(RSS.guardiansport_rss)
     articles = []
     counter = 1
     try:

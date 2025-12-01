@@ -34,7 +34,7 @@ class RSS():
 	foxnews_rss = "https://moxie.foxnews.com/google-publisher/world.xml"
 	yahoofinance_rss = "https://finance.yahoo.com/news/rssindex" 
 	espn_rss = "https://www.espn.com/espn/rss/news"
-	guardian_sport_rss = "https://www.theguardian.com/uk/sport/rss"
+	guardiansport_rss = "https://www.theguardian.com/uk/sport/rss"
 	guardian_rss = "https://www.theguardian.com/international/rss"
 	nbc_rss = "https://feeds.nbcnews.com/nbcnews/public/news"
 	yahoonews_rss = "http://rss.news.yahoo.com/rss/topstories"

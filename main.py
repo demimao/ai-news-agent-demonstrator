@@ -5,7 +5,7 @@ from fastapi import FastAPI
 # from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
-# from ESPN.espn_scraper import get_espn_articles
+from ESPN.espn_scraper import get_espn_articles
 from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
 from Goal.goal_scraper import get_goal_articles
 from RSS.rss_fetching import fetch_rss_articles
@@ -32,43 +32,41 @@ app = FastAPI()
 def health():
 	return "up"
 
-
 @app.get("/foxnews")
 def foxnews():
-	articles = get_foxnews_articles()
+	articles = get_foxnews_articles(5)
 	return articles
 
-# @app.get("/yahoofinance")
-# def yahoofinance():
-# 	articles = get_yahoofinance_articles(RSS.yahoofinance_rss)
-# 	return articles
+@app.get("/yahoofinance")
+def yahoofinance():
+	articles = get_yahoofinance_articles(5)
+	return articles
 
 @app.get("/guardian")
 def guardian():
-	articles = get_guardian_articles()
+	articles = get_guardian_articles(5)
 	return articles
 
 @app.get("/nbc")
 def nbc():
-	articles = get_nbc_articles()
+	articles = get_nbc_articles(5)
 	return articles
 
 # doesnt work
 # @app.get("/espn")
 # def espn():
-# 	articles = get_espn_articles(RSS.espn_rss)
+# 	articles = get_espn_articles(5)
 # 	return articles
 
-# doesnt have the right json format yet
-# @app.get("/goal")
-# def goal():
-# 	articles = get_goal_articles(Static_values.goal_url)
-# 	return articles
+@app.get("/goal")
+def goal():
+	articles = get_goal_articles(Static_values.goal_url)
+	return articles
 
-# @app.get("/guardiansport")
-# def guardiansport():
-# 	articles = get_guardiansport_articles(RSS.guardian_sport_rss)
-# 	return articles
+@app.get("/guardiansport")
+def guardiansport():
+	articles = get_guardiansport_articles(5)
+	return articles
 
 # no published and category
 # @app.get("/yahoonews")
@@ -78,7 +76,7 @@ def nbc():
 
 @app.get("/cnn")
 def cnn():
-	articles = get_cnn_articles()
+	articles = get_cnn_articles(5)
 	return articles
 
 
