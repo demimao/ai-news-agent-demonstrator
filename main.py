@@ -32,11 +32,11 @@ app = FastAPI()
 def health():
 	return "up"
 
-# these 2 dont have the proper json format yet
-# @app.get("/foxnews")
-# def foxnews():
-# 	articles = get_foxnews_articles(RSS.foxnews_rss)
-# 	return articles
+
+@app.get("/foxnews")
+def foxnews():
+	articles = get_foxnews_articles()
+	return articles
 
 # @app.get("/yahoofinance")
 # def yahoofinance():

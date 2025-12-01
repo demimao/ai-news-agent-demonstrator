@@ -44,7 +44,7 @@ def get_cnn_articles(limit=5):
 				"title": title,
 				"body": body,
 				"language": LANGUAGE,
-				"source:": SOURCE_NAME,
+				"source": SOURCE_NAME,
 				"published_at": published_at,
 				"category": category
 			}

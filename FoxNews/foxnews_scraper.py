@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Categories
+from constants import Article_object, Categories, RSS
 from datetime import date
 
 
@@ -22,8 +22,8 @@ def scrape_article(url):
     return content,title, publish_at
 
 
-def get_foxnews_articles(rss_link, limit = None):
-    links = fetch_article_links(rss_link)
+def get_foxnews_articles(limit = None):
+    links = fetch_article_links(RSS.foxnews_rss)
     articles = []
     counter = 1
     try:
@@ -39,7 +39,7 @@ def get_foxnews_articles(rss_link, limit = None):
                 "title": title,
                 "body": content,
                 "language": "en",
-                "source:": "FoxNews",
+                "source": "FoxNews",
                 "published_at": publish_at,
                 "category": category
             }

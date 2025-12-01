@@ -33,7 +33,7 @@ def get_espn_articles(rss_link, limit = None):
 				"title": title,
 				"body": content,
 				"language": "en",
-				"source:": "ESPN",
+				"source": "ESPN",
 				"published_at": publish_at,
 				"category": "sports"
 			}

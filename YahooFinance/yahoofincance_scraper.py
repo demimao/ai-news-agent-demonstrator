@@ -38,7 +38,7 @@ def get_yahoofinance_articles(rss_link, limit = None):
 				"title": title,
 				"body": content,
 				"language": "en",
-				"source:": "YahooFinance",
+				"source": "YahooFinance",
 				"published_at": publish_at,
 				"category": "business"
 			}
