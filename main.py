@@ -85,6 +85,6 @@ def cnn():
 
 # helper in case we want to limit body
 def limit_chars(articles):
-	for article in all_articles:
+	for article in articles:
 		article['body']= article['body'][:3000]
 	return articles
