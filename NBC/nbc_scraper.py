@@ -1,9 +1,9 @@
-from constants import RSS, Article_object, Categories
 import feedparser
 import requests
-from newspaper import Article
 import json
+from newspaper import Article
 from datetime import datetime
+from constants import RSS, Article_object, Categories
 
 def get_nbc_articles(limit=5):
 	# creating a list of URLs fetched from RSS using feedparser
@@ -21,11 +21,6 @@ def get_nbc_articles(limit=5):
 
 	# parsing the articles using newspaper
 	parsed_articles = []
-	SOURCE_NAME = "NBC"
-	LANGUAGE = "en"
-	retrieved_at = datetime.utcnow().isoformat() + "Z"
-
-
 
 	for i, url in enumerate(urls, start=1):
 		try:
@@ -41,21 +36,18 @@ def get_nbc_articles(limit=5):
 			title = article.title
 			body = article.text
 			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
-			word_count = len(body.split())
 
 			# find category from url
 			category = Categories.get_category(url)
-
 			article_json = {
 				"id": url,
 				"title": title,
 				"body": body,
-				"language": LANGUAGE,
-				"source": SOURCE_NAME,
+				"language": "en",
+				"source": "NBC",
 				"published_at": published_at,
 				"category": category
 			}
-			
 			parsed_articles.append(article_json)
 
 		except Exception as e:
