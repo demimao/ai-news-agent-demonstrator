@@ -25,7 +25,7 @@ def get_espn_articles(limit = None):
         for link in links:
             if limit and counter>limit:
                 return articles
-            content, title, publish_at = scrape_article(link)		
+            content, title, publish_at = scrape_article(link)	
             
             article_json = {
 				"id": link,
