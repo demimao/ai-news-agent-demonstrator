@@ -26,6 +26,8 @@ from constants import RSS, Static_values
 #	browser:	127.0.0.1:8000/news_outlet_name
 #
 
+
+
 app = FastAPI()
 
 @app.get("/health")
@@ -52,11 +54,10 @@ def nbc():
 	articles = get_nbc_articles(5)
 	return articles
 
-# doesnt work
-# @app.get("/espn")
-# def espn():
-# 	articles = get_espn_articles(5)
-# 	return articles
+@app.get("/espn")
+def espn():
+	articles = get_espn_articles(5)
+	return articles
 
 @app.get("/goal")
 def goal():

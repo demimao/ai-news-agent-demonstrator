@@ -15,7 +15,7 @@ def scrape_article(url):
     content=""
     for p in paragraphs:
         content += p.text.strip()
-    return content,title, publish_date
+    return content,title, publish_at
 
 def get_espn_articles(limit = None):
     links = fetch_article_links(RSS.espn_rss)

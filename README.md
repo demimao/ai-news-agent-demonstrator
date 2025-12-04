@@ -13,3 +13,5 @@ Then we can just add the category to the json. This version only searches for th
 - feedparser
 - newspaper3k
 - json
+- fastapi
+- uvicorn[standard]
