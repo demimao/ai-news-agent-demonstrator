@@ -1,6 +1,6 @@
 # Local LLaMA Testing Guide  
 **LLM Team – Milestone 2**  
-**Updated: 2026-12-04**
+**Updated: 2025-12-04**
 
 This guide explains how to **run the LLaMA backend locally** and **test the summarization pipeline** using the official `test_llama_batch_local.py` script.
 
@@ -86,9 +86,7 @@ python -m llm_engine.test_llama_batch_local
 ```
 This script will:
 
-1. Load input file:
-
-`data/input/m2_articles_1.json`
+1. Load input file: `data/input/m2_articles_1.json`
 
 2. Automatically wrap it into a valid BatchRequest format
 
@@ -96,9 +94,7 @@ This script will:
 
 4. Print the LLaMA-generated final summary to the terminal
 
-5. Save the full output JSON to:
-
-`data/output/summary_m2_articles_1_llama.json`
+5. Save the full output JSON to: `data/output/summary_m2_articles_1_llama.json`
 
 # 4. Summary
 To run the entire LLaMA summarization pipeline locally:
