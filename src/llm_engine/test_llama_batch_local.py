@@ -51,7 +51,7 @@ def main():
     resp = requests.post(
         "http://127.0.0.1:8000/summarize_batch",
         json=payload,
-        timeout=300,
+        timeout=600,
     )
 
     # Debug for non-200

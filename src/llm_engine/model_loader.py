@@ -153,9 +153,9 @@ class LlamaBackend:
     - This backend delegates all summarization logic to `summarizer_llama.py`,
       which in turn uses `llama_client.py` for low-level HTTP calls.
     - It fully supports the summary_length presets:
-        * short  (50–100 words)
-        * medium (150–250 words)
-        * long   (300–600 words)
+        * short  (50-100 words)
+        * medium (150-250 words)
+        * long   (300-600 words)
     - Outputs are deterministic, as enforced by llama_client and llama3.yaml.
     """
 

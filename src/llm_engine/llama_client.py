@@ -262,7 +262,7 @@ def generate_raw(
 
     base_url = _get_ollama_base_url()
     model_name = get_model_name()
-    request_timeout = timeout or 120
+    request_timeout = timeout or 300
 
     response = requests.post(
         f"{base_url}/api/generate",
