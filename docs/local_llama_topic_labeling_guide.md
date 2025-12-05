@@ -6,7 +6,6 @@
 This guide explains how to run the local LLaMA backend and test our topic-labeling pipeline using Theresia’s new test scripts:
 `test_topic_labeler_export.py`
 `generate_topic_labels_to_csv.py`
-```
 
 The goal is:
 
