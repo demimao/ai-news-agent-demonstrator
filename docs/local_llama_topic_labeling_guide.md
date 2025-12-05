@@ -85,11 +85,11 @@ Save results to:
 
 Print:
 
-each article's category
+- each article's category
 
-LLaMA prediction
+- LLaMA prediction
 
-match comparison
+- match comparison
 
 At the end, output summary statistics:
 
