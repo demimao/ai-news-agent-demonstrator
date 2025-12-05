@@ -64,7 +64,7 @@ cd src
 
 There are two ways to test:
 
-4. Option A — Run Full JSON Processing with Metrics
+# 4. Option A — Run Full JSON Processing with Metrics
 
 Script:
 ```bash
@@ -76,7 +76,7 @@ This will:
 Load
 `m2_articles_1.json`
 `m2_articles_2.json`
-```
+
 Send each article to LLaMA topic labeler
 
 Save results to:
@@ -93,11 +93,11 @@ match comparison
 
 At the end, output summary statistics:
 
-total articles
+- total articles
 
-number of matches
+- number of matches
 
-accuracy
+- accuracy
 
 This run takes several minutes because every article goes through LLaMA.
 
@@ -120,7 +120,7 @@ Save to:
 
 This is the file to share with the team for analysis.
 
-6. Summary
+# 6. Summary
 
 To run the complete topic labeling pipeline locally:
 
