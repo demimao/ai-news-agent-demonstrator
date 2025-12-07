@@ -18,8 +18,8 @@ def main():
     project_root = Path(__file__).resolve().parents[1]
 
     # Paths relative to project root
-    input_path = project_root.parent / "data" / "input" / "m2_articles_1.json"
-    output_path = project_root.parent / "data" / "output" / "summary_m2_articles_1_llama.json"
+    input_path = project_root.parent / "data" / "input" / "m2_articles_2.json"
+    output_path = project_root.parent / "data" / "output" / "summary_m2_articles_2_llama.json"
 
     print(f"Loading input: {input_path}")
     print(f"Will save output to: {output_path}")
@@ -65,6 +65,9 @@ def main():
 
     print("\n=== Final Summary (LLaMA) ===\n")
     print(data.get("final_summary", ""))
+
+    print("\n=== Acc to Source Summary (NEW) ===\n")
+    print(data.get("summary_acc_to_source", "<missing>"))
 
     # Save full output JSON
     with open(output_path, "w", encoding="utf-8") as f:
