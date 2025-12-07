@@ -31,7 +31,7 @@ Benefits
 
 from __future__ import annotations
 
-from typing import Literal, List, Dict
+from typing import Literal, List, Dict, Optional
 
 from . import llama_client
 
@@ -56,6 +56,41 @@ def _estimate_tokens(text: str) -> int:
     """
     words = len(text.split())
     return int(words / 0.75)
+
+
+def _compute_dynamic_target_words(num_clusters: Optional[int]) -> int:
+    """
+    Compute target summary length (in words) based on the number of clusters.
+
+    Formula (from Abby's spec):
+        target = base_words + per_cluster_words * num_clusters
+        target = min(target, max_words)
+
+    If num_clusters is None or <= 0, we fall back to ~500 words
+    (but still not exceeding max_words).
+    """
+    cfg = llama_client.get_length_control_config()
+    base_words = cfg["base_words"]
+    per_cluster = cfg["per_cluster_words"]
+    max_words = cfg["max_words"]
+
+    if not num_clusters or num_clusters <= 0:
+        # Fallback: mid-sized digest
+        return int(min(500.0, max_words))
+
+    target = base_words + per_cluster * num_clusters
+    if target > max_words:
+        target = max_words
+    return int(target)
+
+
+def _words_to_tokens(words: int) -> int:
+    """
+    Rough conversion from words to tokens using YAML config.
+    """
+    cfg = llama_client.get_length_control_config()
+    tokens_per_word = cfg["tokens_per_word"]
+    return int(words * tokens_per_word)
 
 
 # ---------------------------------------------------------------------------
@@ -137,6 +172,38 @@ def _build_prompt_for_mega_summary(
     )
 
     return f"{header}\nPARTIAL_SUMMARIES:\n{text}\n\nGLOBAL_SUMMARY:"
+
+
+def _build_prompt_for_cluster_summary(
+    text: str,
+    num_clusters: Optional[int],
+    target_words: int,
+    language: str = "en",
+) -> str:
+    """
+    Build a prompt for a cluster-level summary where the length is
+    dynamically controlled based on the number of topics/clusters.
+    """
+    cluster_info = (
+        f"There are {num_clusters} distinct topics (clusters) in this news set. "
+        "Ensure each topic is covered proportionally.\n"
+        if num_clusters and num_clusters > 0
+        else "The following content may contain multiple topics. "
+             "Ensure all major topics are represented.\n"
+    )
+
+    header = (
+        "You are a professional news digest writer.\n"
+        f"{cluster_info}"
+        f"Write a single coherent summary in {language} of about {target_words} words.\n"
+        "The summary should:\n"
+        "- Cover all major topics without redundancy.\n"
+        "- Focus on key facts, actors, locations, time points, and numbers.\n"
+        "- Remain neutral and journalistic.\n"
+        "- Avoid inventing any facts that are not supported by the input.\n"
+    )
+
+    return f"{header}\nTEXT:\n{text}\n\nSUMMARY:"
 
 
 # ---------------------------------------------------------------------------
@@ -330,6 +397,112 @@ def hierarchical_summarize_llama(
         summary_length=summary_length,
     )
 
+    return final_summary
+
+
+def summarize_cluster_with_llama(
+    text: str,
+    num_clusters: Optional[int],
+    language: str = "en",
+) -> str:
+    """
+    Cluster-aware summarization with dynamic length control.
+
+    Designed for cases where we know how many distinct topics (clusters)
+    exist in the content, and we want the summary length to scale with
+    that number (Abby's spec).
+
+    Logic
+    -----
+    - Compute target_words using:
+          target = base_words + per_cluster_words * num_clusters (capped)
+    - Convert target_words → max_tokens
+    - If input fits in context window:
+          single-shot summary with cluster-aware prompt.
+    - If too long:
+          chunk → per-chunk medium summaries → final cluster-aware
+          mega-summary using dynamic length.
+
+    Parameters
+    ----------
+    text : str
+        Input text for the cluster (combined articles or summaries).
+    num_clusters : Optional[int]
+        Number of topics detected for this cluster.
+    language : str, default "en"
+        Output language.
+
+    Returns
+    -------
+    str
+        Final dynamic-length cluster-aware summary.
+    """
+    if not text.strip():
+        return ""
+
+    # 1) Decide target length based on cluster count
+    target_words = _compute_dynamic_target_words(num_clusters)
+    max_tokens_for_summary = _words_to_tokens(target_words)
+
+    # 2) Check input length against context window
+    approx_tokens = _estimate_tokens(text)
+    context_tokens = llama_client.get_context_tokens()
+    hard_limit = int(context_tokens * 0.8)
+
+    # 3) Single-shot path
+    if approx_tokens <= hard_limit:
+        prompt = _build_prompt_for_cluster_summary(
+            text=text,
+            num_clusters=num_clusters,
+            target_words=target_words,
+            language=language,
+        )
+        return llama_client.generate_raw(
+            prompt=prompt,
+            max_tokens=max_tokens_for_summary,
+            summary_length=None,  # do not use short/medium/long preset here
+        )
+
+    # 4) Hierarchical path: too long → chunk → partial summaries → final dynamic summary
+
+    # 4.1 Chunk the input
+    chunks = chunk_text(
+        text=text,
+        max_words=1600,
+        overlap_words=200,
+    )
+
+    # 4.2 Medium-length partial summary per chunk
+    partial_summaries: List[str] = []
+    for ch in chunks:
+        chunk_prompt = _build_prompt_for_chunk(
+            text=ch,
+            summary_length="medium",
+            language=language,
+        )
+        partial = llama_client.generate_raw(
+            prompt=chunk_prompt,
+            summary_length="medium",
+        )
+        partial_summaries.append(partial)
+
+    if len(partial_summaries) == 1:
+        combined = partial_summaries[0]
+    else:
+        combined = " ".join(partial_summaries)
+
+    # 4.3 Final cluster-aware dynamic summary
+    final_prompt = _build_prompt_for_cluster_summary(
+        text=combined,
+        num_clusters=num_clusters,
+        target_words=target_words,
+        language=language,
+    )
+    final_summary = llama_client.generate_raw(
+        prompt=final_prompt,
+        max_tokens=max_tokens_for_summary,
+        summary_length=None,
+    )
     return final_summary
 
 

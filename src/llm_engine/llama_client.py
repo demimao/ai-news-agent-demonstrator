@@ -183,6 +183,33 @@ def get_summary_length_preset(
         "max_tokens": int(preset.get("max_tokens", 320)),
     }
 
+def get_length_control_config() -> Dict[str, float]:
+    """
+    Return dynamic length control settings for cluster-aware summaries.
+
+    Config path:
+        generation.length_control
+
+    Expected keys:
+        - base_words: int
+        - per_cluster_words: int
+        - max_words: int
+        - tokens_per_word: float
+    """
+    cfg = load_llama_config()
+    gen_cfg = cfg.get("generation", {})
+    lc_cfg = gen_cfg.get("length_control", {})
+
+    if not isinstance(lc_cfg, dict):
+        lc_cfg = {}
+
+    return {
+        "base_words": float(lc_cfg.get("base_words", 200)),
+        "per_cluster_words": float(lc_cfg.get("per_cluster_words", 150)),
+        "max_words": float(lc_cfg.get("max_words", 1200)),
+        "tokens_per_word": float(lc_cfg.get("tokens_per_word", 1.3)),
+    }
+
 
 # ---------------------------------------------------------------------------
 # Low-level HTTP call to Ollama
