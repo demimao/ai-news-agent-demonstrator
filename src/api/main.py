@@ -208,35 +208,20 @@ def summarize_batch(payload: BatchRequest):
       switch between BART and LLaMA by configuration.
     """
 
-    cleaned_articles: List[str] = []
+    article_texts: List[str] = []
 
     for art in payload.articles:
-        # 1) Clean HTML + normalize text
-        cleaned_body = clean_text(art.body)
-        cleaned_body = normalize_spacing(cleaned_body)
 
-        # 2) Language handling
-        #    For Milestone 1/2 we assume:
-        #      - input language field is provided by the crawler
-        #      - we translate non-English content into English
-        if art.language != "en":
-            cleaned_body = translate_text(cleaned_body, target_language="en")
-
-        # 3) Include the title to improve summarization context
+        # Include the title to improve summarization context
         title_prefix = f"{art.title}. " if art.title else ""
-        cleaned_articles.append(title_prefix + cleaned_body)
+        body_text = art.body or ""
+        # Add a blank line separator between articles to keep some structure
+        article_texts.append(title_prefix + body_text)
 
-    # 4) Join all articles into one large document for batch-level summarization
-    combined_text = " ".join(cleaned_articles)
+    # Join all articles into one large document for batch-level summarization
+    combined_text = "\n\n".join(article_texts)
 
-    # 5) Select the summarization backend via model_loader
-    #
-    #    The backend is responsible for:
-    #    - Using BART or LLaMA depending on configuration
-    #    - Applying hierarchical summarization if needed
-    #    - Respecting summary_length presets (short/medium/long)
-    #
-    #    For now we use "medium" as the default summary length.
+    # Select the summarization backend via model_loader
     backend = get_summarizer_backend()
     summary_length = "medium"  # TODO: wire this to request options in Milestone 2
 
@@ -254,8 +239,8 @@ def summarize_batch(payload: BatchRequest):
         top_k_sources=2,   # show up to 2 most frequent sources
     )
 
-    # 6) Try to expose the backend model name in the response if available.
-    #    This is optional and depends on the backend implementation.
+    # Try to expose the backend model name in the response if available.
+    # This is optional and depends on the backend implementation.
     model_name = getattr(backend, "model_name", None)
     if model_name is None and hasattr(backend, "get_model_name"):
         try:
@@ -266,7 +251,7 @@ def summarize_batch(payload: BatchRequest):
         # Fallback if backend does not expose a model identifier
         model_name = "llm-backend"
 
-    # 7) Build response JSON for frontend / n8n / evaluation
+    # Build response JSON for frontend / n8n / evaluation
     return {
         "request_id": payload.request_id,
         "summary_type": "batch_summary",
