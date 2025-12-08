@@ -50,8 +50,8 @@ Country: USA
 - [x] has categories
 
 ### Goal
-Language:
-Country:
+Language: English  
+Country: United Kingdom
 - [x] returns articles
 - [x] uses current JSON-format
 - [ ] uses ISO-time
@@ -68,11 +68,18 @@ Country: United Kingdom
 ### Guardian (Sport)
 Language: English  
 Country: United Kingdom
-
 - [x] returns articles
 - [x] uses current JSON-format
 - [ ] uses ISO-time
 - [x] has categories
+
+### The Jakarta Post
+Language: English  
+Country: Indonesia
+- [ ] returns articles
+- [ ] uses current JSON-format
+- [ ] uses ISO-time
+- [ ] has categories
 
 ### The Japan Times
 Language: English  

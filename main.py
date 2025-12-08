@@ -21,6 +21,7 @@ from ABC.abc_scraper import get_abc_articles
 from News24.news24_scraper import get_news24_articles
 from JapanTimes.japantimes_scraper import get_japantimes_articles
 from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
+from JakartaPost.jakartapost_scraper import get_jakartapost_articles
 from constants import RSS, Static_values
 
 
@@ -131,6 +132,12 @@ def japantimes():
 # 	articles = get_timesofindia_articles(5)
 # 	return articles
 
+# @app.get("/jakartapost")
+# def jakartapost():
+# 	articles = get_jakartapost_articles(5)
+# 	return articles
+
+print(get_jakartapost_articles(5))
 
 # helper in case we want to limit body
 def limit_chars(articles):

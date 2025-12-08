@@ -39,6 +39,7 @@ class RSS():
 	news24_rss = "http://feeds.news24.com/articles/news24/TopStories/rss"
 	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
 	timesofindia_rss = "https://timesofindia.indiatimes.com/rss.cms"
+	jakartapost_rss = "https://www.thejakartapost.com/"
 	rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
 
 class Categories():
