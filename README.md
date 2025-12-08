@@ -9,14 +9,6 @@ Then we can just add the category to the json. This version only searches for th
 
 ## Status of Scrapers
 
-### Template
-Language:
-Country:
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
-- [ ] has categories
-
 ### ABC
 Language: English  
 Country: Australia
