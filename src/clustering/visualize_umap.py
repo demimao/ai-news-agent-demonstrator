@@ -1,8 +1,9 @@
 import json
 import numpy as np
-import umap
+from umap import UMAP
 import matplotlib.pyplot as plt
 import os
+# pyright: reportGeneralTypeIssues=false
 
 CLUSTER_PATH = "data/clustered/hdbscan_clusters.json"
 EMBED_PATH = "data/article_embeddings.json"
@@ -42,15 +43,15 @@ def main():
 
     print("Running UMAP (2D reduction)...")
 
-    reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, metric="euclidean")
+    reducer = UMAP(n_neighbors=15, min_dist=0.1, metric="euclidean")
     X_umap = reducer.fit_transform(X)
 
     print("Plotting...")
 
     plt.figure(figsize=(10, 8))
     scatter = plt.scatter(
-        X_umap[:, 0],
-        X_umap[:, 1],
+        X_umap[:, 0],  # type: ignore[index]
+        X_umap[:, 1],  # type: ignore[index]
         c=y,
         cmap="tab20",
         s=25,

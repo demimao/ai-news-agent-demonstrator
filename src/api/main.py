@@ -49,12 +49,7 @@ app = FastAPI(title="LLM Processing Pipeline API")
 
 # ------------------------------
 # Imports from internal modules
-# ------------------------------
-from preprocessing.cleaner import clean_text, normalize_spacing
-from preprocessing.language_detect import detect_language
-from preprocessing.translate import translate_text
-
-# Legacy BART-based summarization utilities (still used by some endpoints)
+# -----------------------------
 from llm_engine.summarizer import (
     hierarchical_summarize,
     hierarchical_summarize_summaries,
@@ -68,18 +63,20 @@ from llm_engine.model_loader import get_summarizer_backend
 # Low-level LLaMA client (for /llama/generate)
 from llm_engine import llama_client
 
+# Clustering endpoints
+from api.endpoints.cluster_summary import router as cluster_summary_router
+from api.endpoints.summarize_clustered import router as summarize_clustered_router
+
+# Include routers
+app.include_router(cluster_summary_router)
+app.include_router(summarize_clustered_router)
+
 
 # ------------------------------
 # Pydantic Models
 # ------------------------------
-
-class Article(BaseModel):
-    id: str
-    title: str
-    body: str
-    language: str
-    source: Optional[str] = None
-    published_at: Optional[str] = None
+# Article model moved to api.schemas to avoid circular imports
+from api.schemas import Article
 
 
 class BatchRequest(BaseModel):
@@ -351,27 +348,20 @@ def hierarchical_summary_endpoint(payload: BatchRequest):
     per_article_summaries: List[str] = []
 
     for art in payload.articles:
-        text = clean_text(art.body)
-        text = normalize_spacing(text)
-
-        # Auto language detection (best-effort)
-        try:
-            lang = detect_language(text)
-        except Exception:
-            lang = art.language or "en"
-
-        if lang != "en":
-            text = translate_text(text, target_language="en")
-
+        # Use article body directly (crawler provides clean data)
+        text = art.body or ""
+        if art.title:
+            text = f"{art.title}. {text}".strip()
+            
         summary = hierarchical_summarize(text)
         per_article_summaries.append(summary)
 
-    mega = hierarchical_summarize_summaries(
+    mega = create_mega(
         per_article_summaries,
-        max_words=800,
-        overlap_words=120,
-        final_min_length=300,
-        final_max_length=1200,
+        per_article_min=60,
+        per_article_max=150,
+        final_min=250,
+        final_max=450,
     )
 
     return {
@@ -404,12 +394,10 @@ def mega_summary_endpoint(payload: BatchRequest):
     per_article_summaries: List[str] = []
 
     for art in payload.articles:
-        text = clean_text(art.body)
-        text = normalize_spacing(text)
-
-        lang = art.language or "en"
-        if lang != "en":
-            text = translate_text(text, target_language="en")
+        # Use article body directly (crawler provides clean data)
+        text = art.body or ""
+        if art.title:
+            text = f"{art.title}. {text}".strip()
 
         short_summary = hierarchical_summarize(text)
         per_article_summaries.append(short_summary)
@@ -451,12 +439,10 @@ def mega_summary_v2_endpoint(payload: BatchRequest):
     per_article_summaries: List[str] = []
 
     for art in payload.articles:
-        text = clean_text(art.body)
-        text = normalize_spacing(text)
-
-        lang = art.language or "en"
-        if lang != "en":
-            text = translate_text(text, target_language="en")
+        # Use article body directly (crawler provides clean data)
+        text = art.body or ""
+        if art.title:
+            text = f"{art.title}. {text}".strip()
 
         short_summary = hierarchical_summarize(text)
         per_article_summaries.append(short_summary)
