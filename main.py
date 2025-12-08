@@ -6,6 +6,9 @@ from ESPN.espn_scraper import get_espn_articles
 from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
 from Goal.goal_scraper import get_goal_articles
 from RSS.rss_fetching import fetch_rss_articles
+from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
+from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
+from TeleSur.telesur_scraper import get_telesur_articles
 from constants import RSS, Static_values
 import json, time
 
@@ -13,13 +16,7 @@ import json, time
 
 def crawl_outlets():
     start = time.time()
-    # tagesspiegel_articles = get_all_articles_content(limit=5)
-    # bild_articles = get_bild_articles(RSS.bild_rss, limit=5)
-    # rss_articles = fetch_rss_articles(RSS.rss_feeds, limit=5)
-    # foxnews_articles = get_foxnews_articles(RSS.foxnews_rss, limit=5)
-    # yahoofinance_articles = get_yahoofinance_articles(RSS.yahoofinance_rss, limit=5)
-    # all_articles = tagesspiegel_articles+bild_articles+foxnews_articles+yahoofinance_articles+rss_articles
-    all_articles = get_goal_articles(Static_values.goal_url)
+    all_articles = get_telesur_articles()
     with open('articles.json','w') as jsonfile:
         json.dump(all_articles, jsonfile, indent=4)
         print("written to articles.json")

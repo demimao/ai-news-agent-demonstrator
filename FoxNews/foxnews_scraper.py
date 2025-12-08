@@ -31,8 +31,9 @@ def get_foxnews_articles(rss_link, limit = None):
             if limit and counter>limit:
                 return articles
             content, title, publish_at = scrape_article(link)
-            id=f"FoxNews-{publish_at}-{counter}"
-            article = Article_object(id, "FoxNews", link, title, content, "en", publish_at, str(date.today()))
+            id=link
+            category='US-politics'
+            article = Article_object(id, "FoxNews", title, content, "en", publish_at, category)
             article = article.create_json_item()
             articles.append(article)
             counter+=1

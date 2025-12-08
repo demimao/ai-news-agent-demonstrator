@@ -43,7 +43,8 @@ def get_goal_articles(url):
         content, title, publish_at = scrape_article(link)
         if content:
             id=link
-            article = Article_object(id, "Goal", link, title, content, "en", publish_at, str(date.today()))
+            category = "Sport"
+            article = Article_object(id, "Goal", title, content, "en", publish_at, category)
             article = article.create_json_item()
             articles.append(article)
             counter+=1

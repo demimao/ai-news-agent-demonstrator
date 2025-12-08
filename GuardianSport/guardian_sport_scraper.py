@@ -30,7 +30,8 @@ def get_guardiansport_articles(rss_link, limit = None):
                 return articles
             content, title, publish_at = scrape_article(link)
             id=link
-            article = Article_object(id, "Guardian", link, title, content, "en", publish_at, str(date.today()))
+            category="Sport"
+            article = Article_object(id, "Guardian", title, content, "en", publish_at, category)
             article = article.create_json_item()
             articles.append(article)
             counter+=1

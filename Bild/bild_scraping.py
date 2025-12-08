@@ -50,9 +50,9 @@ def get_bild_articles(rss_link, limit=None):
                 if len(content)<=1000:
                     pass
                 else:
-                    retrieved_at = str(date.today())
                     id=f'Bild-{published_at}-{counter}'
-                    article = Article_object(id, "Bild", link, title, content, "de", published_at, retrieved_at)
+                    category='?'
+                    article = Article_object(id, "Bild", title, content, "de", published_at, category)
                     article = article.create_json_item()
                     articles.append(article)
                     counter+=1            
