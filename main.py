@@ -14,6 +14,8 @@ from NBC.nbc_scraper import get_nbc_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from CNN.cnn_scraper import get_cnn_articles
 from ChinaDaily.chinadaily_scraper import get_chinadaily_articles
+from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
+from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
 from constants import RSS, Static_values
 
 
@@ -84,6 +86,9 @@ def cnn():
 def rss():
 	articles = fetch_rss_articles(RSS.rss_feeds)
 	return articles
+@app.get("/southchinamorningpost/politics")
+    def scmp_politics():
+        articles = get_scmp_pol_articles()
 
 
 

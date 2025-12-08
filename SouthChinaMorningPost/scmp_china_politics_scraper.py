@@ -19,7 +19,7 @@ def scrape_article(url):
         content += p.text.strip()
     return content,title, publish_date
 
-def get_scmp_pol_articles(rss_link, limit = None):
+def get_scmp_pol_articles(limit = None):
     links = fetch_article_links("https://www.scmp.com/rss/318198/feed/")
     articles = []
     counter = 1
