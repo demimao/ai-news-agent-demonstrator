@@ -37,11 +37,11 @@ class RSS():
 	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
 	abc_rss = "http://feeds.abcnews.com/abcnews/topstories"
 	news24_rss = "http://feeds.news24.com/articles/news24/TopStories/rss"
+	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
 	rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
 
 class Categories():
 	categories = [
-		"world",
 		"politics",
 		"economics",
 		"sports",
@@ -54,21 +54,23 @@ class Categories():
 		"earth",
 		"science",
 		"lifestyle",
-		"media"
+		"media",
+		"world"
 	]
 
 	def get_category(url):
 		url = url.lower()
 
+		for cat in Categories.categories:
+			if f"/{cat}/" in url:
+				return cat
+		
 		# ""edgecases""
 		if "sport" in url:
 			return "sports"
 		if "international" in url:
-			return "world"
-
-		for cat in Categories.categories:
-			if f"/{cat}/" in url:
-				return cat
+			return "world"	
+		
 		return "none"
 
 

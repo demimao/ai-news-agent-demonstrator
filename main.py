@@ -19,6 +19,7 @@ from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_art
 from TeleSur.telesur_scraper import get_telesur_articles
 from ABC.abc_scraper import get_abc_articles
 from News24.news24_scraper import get_news24_articles
+from JapanTimes.japantimes_scraper import get_japantimes_articles
 from constants import RSS, Static_values
 
 
@@ -117,6 +118,11 @@ def abc():
 @app.get("/news24")
 def news24():
 	articles = get_news24_articles(5)
+	return articles
+
+@app.get("/japantimes")
+def japantimes():
+	articles = get_japantimes_articles(5)
 	return articles
 
 
