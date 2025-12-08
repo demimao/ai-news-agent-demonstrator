@@ -21,7 +21,7 @@ def fetch_rss_articles(rss_feeds, limit = None):
 				title = article.title
 				url = article.url
 				#As the BBC and NY Times RSS feed do handle the published_date data a bit different, we had to introduce this if case to obtain it
-				if outlet=='BBC': 																			
+				if outlet=='BBC':
 					publish_data = entry.published_parsed
 					published_at = f"{publish_data.tm_year}-{publish_data.tm_mon}-{publish_data.tm_mday}"
 					category = "international news"
@@ -37,5 +37,5 @@ def fetch_rss_articles(rss_feeds, limit = None):
 				articles.append(article_object)
 			except Exception as e:
 				print(e)
-				
+
 	return articles

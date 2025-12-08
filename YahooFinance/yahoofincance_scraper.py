@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values
+from constants import Article_object, Static_values, RSS
 from datetime import date
 
 def scrape_article(url):
@@ -23,8 +23,8 @@ def scrape_article(url):
         content += p.text.strip()
     return content,title, publish_at
 
-def get_yahoofinance_articles(rss_link, limit = None):
-    links = fetch_article_links(rss_link)
+def get_yahoofinance_articles(limit = None):
+    links = fetch_article_links(RSS.yahoofinance_rss)
     articles = []
     counter = 1
     for link in links:
@@ -32,10 +32,18 @@ def get_yahoofinance_articles(rss_link, limit = None):
             return articles
         content, title, publish_at = scrape_article(link)
         if content and title and publish_at:
-            id=f"YahooFinance-{publish_at}-{counter}"
-            article = Article_object(id, "YahooFinance", link, title, content, "en", publish_at, str(date.today()))
-            article = article.create_json_item()
-            articles.append(article)
+
+            article_json = {
+				"id": link,
+				"title": title,
+				"body": content,
+				"language": "en",
+				"source": "YahooFinance",
+				"published_at": publish_at,
+				"category": "business"
+			}
+
+            articles.append(article_json)
             counter+=1
             
         else:
