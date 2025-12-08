@@ -17,6 +17,7 @@ from ChinaDaily.chinadaily_scraper import get_chinadaily_articles
 from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
 from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
 from TeleSur.telesur_scraper import get_telesur_articles
+from ABC.abc_scraper import get_abc_articles
 from constants import RSS, Static_values
 
 
@@ -32,6 +33,10 @@ from constants import RSS, Static_values
 
 
 app = FastAPI()
+
+@app.get("/")
+def up():
+	return "up"
 
 @app.get("/health")
 def health():
@@ -102,6 +107,11 @@ def scmp_politics():
 def scmp_politics():
     articles = get_telesur_articles()
     return articles
+
+@app.get("/abc")
+def abc():
+	articles = get_abc_articles(5)
+	return articles
 
 
 # helper in case we want to limit body
