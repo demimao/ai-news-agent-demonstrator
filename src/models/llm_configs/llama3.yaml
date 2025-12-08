@@ -59,3 +59,14 @@ generation:
     long:
       target_words: 450
       max_tokens: 720
+
+# New: dynamic length control for cluster-aware summaries
+  length_control:
+    # Baseline words before adding cluster contribution.
+    # Abby's proposal: ~200 base + ~150 per cluster with a cap.
+    base_words: 200
+    per_cluster_words: 150
+    # Soft cap for total words (can be tuned; 1000–1200 is typical)
+    max_words: 1200
+    # Rough conversion from words → tokens (for max_tokens)
+    tokens_per_word: 1.3

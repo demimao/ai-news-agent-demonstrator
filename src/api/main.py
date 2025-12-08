@@ -42,6 +42,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import List, Optional, Literal
 from datetime import datetime
+import re
 
 # Initialize FastAPI app
 app = FastAPI(title="LLM Processing Pipeline API")
@@ -85,6 +86,16 @@ class BatchRequest(BaseModel):
     request_id: str
     filters_used: dict
     articles: List[Article]
+    tone: Optional[
+        Literal[
+            "neutral",
+            "conversational",
+            "concise",
+            "formal",
+            "liberal",
+            "conservative"
+        ]
+    ] = "neutral"
 
 
 # For /llama/generate endpoint
@@ -118,6 +129,78 @@ class LlamaGenerateResponse(BaseModel):
     max_tokens: int
     response: str
 
+def _build_acc_to_source_summary(
+    articles: List[Article],
+    full_summary: str,
+    max_sentences: int = 2,
+    top_k_sources: int = 2,
+) -> str:
+    """
+    Build a short 'According to <source> ...' style summary as a
+    rule-based post-processing step.
+
+    Steps:
+    1) Collect Article.source for all articles in the batch.
+    2) Count frequency of each source; pick the top_k most frequent.
+    3) Build a tagline:
+         - No sources -> "According to multiple sources, "
+         - 1 source   -> "According to X, "
+         - 2 sources  -> "According to X and Y, "
+         - >2 distinct sources but we only show top_k:
+               "According to X, Y, and others, "
+    4) Take the first `max_sentences` sentences from full_summary.
+    5) Return: tagline + short summary body.
+
+    If full_summary is empty, returns "".
+    """
+    full_summary = (full_summary or "").strip()
+    if not full_summary:
+        return ""
+
+    # --- step 1 & 2: source frequency counting ---
+    counts = {}
+    for art in articles:
+        src = (art.source or "").strip()
+        if not src:
+            continue
+        counts[src] = counts.get(src, 0) + 1
+
+    distinct_source_count = len(counts)
+
+    if counts:
+        sorted_sources = sorted(counts.items(), key=lambda kv: -kv[1])
+        top_sources = [src for src, _ in sorted_sources[:top_k_sources]]
+    else:
+        top_sources = []
+
+    # --- step 3: build tagline ---
+    if not top_sources:
+        tagline = "According to multiple sources, "
+    elif len(top_sources) == 1:
+        tagline = f"According to {top_sources[0]}, "
+    else:
+        # len(top_sources) >= 2
+        if distinct_source_count <= top_k_sources:
+            # exactly the sources we show
+            tagline = f"According to {top_sources[0]} and {top_sources[1]}, "
+        else:
+            # there are more sources than we display
+            tagline = f"According to {top_sources[0]}, {top_sources[1]}, and others, "
+
+    # --- step 4: extract first N sentences from the full summary ---
+    sentences = re.split(r'(?<=[.!?])\s+', full_summary)
+    sentences = [s.strip() for s in sentences if s.strip()]
+
+    if not sentences:
+        return ""
+
+    short_body = " ".join(sentences[:max_sentences]).strip()
+    if not short_body:
+        return ""
+
+    # --- step 5: combine ---
+    return f"{tagline}{short_body}"
+
 
 # ------------------------------
 # Batch Summarization Endpoint
@@ -128,64 +211,53 @@ def summarize_batch(payload: BatchRequest):
     """
     Endpoint called by n8n every ~5 minutes.
     Processes multiple articles → merged mega-summary.
-
-    Milestone 2 change:
-    - Previously: directly called BART hierarchical_summarize()
-    - Now: uses the unified model_loader backend so that we can
-      switch between BART and LLaMA by configuration.
     """
 
-    cleaned_articles: List[str] = []
+    article_texts: List[str] = []
 
     for art in payload.articles:
-        # 1) Clean HTML + normalize text
-        cleaned_body = clean_text(art.body)
-        cleaned_body = normalize_spacing(cleaned_body)
-
-        # 2) Language handling
-        #    For Milestone 1/2 we assume:
-        #      - input language field is provided by the crawler
-        #      - we translate non-English content into English
-        if art.language != "en":
-            cleaned_body = translate_text(cleaned_body, target_language="en")
-
-        # 3) Include the title to improve summarization context
         title_prefix = f"{art.title}. " if art.title else ""
-        cleaned_articles.append(title_prefix + cleaned_body)
+        body_text = art.body or ""
+        article_texts.append(title_prefix + body_text)
 
-    # 4) Join all articles into one large document for batch-level summarization
-    combined_text = " ".join(cleaned_articles)
+    combined_text = "\n\n".join(article_texts)
 
-    # 5) Select the summarization backend via model_loader
-    #
-    #    The backend is responsible for:
-    #    - Using BART or LLaMA depending on configuration
-    #    - Applying hierarchical summarization if needed
-    #    - Respecting summary_length presets (short/medium/long)
-    #
-    #    For now we use "medium" as the default summary length.
     backend = get_summarizer_backend()
-    summary_length = "medium"  # TODO: wire this to request options in Milestone 2
+    summary_length = "medium"
 
+    # ---- Step 1: summarization ----
     final_summary = backend.summarize(
         text=combined_text,
         summary_length=summary_length,
         language="en",
     )
 
-    # 6) Try to expose the backend model name in the response if available.
-    #    This is optional and depends on the backend implementation.
+    # ---- Step 2: optional tone rewriting ----
+    if payload.tone and payload.tone != "neutral":
+        from llm_engine.tone_rewriter_llama import rewrite_tone
+        final_summary = rewrite_tone(
+            text=final_summary,
+            tone=payload.tone,
+            language="en",
+        )
+
+    # ---- Step 3: According to <source> summary ----
+    acc_to_source_summary = _build_acc_to_source_summary(
+        articles=payload.articles,
+        full_summary=final_summary,
+        max_sentences=2,
+        top_k_sources=2,
+    )
+
+    # ---- Step 4: discover model name ----
     model_name = getattr(backend, "model_name", None)
-    if model_name is None and hasattr(backend, "get_model_name"):
+    if not model_name and hasattr(backend, "get_model_name"):
         try:
             model_name = backend.get_model_name()
         except Exception:
-            model_name = None
-    if model_name is None:
-        # Fallback if backend does not expose a model identifier
-        model_name = "llm-backend"
+            model_name = "llm-backend"
 
-    # 7) Build response JSON for frontend / n8n / evaluation
+    # ---- Step 5: return response ----
     return {
         "request_id": payload.request_id,
         "summary_type": "batch_summary",
@@ -193,9 +265,12 @@ def summarize_batch(payload: BatchRequest):
         "article_count": len(payload.articles),
         "model": model_name,
         "language": "en",
+        "tone": payload.tone,
         "final_summary": final_summary,
+        "summary_acc_to_source": acc_to_source_summary,
         "processed_at": datetime.utcnow().isoformat(),
     }
+
 
 
 # ------------------------------
@@ -402,3 +477,64 @@ def mega_summary_v2_endpoint(payload: BatchRequest):
         "final_summary": final_output,
         "processed_at": datetime.utcnow().isoformat(),
     }
+
+# ------------------------------
+# Tone Rewriting Endpoint (LLaMA)
+# ------------------------------
+
+from llm_engine.tone_rewriter_llama import rewrite_tone
+
+class ToneRewriteRequest(BaseModel):
+    """
+    Request format for tone rewriting.
+
+    Example:
+        {
+            "text": "Original summary...",
+            "tone": "liberal",
+            "language": "en"
+        }
+    """
+    text: str
+    tone: Literal[
+        "neutral",
+        "conversational",
+        "concise",
+        "formal",
+        "liberal",
+        "conservative",
+    ] = "neutral"
+    language: Optional[str] = "en"
+    max_tokens: Optional[int] = None
+
+
+class ToneRewriteResponse(BaseModel):
+    """
+    Response format for rewritten tone text.
+    """
+    model: str
+    tone: str
+    rewritten_text: str
+
+
+@app.post("/llama/rewrite_tone", response_model=ToneRewriteResponse)
+def llama_rewrite_tone(payload: ToneRewriteRequest) -> ToneRewriteResponse:
+    """
+    Rewrites a summary/article into a different editorial tone (e.g. liberal, conservative).
+
+    This is a post-processing operation — it does NOT change the summarization backend.
+    """
+    rewritten = rewrite_tone(
+        text=payload.text,
+        tone=payload.tone,
+        language=payload.language or "en",
+        max_tokens=payload.max_tokens,
+    )
+
+    model_name = llama_client.get_model_name()
+
+    return ToneRewriteResponse(
+        model=model_name,
+        tone=payload.tone,
+        rewritten_text=rewritten,
+    )
