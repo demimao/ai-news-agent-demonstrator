@@ -20,6 +20,7 @@ from TeleSur.telesur_scraper import get_telesur_articles
 from ABC.abc_scraper import get_abc_articles
 from News24.news24_scraper import get_news24_articles
 from JapanTimes.japantimes_scraper import get_japantimes_articles
+from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
 from constants import RSS, Static_values
 
 
@@ -124,6 +125,11 @@ def news24():
 def japantimes():
 	articles = get_japantimes_articles(5)
 	return articles
+
+# @app.get("/timesofindia")
+# def timesofindia():
+# 	articles = get_timesofindia_articles(5)
+# 	return articles
 
 
 # helper in case we want to limit body
