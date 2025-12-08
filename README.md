@@ -129,6 +129,14 @@ Country: Venezuela
 - [ ] uses ISO-time
 - [ ] has categories
 
+### The News International
+Language: English  
+Country: Pakistan
+- [ ] returns articles
+- [ ] uses current JSON-format
+- [ ] uses ISO-time
+- [ ] has categories
+
 ### The Times of India
 Language: English  
 Country: India
