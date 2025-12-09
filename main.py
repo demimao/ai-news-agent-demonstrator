@@ -14,6 +14,7 @@ from NBC.nbc_scraper import get_nbc_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from CNN.cnn_scraper import get_cnn_articles
 from ChinaDaily.chinadaily_scraper import get_chinadaily_articles
+from TeleSur.telesur_scraper import get_telesur_articles
 from constants import RSS, Static_values
 
 
@@ -25,8 +26,6 @@ from constants import RSS, Static_values
 #	terminal:	uvicorn main:app --reload
 #	browser:	127.0.0.1:8000/news_outlet_name
 #
-
-
 
 app = FastAPI()
 
@@ -83,6 +82,11 @@ def cnn():
 @app.get("/rss")
 def rss():
 	articles = fetch_rss_articles(RSS.rss_feeds)
+	return articles
+
+@app.get("/telesur")
+def rss():
+	articles = get_telesur_articles()
 	return articles
 
 
