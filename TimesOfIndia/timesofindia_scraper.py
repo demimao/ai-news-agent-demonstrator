@@ -5,7 +5,7 @@ from newspaper import Article
 from datetime import datetime
 from constants import RSS, Article_object, Categories
 
-def get_timesofindia_articles(limit=5):
+def get_timesofindia_articles(limit=None):
 	# creating a list of URLs fetched from RSS using feedparser
 	RSS_URL = RSS.timesofindia_rss
 	feed = feedparser.parse(RSS_URL)

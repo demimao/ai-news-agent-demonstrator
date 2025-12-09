@@ -7,7 +7,7 @@ def clean_text(text: str) -> str:
 		return text.strip().replace("\n", " ").replace("  ", " ")
 
 
-def get_guardian_articles(limit=5):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
+def get_guardian_articles(limit=None):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
 	results = []
 
 	feed = feedparser.parse(RSS.guardian_rss)

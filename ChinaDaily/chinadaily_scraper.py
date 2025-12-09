@@ -5,7 +5,7 @@ from newspaper import Article
 import json
 from datetime import datetime
 
-def get_chinadaily_articles(limit=5):
+def get_chinadaily_articles(limit=None):
 	# creating a list of URLs fetched from RSS using feedparser
 	RSS_URL = RSS.chinadaily_rss
 	feed = feedparser.parse(RSS_URL)

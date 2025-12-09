@@ -49,27 +49,27 @@ def health():
 
 @app.get("/foxnews")
 def foxnews():
-	articles = get_foxnews_articles(5)
+	articles = get_foxnews_articles()
 	return articles
 
 @app.get("/yahoofinance")
 def yahoofinance():
-	articles = get_yahoofinance_articles(5)
+	articles = get_yahoofinance_articles()
 	return articles
 
 @app.get("/guardian")
 def guardian():
-	articles = get_guardian_articles(5)
+	articles = get_guardian_articles()
 	return articles
 
 @app.get("/nbc")
 def nbc():
-	articles = get_nbc_articles(5)
+	articles = get_nbc_articles()
 	return articles
 
 @app.get("/espn")
 def espn():
-	articles = get_espn_articles(5)
+	articles = get_espn_articles()
 	return articles
 
 @app.get("/goal")
@@ -79,7 +79,7 @@ def goal():
 
 @app.get("/guardiansport")
 def guardiansport():
-	articles = get_guardiansport_articles(5)
+	articles = get_guardiansport_articles()
 	return articles
 
 # no published and category
@@ -90,7 +90,7 @@ def guardiansport():
 
 @app.get("/cnn")
 def cnn():
-	articles = get_cnn_articles(5)
+	articles = get_cnn_articles()
 	return articles
 
 @app.get("/rss")
@@ -115,35 +115,33 @@ def scmp_politics():
 
 @app.get("/abc")
 def abc():
-	articles = get_abc_articles(5)
+	articles = get_abc_articles()
 	return articles
 
 @app.get("/news24")
 def news24():
-	articles = get_news24_articles(5)
+	articles = get_news24_articles()
 	return articles
 
 @app.get("/japantimes")
 def japantimes():
-	articles = get_japantimes_articles(5)
+	articles = get_japantimes_articles()
 	return articles
 
 # @app.get("/timesofindia")
 # def timesofindia():
-# 	articles = get_timesofindia_articles(5)
+# 	articles = get_timesofindia_articles()
 # 	return articles
 
 # @app.get("/jakartapost")
 # def jakartapost():
-# 	articles = get_jakartapost_articles(5)
+# 	articles = get_jakartapost_articles()
 # 	return articles
 
 # @app.get("/thenews")
 # def thenews():
-# 	articles = get_thenews_articles(5)
+# 	articles = get_thenews_articles()
 # 	return articles
-
-print(get_thenews_articles(5))
 
 # helper in case we want to limit body
 def limit_chars(articles):
