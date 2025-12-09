@@ -64,12 +64,22 @@ from llm_engine.model_loader import get_summarizer_backend
 from llm_engine import llama_client
 
 # Clustering endpoints
+from api.endpoints.summarize_batch import router as summarize_batch_router
+from api.endpoints.hierarchical_summary import router as hierarchical_summary_router
+from api.endpoints.cluster_articles import router as cluster_articles_router
 from api.endpoints.cluster_summary import router as cluster_summary_router
 from api.endpoints.summarize_clustered import router as summarize_clustered_router
+from api.endpoints.summarize_with_tone import router as summarize_with_tone_router
+
+
 
 # Include routers
+app.include_router(summarize_batch_router)
+app.include_router(hierarchical_summary_router)
 app.include_router(cluster_summary_router)
+app.include_router(cluster_articles_router)
 app.include_router(summarize_clustered_router)
+app.include_router(summarize_with_tone_router)
 
 
 # ------------------------------
