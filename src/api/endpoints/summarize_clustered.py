@@ -6,18 +6,12 @@ from pydantic import BaseModel
 from api.schemas import Article
 from llm_engine.model_loader import get_summarizer_backend
 from llm_engine.summarizer_llama import mega_summary_from_article_summaries, summarize_cluster_with_llama
-from llm_engine.tone_rewriter_llama import rewrite_tone
 from clustering.cluster_pipeline import cluster_articles
 from clustering.topic_labeler import generate_cluster_label
-
-SummaryLength = Literal["short", "medium", "long"]
-Tone = Literal["neutral", "liberal", "conservative"]
 
 class SummarizeClusteredRequest(BaseModel):
     request_id: str
     filters_used: dict = {}
-    summary_length: SummaryLength = "medium"
-    tone: Tone = "neutral"
     articles: List[Article]
 
 class SummarizeClusteredResponse(BaseModel):
@@ -73,10 +67,6 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
             language="en",
         )
         
-        # Apply tone if needed
-        if payload.tone != "neutral":
-            cluster_summary = rewrite_tone(cluster_summary, payload.tone)
-        
         # Generate label if not present
         if not label:
             label = generate_cluster_label(cluster_summary)
@@ -96,12 +86,8 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
         # Use the mega-summary function that combines cluster summaries
         mega_summary = mega_summary_from_article_summaries(
             article_summaries=cluster_summaries,
-            summary_length=payload.summary_length,
             language="en",
         )
-        
-        if payload.tone != "neutral":
-            mega_summary = rewrite_tone(mega_summary, payload.tone)
     
     return SummarizeClusteredResponse(
         request_id=payload.request_id,

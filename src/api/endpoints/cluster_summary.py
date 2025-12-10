@@ -9,12 +9,10 @@ from llm_engine.summarizer_llama import summarize_cluster_with_llama
 from clustering.cluster_pipeline import cluster_articles
 from clustering.topic_labeler import generate_cluster_label
 
-SummaryLength = Literal["short", "medium", "long"]
 
 class ClusterSummaryRequest(BaseModel):
     request_id: str
     filters_used: dict = {}
-    summary_length: SummaryLength = "medium"
     articles: List[Article]
 
 class ClusterInfo(BaseModel):

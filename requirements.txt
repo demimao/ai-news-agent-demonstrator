@@ -4,9 +4,10 @@ uvicorn[standard]==0.30.0
 
 # HTTP requests (for calling Ollama API)
 requests==2.31.0
+urllib3<2.0.0
 
 # Embeddings / clustering
-sentence-transformers==2.2.2
+sentence-transformers>=2.7.0
 scikit-learn>=1.6.0
 
 # Preprocessing (minimal, crawler provides clean text)
@@ -23,11 +24,11 @@ sentencepiece
 protobuf
 
 # Evaluation tools
-numpy
+numpy<2.0.0,>=1.24.0
 scipy
 bert-score
 rouge-score
-spacy
+spacy>=3.8.0
 
 # Dotenv for secrets/config
 python-dotenv==1.0.0
