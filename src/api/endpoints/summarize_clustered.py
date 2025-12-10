@@ -7,7 +7,7 @@ from api.schemas import Article
 from llm_engine.model_loader import get_summarizer_backend
 from llm_engine.summarizer_llama import mega_summary_from_article_summaries, summarize_cluster_with_llama
 from clustering.cluster_pipeline import cluster_articles
-from clustering.topic_labeler import generate_cluster_label
+from src.clustering.topic_labeler_llama_ import generate_cluster_label
 
 class SummarizeClusteredRequest(BaseModel):
     request_id: str
