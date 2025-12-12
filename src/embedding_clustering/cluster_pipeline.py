@@ -7,9 +7,9 @@ End-to-end clustering pipeline that groups articles by topic similarity.
 from typing import List, Dict, Any, Optional
 import numpy as np
 from sklearn.cluster import KMeans
-from sklearn.cluster import HDBSCAN
+from hdbscan import HDBSCAN
 
-from clustering.embedder import get_embeddings
+from src.embedding_clustering.embeddings import encode
 
 
 def cluster_articles(
@@ -47,18 +47,26 @@ def cluster_articles(
         return []
     
     # Extract texts and IDs (preserve index alignment with embeddings)
-    texts = [a.get("text", "") for a in articles]
-    article_ids: List[Optional[str]] = [str(a.get("id")) if a.get("id") is not None else None for a in articles]
-    
+    filtered_articles = [a for a in articles if a.get("language") == "en"]
+
+    texts = [f"{a.get('title','')}\n{a.get('body','')}" 
+        for a in filtered_articles]
+    article_ids = [str(a["id"]) for a in filtered_articles 
+        if a.get("id") is not None]
+
+    if not texts:
+        return []
+
     # Get embeddings
-    embeddings = get_embeddings(texts)
+    embeddings = encode(texts)
     
     # Perform clustering
     if method == "kmeans":
         # Auto-determine n_clusters if not provided
         if n_clusters is None:
             # Heuristic: sqrt of article count, but at least 2 and at most 10
-            n_clusters = max(2, min(10, int(np.sqrt(len(articles)))))
+            n_clusters = max(2, min(10, int(np.sqrt(len(texts)))))
+
         
         clusterer = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)  # type: ignore[arg-type]
         cluster_labels = clusterer.fit_predict(embeddings)
@@ -114,3 +122,51 @@ def cluster_articles(
             })
     
     return result
+
+
+def prepare_clusters_for_summarization(
+    clusters: List[Dict[str, Any]],
+    articles: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """
+    Prepare clusters in the format required for cluster summarization.
+    Attaches full article objects (id, title, body) to each cluster.
+    """
+    article_by_id = {
+        str(a["id"]): {
+            "id": str(a["id"]),
+            "title": a.get("title", ""),
+            "body": a.get("body", ""),
+        }
+        for a in articles
+        if a.get("id") is not None
+    }
+
+    clusters_for_summarization = []
+
+    for cluster in clusters:
+        clusters_for_summarization.append({
+            "cluster_id": cluster["cluster_id"],
+            "articles": [
+                article_by_id[aid]
+                for aid in cluster["article_ids"]
+                if aid in article_by_id
+            ],
+        })
+
+    return clusters_for_summarization
+
+"""
+# Local test only:
+# In production, the article list will be passed from the frontend via the API,
+# not loaded from a local JSON file.
+
+from pathlib import Path
+import json
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+input_path = BASE_DIR / "data" / "input" / "m2_articles_1_test.json"
+
+with input_path.open("r", encoding="utf-8") as f:
+    articles = json.load(f)
+"""
