@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 from api.schemas import Article
 from clustering.cluster_pipeline import cluster_articles
-from src.clustering.topic_labeler_llama_ import generate_cluster_label
+from clustering.topic_labeler_llama_ import generate_cluster_label
 
 
 class ClusterArticlesRequest(BaseModel):
