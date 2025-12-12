@@ -3,7 +3,7 @@
 **Milestone 2 — Clustering, Multi-Article Summarization, LLaMA Integration**
 **Branch:** `milestone2-api`
 
-This repository contains the backend service for a modular news summarization system.
+This repository contains the LLM-pipeline/backend service for a modular news summarization system.
 It powers topic clustering, multi-article summarization, mega summaries, and tone rewriting using **LLaMA 3** and **SBERT**, and integrates with a crawler, n8n workflows, and a frontend application.
 
 This README provides a **high-level technical overview** so engineers can understand the system end-to-end and continue building new features confidently.
