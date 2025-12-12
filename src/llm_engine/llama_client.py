@@ -13,10 +13,10 @@ LLM pipeline and the Ollama inference backend. It is responsible for:
 - Exposing read-only accessors such as:
     * get_model_name()
     * get_context_tokens()
-    * get_summary_length_preset()
+    * get_generation_settings()
+    * get_length_control_config()
 - Sending deterministic generation requests to Ollama's `/api/generate`
 - Hiding all HTTP / JSON details from the rest of the codebase
-
 """
 
 from __future__ import annotations
@@ -34,8 +34,6 @@ import yaml
 # Configuration loading
 # ---------------------------------------------------------------------------
 
-# Environment variable to override the default config path if needed.
-# This is useful for tests, CI, or alternative deployments.
 LLAMA_CONFIG_ENV = "LLAMA_CONFIG_PATH"
 
 
@@ -124,7 +122,7 @@ def get_context_tokens() -> int:
 
     if ctx is None:
         # Reasonable fallback if not specified in YAML
-        return 8000
+        return 128000
 
     return int(ctx)
 
@@ -139,7 +137,9 @@ def get_generation_settings() -> Dict[str, Any]:
         - top_k
         - seed
 
-    These are used to ensure deterministic, reproducible outputs.
+    Dynamic length control is stored under:
+        generation.length_control
+    and accessed via get_length_control_config().
     """
     cfg = load_llama_config()
     gen_cfg = cfg.get("generation", {})
@@ -149,49 +149,14 @@ def get_generation_settings() -> Dict[str, Any]:
     return gen_cfg
 
 
-def get_summary_length_preset(
-    summary_length: str,
-) -> Dict[str, int]:
-    """
-    Return the preset for a given summary length label: 'short', 'medium', or 'long'.
-
-    The configuration is expected under:
-        generation.summary_length_presets.<summary_length>
-
-    Each preset should contain:
-        - target_words: int (for prompt wording)
-        - max_tokens: int  (for num_predict / generation limit)
-    """
-    cfg = load_llama_config()
-    gen_cfg = cfg.get("generation", {})
-    presets = gen_cfg.get("summary_length_presets", {})
-
-    if summary_length not in presets:
-        raise KeyError(
-            f"[llama_client] Unknown summary_length preset '{summary_length}'. "
-            f"Expected one of: {list(presets.keys()) or ['short', 'medium', 'long']}."
-        )
-
-    preset = presets[summary_length]
-    if not isinstance(preset, dict):
-        raise ValueError(
-            f"[llama_client] Invalid preset format for '{summary_length}' in llama3.yaml."
-        )
-
-    return {
-        "target_words": int(preset.get("target_words", 200)),
-        "max_tokens": int(preset.get("max_tokens", 320)),
-    }
-
 def get_length_control_config() -> Dict[str, float]:
     """
-    Return dynamic length control settings for cluster-aware summaries.
+    Return dynamic length control settings for summaries.
 
     Config path:
         generation.length_control
 
     Expected keys:
-        - base_words: int
         - per_cluster_words: int
         - max_words: int
         - tokens_per_word: float
@@ -204,7 +169,6 @@ def get_length_control_config() -> Dict[str, float]:
         lc_cfg = {}
 
     return {
-        "base_words": float(lc_cfg.get("base_words", 200)),
         "per_cluster_words": float(lc_cfg.get("per_cluster_words", 150)),
         "max_words": float(lc_cfg.get("max_words", 1200)),
         "tokens_per_word": float(lc_cfg.get("tokens_per_word", 1.3)),
@@ -234,7 +198,6 @@ def _get_ollama_base_url() -> str:
 def generate_raw(
     prompt: str,
     max_tokens: Optional[int] = None,
-    summary_length: Optional[str] = None,
     timeout: Optional[int] = None,
 ) -> str:
     """
@@ -245,37 +208,17 @@ def generate_raw(
     prompt : str
         Full text prompt to send to LLaMA.
     max_tokens : int, optional
-        Maximum number of tokens to generate. If None, and summary_length is set,
-        this function will use the max_tokens from the corresponding preset.
-        If both are None, a sensible default (512) is used.
-    summary_length : str, optional
-        One of {'short', 'medium', 'long'}.
-        Used only to look up a preset if max_tokens is not explicitly provided.
+        Maximum number of tokens to generate. If None, a sensible default (512) is used.
     timeout : int, optional
-        Timeout (in seconds) for the HTTP request. Defaults to 120 seconds.
+        Timeout (in seconds) for the HTTP request. Defaults to 300 seconds.
 
     Returns
     -------
     str
         The generated text from LLaMA (no post-processing applied).
-
-    Notes
-    -----
-    - This function enforces deterministic generation by:
-        * temperature = 0.0
-        * fixed seed (from YAML, default 42)
-    - All higher-level logic (summarization, chunking, etc.) should live
-        in summarizer_llama.py, not here.
     """
     gen_cfg = get_generation_settings()
 
-    # Resolve max_tokens:
-    # 1) explicit argument
-    # 2) summary_length preset
-    # 3) hard default
-    if max_tokens is None and summary_length is not None:
-        preset = get_summary_length_preset(summary_length)
-        max_tokens = preset["max_tokens"]
     if max_tokens is None:
         max_tokens = 512
 
@@ -302,7 +245,6 @@ def generate_raw(
         timeout=request_timeout,
     )
 
-    # Raise for HTTP error codes (4xx / 5xx) with a clear message
     try:
         response.raise_for_status()
     except requests.HTTPError as exc:
@@ -311,7 +253,6 @@ def generate_raw(
         ) from exc
 
     data = response.json()
-    # Ollama returns the generated text under the 'response' key
     text = data.get("response", "")
 
     if not isinstance(text, str):

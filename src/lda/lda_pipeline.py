@@ -1,0 +1,145 @@
+# Requirements for this module:
+# - gensim
+# - nltk
+#
+# Installation:
+#   pip install gensim nltk
+#
+# After installing nltk, the stopwords resource must be downloaded once:
+#   python -c "import nltk; nltk.download('stopwords')"
+
+from typing import List, Dict, Any
+from gensim import corpora, models
+from nltk.corpus import stopwords
+import re
+
+STOPWORDS = set(stopwords.words("english"))
+
+
+def preprocess_text(text: str) -> List[str]:
+    """
+    Basic preprocessing for LDA:
+    lowercase, tokenization, stopword removal,
+    removal of very short tokens.
+    """
+    text = text.lower()
+    tokens = re.findall(r"[a-z]{3,}", text)
+    tokens = [t for t in tokens if t not in STOPWORDS]
+    return tokens
+
+
+def generate_lda_labels_for_cluster(
+    cluster: Dict[str, Any],
+    num_topics: int = 3,
+    words_per_topic: int = 3,
+) -> Dict[str, Any]:
+    """
+    Generate LDA topic labels for a single cluster.
+
+    Expected input format:
+    {
+      "cluster_id": int,
+      "articles": [
+        { "id": "...", "title": "...", "body": "..." },
+        ...
+      ]
+    }
+
+    Output format:
+    {
+      "cluster_id": int,
+      "lda_labels": [str, str, str]
+    }
+    """
+
+    # Combine all article texts of the cluster
+    combined_parts: List[str] = []
+    for article in cluster.get("articles", []):
+        combined_parts.append(article.get("title", ""))
+        combined_parts.append(article.get("body", ""))
+
+    combined_text = "\n".join(combined_parts).strip()
+    if not combined_text:
+        return {
+            "cluster_id": cluster["cluster_id"],
+            "lda_labels": [],
+        }
+
+    # Preprocess text
+    tokens = preprocess_text(combined_text)
+    if not tokens:
+        return {
+            "cluster_id": cluster["cluster_id"],
+            "lda_labels": [],
+        }
+
+    # gensim expects a list of token lists
+    texts = [tokens]
+
+    # Create dictionary and corpus
+    dictionary = corpora.Dictionary(texts)
+    corpus = [dictionary.doc2bow(text) for text in texts]
+
+    # Train LDA model
+    lda_model = models.LdaModel(
+        corpus=corpus,
+        id2word=dictionary,
+        num_topics=num_topics,
+        passes=10,
+        random_state=42,
+    )
+
+    # Extract topic labels
+    lda_labels: List[str] = []
+    for topic_id in range(num_topics):
+        topic_words = lda_model.show_topic(topic_id, topn=words_per_topic)
+        label = " ".join(word for word, _ in topic_words)
+        lda_labels.append(label)
+
+    return {
+        "cluster_id": cluster["cluster_id"],
+        "lda_labels": lda_labels,
+    }
+
+
+def generate_lda_labels_for_all_clusters(
+    clusters: List[Dict[str, Any]],
+    num_topics: int = 3,
+    words_per_topic: int = 3,
+) -> List[Dict[str, Any]]:
+    """
+    Apply LDA topic labeling to all clusters.
+    """
+    results = []
+
+    for cluster in clusters:
+        result = generate_lda_labels_for_cluster(
+            cluster=cluster,
+            num_topics=num_topics,
+            words_per_topic=words_per_topic,
+        )
+        results.append(result)
+
+    return results
+
+
+if __name__ == "__main__":
+    test_cluster = {
+        "cluster_id": 0,
+        "articles": [
+            {
+                "id": "a1",
+                "title": "US election campaign",
+                "body": "The presidential campaign focuses on voter turnout and swing states."
+            },
+            {
+                "id": "a2",
+                "title": "Debate highlights",
+                "body": "Candidates discussed foreign policy and economic reforms."
+            }
+        ]
+    }
+
+    result = generate_lda_labels_for_cluster(test_cluster)
+    print(result)
+
