@@ -1,19 +1,3 @@
-"""
-summarizer_llama.py
-====================
-LLaMA-3 based summarization module for the LLM Processing Pipeline.
-
-Summary of Changes (2025-12-11)
-----------------------------
-- NON-CLUSTER summarization no longer uses summary_length presets.
-- Model freely generates summary text with only a max_tokens limit.
-- Only CLUSTER summarization still uses dynamic length control
-  (base_words + per_cluster * num_clusters).
-- Prompts cleaned and simplified.
-- Shorter, clearer architecture: General Summarization vs Cluster Summarization.
-- Chunking logic simplified and centralized.
-"""
-
 from __future__ import annotations
 
 from typing import List, Optional
@@ -22,105 +6,62 @@ from . import llama_client
 
 
 # ---------------------------------------------------------------------------
-# Length control utilities (CLUSTER ONLY)
+# Length / token utilities
 # ---------------------------------------------------------------------------
 
-def _compute_dynamic_target_words(num_clusters: Optional[int]) -> int:
-    """
-    Used ONLY for cluster summarization.
-
-    target_words = base_words + per_cluster_words * num_clusters
-    capped by max_words
-    """
+def _get_length_config():
     cfg = llama_client.get_length_control_config()
-    base = cfg["base_words"]
-    per_cluster = cfg["per_cluster_words"]
-    cap = cfg["max_words"]
-
-    if not num_clusters or num_clusters <= 0:
-        return int(min(500, cap))
-
-    target = base + per_cluster * num_clusters
-    return int(min(target, cap))
+    # configurable
+    per_cluster_words = int(cfg.get("per_cluster_words", 150))
+    max_words = int(cfg.get("max_words", 1200))
+    tokens_per_word = float(cfg.get("tokens_per_word", 1.3))
+    return per_cluster_words, max_words, tokens_per_word
 
 
-def _words_to_tokens(words: int) -> int:
-    cfg = llama_client.get_length_control_config()
-    return int(words * cfg["tokens_per_word"])
+def _words_to_tokens(words: int, margin: float = 1.3) -> int:
+    _, _, tokens_per_word = _get_length_config()
+    return int(words * tokens_per_word * margin)
 
 
-# ---------------------------------------------------------------------------
-# Prompt construction (NON-CLUSTER)
-# ---------------------------------------------------------------------------
+def _approx_tokens(text: str) -> int:
+    _, _, tokens_per_word = _get_length_config()
+    word_count = len(text.split())
+    return int(word_count * tokens_per_word)
 
-def _build_prompt_general(text: str, language: str = "en") -> str:
-    """
-    A clean, simple prompt for general summarization with no fixed length.
-    """
-    return (
-        "You are a news summarization assistant.\n"
-        f"Write a single coherent summary in {language}.\n"
-        "Write in continuous prose — no bullets, no markdown.\n"
-        "Start directly with key information.\n"
-        "Focus on the main facts, actors, locations, and events.\n"
-        "Do NOT add information not present in the text.\n"
-        "Maintain a neutral journalistic tone.\n\n"
-        f"TEXT:\n{text}\n\nSUMMARY:"
-    )
+
+def _needs_hierarchical(text: str) -> bool:
+    if not text.strip():
+        return False
+    approx_tok = _approx_tokens(text)
+    ctx = llama_client.get_context_tokens()  # e.g. 128_000
+    return approx_tok > ctx
+
+
+def _soft_truncate_words(text: str, max_words: int) -> str:
+    words = text.split()
+    if len(words) <= max_words:
+        return text
+    return " ".join(words[:max_words])
 
 
 # ---------------------------------------------------------------------------
-# Prompt construction (CLUSTER)
+# Chunking logic for hierarchical safeguard
 # ---------------------------------------------------------------------------
 
-def _build_prompt_cluster(
-    text: str,
-    num_clusters: Optional[int],
-    target_words: int,
-    language: str = "en",
-) -> str:
-
-    cluster_note = (
-        f"There are {num_clusters} distinct news topics. Cover each proportionally.\n"
-        if num_clusters and num_clusters > 0
-        else "The following text may contain multiple topics. Cover all major themes.\n"
-    )
-
-    return (
-        "You are a professional news digest writer.\n"
-        f"{cluster_note}"
-        f"Write a single coherent summary in {language} of about {target_words} words.\n"
-        "Avoid redundancy. Maintain a neutral journalistic tone.\n"
-        "Do not invent any facts not supported by the text.\n\n"
-        f"TEXT:\n{text}\n\nSUMMARY:"
-    )
-
-
-# ---------------------------------------------------------------------------
-# Chunking logic
-# ---------------------------------------------------------------------------
-
-def chunk_text(
+def _chunk_text(
     text: str,
     max_words: Optional[int] = None,
     overlap_words: int = 200,
 ) -> List[str]:
-    """
-    Split long text into overlapping chunks so we don't exceed the model context.
-
-    If max_words is not provided, it is derived from the model context size
-    and a simple words-per-token heuristic.
-    """
     words = text.split()
     n = len(words)
-
     if n == 0:
         return [""]
 
     if max_words is None:
-        # Use ~80% of context for the input text and assume ~0.75 words/token.
         ctx_tokens = llama_client.get_context_tokens()
-        approx_words = int(ctx_tokens * 0.8 * 0.75)
+        _, _, tokens_per_word = _get_length_config()
+        approx_words = int(ctx_tokens * 0.8 / tokens_per_word)
         max_words = max(1, approx_words)
 
     if n <= max_words:
@@ -128,146 +69,210 @@ def chunk_text(
 
     chunks: List[str] = []
     start = 0
-
     while start < n:
         end = min(start + max_words, n)
         chunks.append(" ".join(words[start:end]))
-
         if end == n:
             break
-
         start = max(0, end - overlap_words)
-
     return chunks
 
 
 # ---------------------------------------------------------------------------
-# General (NON-CLUSTER) summarization
+# Prompt builders
 # ---------------------------------------------------------------------------
 
-def summarize_with_llama(
+def _build_prompt_cluster_single(
     text: str,
+    target_words: int,
     language: str = "en",
-    max_tokens: int = 450,   # ONLY constraint for non-cluster mode
 ) -> str:
-    """
-    Summarize any text using LLaMA (free-length summary).
-
-    - No preset length buckets.
-    - Only limit is max_tokens.
-    - Automatically switches to hierarchical summarization
-      if the text is long enough to require chunking.
-    """
-    if not text.strip():
-        return ""
-
-    chunks = chunk_text(text)
-
-    # --------------- Single-shot -----------------
-    if len(chunks) == 1:
-        prompt = _build_prompt_general(text, language)
-        return llama_client.generate_raw(
-            prompt=prompt,
-            max_tokens=max_tokens,
-        )
-
-    # --------------- Hierarchical Summarization -----------------
-    return hierarchical_summarize_llama(
-        text=text,
-        language=language,
-        max_tokens=max_tokens,
+    return (
+        "You are a news summarization assistant.\n"
+        "All articles describe the same news topic.\n"
+        f"Write a single coherent summary in {language} of about {target_words} words.\n"
+        "Focus on the main facts, actors, locations, and timeline.\n"
+        "Avoid repetition and do not invent information that is not in the text.\n"
+        "Write in continuous prose, no bullet points or markdown.\n\n"
+        f"TEXT:\n{text}\n\nSUMMARY:"
     )
 
 
-def hierarchical_summarize_llama(
+def _build_prompt_category(
     text: str,
+    num_clusters: int,
+    target_words: int,
     language: str = "en",
-    max_tokens: int = 450,
 ) -> str:
-    """
-    Hierarchical summarization for non-cluster text.
+    return (
+        "You are writing a news category digest.\n"
+        f"The input consists of summaries of {num_clusters} news clusters in the same category.\n"
+        f"Write a single coherent digest in {language} of about {target_words} words.\n"
+        "Cover all clusters proportionally and avoid redundancy.\n"
+        "Highlight key actors, events, and how the stories relate.\n"
+        "Do not invent information that is not in the text.\n"
+        "Write in continuous prose, no bullet points or markdown.\n\n"
+        f"TEXT:\n{text}\n\nSUMMARY:"
+    )
 
-    Always uses chunk_text() to decide splitting based on model context.
-    """
-    chunks = chunk_text(text)
+
+def _build_prompt_mega(
+    text: str,
+    num_clusters: int,
+    target_words: int,
+    language: str = "en",
+) -> str:
+    return (
+        "You are writing a global news briefing.\n"
+        f"The input consists of summaries of {num_clusters} news clusters from multiple categories.\n"
+        f"Write a single coherent high-level summary in {language} of about {target_words} words.\n"
+        "Prioritize the most important and globally relevant stories while still covering all clusters.\n"
+        "Maintain a neutral journalistic tone and avoid redundancy.\n"
+        "Do not invent information that is not in the text.\n"
+        "Write in continuous prose, no bullet points or markdown.\n\n"
+        f"TEXT:\n{text}\n\nSUMMARY:"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Hierarchical helpers (rarely used safeguard when > context)
+# ---------------------------------------------------------------------------
+
+def _hierarchical_summarize(
+    text: str,
+    build_prompt,
+    target_words: int,
+    language: str,
+) -> str:
+    """Generic hierarchical safeguard, used when input ≈ beyond 128K tokens."""
+    max_tokens = _words_to_tokens(target_words)
+    chunks = _chunk_text(text)
 
     partials: List[str] = []
+    
+    intermediate_words = max(int(target_words / max(1, len(chunks))), 80)
+
     for ch in chunks:
-        prompt = _build_prompt_general(ch, language)
+        prompt = build_prompt(ch, intermediate_words, language)
         partial = llama_client.generate_raw(
             prompt=prompt,
-            max_tokens=max_tokens,
+            max_tokens=_words_to_tokens(intermediate_words),
         )
         partials.append(partial)
 
-    if len(partials) == 1:
-        return partials[0]
-
     combined = " ".join(partials)
-
-    final_prompt = _build_prompt_general(combined, language)
-    return llama_client.generate_raw(
+    final_prompt = build_prompt(combined, target_words, language)
+    final = llama_client.generate_raw(
         prompt=final_prompt,
         max_tokens=max_tokens,
     )
+    return final
 
 
 # ---------------------------------------------------------------------------
-# Cluster-based summarization (dynamic length)
+# 1) Cluster-level summary (per topic)
 # ---------------------------------------------------------------------------
 
 def summarize_cluster_with_llama(
     text: str,
-    num_clusters: Optional[int],
+    num_clusters: Optional[int] = None,  # kept for API compatibility, unused
     language: str = "en",
 ) -> str:
-    """
-    Cluster-aware summarization with dynamic length control.
-
-    Uses single-shot if the text fits in one chunk, otherwise a hierarchical
-    two-level summary: per-chunk general summaries, then a final cluster-aware
-    digest.
-    """
     if not text.strip():
         return ""
 
-    target_words = _compute_dynamic_target_words(num_clusters)
+    per_cluster_words, _, _ = _get_length_config()
+    target_words = per_cluster_words  # e.g. 150
     max_tokens = _words_to_tokens(target_words)
 
-    chunks = chunk_text(text)
-
-    # -------- Single-shot (no chunking needed) --------
-    if len(chunks) == 1:
-        prompt = _build_prompt_cluster(text, num_clusters, target_words, language)
-        return llama_client.generate_raw(
+    if _needs_hierarchical(text):
+        summary = _hierarchical_summarize(
+            text=text,
+            build_prompt=_build_prompt_cluster_single,
+            target_words=target_words,
+            language=language,
+        )
+    else:
+        prompt = _build_prompt_cluster_single(text, target_words, language)
+        summary = llama_client.generate_raw(
             prompt=prompt,
             max_tokens=max_tokens,
         )
 
-    # -------- Hierarchical (chunked) --------
-    partials: List[str] = []
+    return summary
 
-    for ch in chunks:
-        # medium-length intermediate summaries
-        p = _build_prompt_general(ch, language)
-        partial = llama_client.generate_raw(
-            prompt=p,
-            max_tokens=350,
+
+# ---------------------------------------------------------------------------
+# 2) Category-level summary (within one news category)
+# ---------------------------------------------------------------------------
+
+def summarize_category_with_llama(
+    text: str,
+    num_clusters: int,
+    language: str = "en",
+) -> str:
+    """
+    text: concatenation of all cluster summaries in this category
+    num_clusters: number of clusters in this category
+    """
+    if not text.strip():
+        return ""
+
+    per_cluster_words, max_words, _ = _get_length_config()
+    target_words = min(per_cluster_words * max(num_clusters, 1), max_words)  # e.g. ≤ 1200
+    max_tokens = _words_to_tokens(target_words)
+
+    if _needs_hierarchical(text):
+        summary = _hierarchical_summarize(
+            text=text,
+            build_prompt=lambda t, w, lang: _build_prompt_category(t, num_clusters, w, lang),
+            target_words=target_words,
+            language=language,
         )
-        partials.append(partial)
+    else:
+        prompt = _build_prompt_category(text, num_clusters, target_words, language)
+        summary = llama_client.generate_raw(
+            prompt=prompt,
+            max_tokens=max_tokens,
+        )
 
-    combined = " ".join(partials)
+    # soft truncate to target words
+    return _soft_truncate_words(summary, target_words)
 
-    final_prompt = _build_prompt_cluster(
-        combined,
-        num_clusters,
-        target_words,
-        language,
-    )
 
-    return llama_client.generate_raw(
-        prompt=final_prompt,
-        max_tokens=max_tokens,
-    )
+# ---------------------------------------------------------------------------
+# 3) MEGA summary (across all categories)
+# ---------------------------------------------------------------------------
 
-    
+def summarize_mega_with_llama(
+    text: str,
+    total_clusters: int,
+    language: str = "en",
+) -> str:
+    """
+    text: concatenation of all cluster summaries across all categories
+    total_clusters: total number of clusters in the whole briefing
+    """
+    if not text.strip():
+        return ""
+
+    per_cluster_words, max_words, _ = _get_length_config()
+    target_words = min(per_cluster_words * max(total_clusters, 1), max_words)
+    max_tokens = _words_to_tokens(target_words)
+
+    if _needs_hierarchical(text):
+        summary = _hierarchical_summarize(
+            text=text,
+            build_prompt=lambda t, w, lang: _build_prompt_mega(t, total_clusters, w, lang),
+            target_words=target_words,
+            language=language,
+        )
+    else:
+        prompt = _build_prompt_mega(text, total_clusters, target_words, language)
+        summary = llama_client.generate_raw(
+            prompt=prompt,
+            max_tokens=max_tokens,
+        )
+
+    # soft truncate to target words
+    return _soft_truncate_words(summary, target_words)

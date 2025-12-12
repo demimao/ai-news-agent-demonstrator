@@ -17,7 +17,6 @@ LLM pipeline and the Ollama inference backend. It is responsible for:
     * get_length_control_config()
 - Sending deterministic generation requests to Ollama's `/api/generate`
 - Hiding all HTTP / JSON details from the rest of the codebase
-
 """
 
 from __future__ import annotations
@@ -35,8 +34,6 @@ import yaml
 # Configuration loading
 # ---------------------------------------------------------------------------
 
-# Environment variable to override the default config path if needed.
-# This is useful for tests, CI, or alternative deployments.
 LLAMA_CONFIG_ENV = "LLAMA_CONFIG_PATH"
 
 
@@ -125,7 +122,7 @@ def get_context_tokens() -> int:
 
     if ctx is None:
         # Reasonable fallback if not specified in YAML
-        return 8000
+        return 128000
 
     return int(ctx)
 
@@ -140,7 +137,9 @@ def get_generation_settings() -> Dict[str, Any]:
         - top_k
         - seed
 
-    These are used to ensure deterministic, reproducible outputs.
+    Dynamic length control is stored under:
+        generation.length_control
+    and accessed via get_length_control_config().
     """
     cfg = load_llama_config()
     gen_cfg = cfg.get("generation", {})
@@ -152,13 +151,12 @@ def get_generation_settings() -> Dict[str, Any]:
 
 def get_length_control_config() -> Dict[str, float]:
     """
-    Return dynamic length control settings for cluster-aware summaries.
+    Return dynamic length control settings for summaries.
 
     Config path:
         generation.length_control
 
     Expected keys:
-        - base_words: int
         - per_cluster_words: int
         - max_words: int
         - tokens_per_word: float
@@ -171,7 +169,6 @@ def get_length_control_config() -> Dict[str, float]:
         lc_cfg = {}
 
     return {
-        "base_words": float(lc_cfg.get("base_words", 200)),
         "per_cluster_words": float(lc_cfg.get("per_cluster_words", 150)),
         "max_words": float(lc_cfg.get("max_words", 1200)),
         "tokens_per_word": float(lc_cfg.get("tokens_per_word", 1.3)),
@@ -219,14 +216,6 @@ def generate_raw(
     -------
     str
         The generated text from LLaMA (no post-processing applied).
-
-    Notes
-    -----
-    - This function enforces deterministic generation by:
-        * temperature = 0.0
-        * fixed seed (from YAML, default 42)
-    - All higher-level logic (summarization, chunking, etc.) should live
-        in summarizer_llama.py, not here.
     """
     gen_cfg = get_generation_settings()
 
@@ -256,7 +245,6 @@ def generate_raw(
         timeout=request_timeout,
     )
 
-    # Raise for HTTP error codes (4xx / 5xx) with a clear message
     try:
         response.raise_for_status()
     except requests.HTTPError as exc:
@@ -265,7 +253,6 @@ def generate_raw(
         ) from exc
 
     data = response.json()
-    # Ollama returns the generated text under the 'response' key
     text = data.get("response", "")
 
     if not isinstance(text, str):

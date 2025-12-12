@@ -1,97 +1,98 @@
 from datetime import datetime
-from typing import List, Literal
+from typing import List
 from fastapi import APIRouter
 from pydantic import BaseModel
 
 from api.schemas import Article
-from llm_engine.model_loader import get_summarizer_backend
-from llm_engine.summarizer_llama import hierarchical_summarize_llama, summarize_cluster_with_llama
+from llm_engine.summarizer_llama import summarize_cluster_with_llama
 from clustering.cluster_pipeline import cluster_articles
 from clustering.topic_labeler_llama_ import generate_cluster_label
+
 
 class SummarizeClusteredRequest(BaseModel):
     request_id: str
     filters_used: dict = {}
     articles: List[Article]
 
+
 class SummarizeClusteredResponse(BaseModel):
     request_id: str
-    summary_type: str = "clustered_mega_summary"
+    summary_type: str = "cluster_summary"
     cluster_count: int
     clusters: List[dict]
-    mega_summary: str
     processed_at: str
 
+
 router = APIRouter(tags=["summarization", "clustering"])
+
 
 @router.post("/summarize_clustered", response_model=SummarizeClusteredResponse)
 def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     """
-    End-to-end: Cluster → Per-cluster summaries (cluster-aware length) → Mega-summary.
-    Summary length adapts based on the number of clusters detected.
+    End-to-end:
+    - Cluster articles
+    - For each cluster: summarize all its articles into one topic summary
+    - Return only per-cluster summaries (no category / mega summaries)
     """
-    # Build article map
-    article_map = {}
+
+    # Build list for clustering
+    article_by_id = {}
     article_list_for_clustering = []
     
     for art in payload.articles:
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
-        article_map[art.id] = art
-        article_list_for_clustering.append({
-            "id": art.id,
-            "text": text
-        })
-    
+        article_by_id[art.id] = art
+        article_list_for_clustering.append(
+            {
+                "id": art.id,
+                "text": text,
+            }
+        )
+
     # Cluster articles
     clusters = cluster_articles(article_list_for_clustering, method="hdbscan")
-    total_clusters = len(clusters)
-    
-    backend = get_summarizer_backend()
-    cluster_summaries: List[str] = []
+
     cluster_payloads: List[dict] = []
-    
+
     for cluster in clusters:
         cluster_id = cluster["cluster_id"]
         article_ids = cluster["article_ids"]
         label = cluster.get("label")
-        
-        # Combine articles in cluster
-        cluster_texts = [a["text"] for a in article_list_for_clustering 
-                        if a["id"] in article_ids]
+
+        # Combine all article texts in this cluster
+        cluster_texts = [
+            a["text"]
+            for a in article_list_for_clustering
+            if a["id"] in article_ids
+        ]
         combined_text = " ".join(cluster_texts)
-        
-        # Summarize with cluster-aware length (adapts to total_clusters)
+
+        # Per-cluster summary (LLaMA)
         cluster_summary = summarize_cluster_with_llama(
             text=combined_text,
-            num_clusters=total_clusters,  # Pass total cluster count
             language="en",
         )
-        
-        # Generate label if not present
+
+        # Generate a topic label if missing
         if not label:
             label = generate_cluster_label(cluster_summary)
-        
-        cluster_summaries.append(cluster_summary)
-        cluster_payloads.append({
-            "cluster_id": cluster_id,
-            "label": label,
-            "topic_summary": cluster_summary,
-            "articles": [{"id": a.id, "title": a.title} 
-                        for a in payload.articles if a.id in article_ids],
-        })
-    
-    # Generate mega-summary from cluster summaries
-    mega_summary = ""
-    if cluster_summaries:
-        mega_summary = hierarchical_summarize_llama(
-            text="\n\n".join(cluster_summaries),
-            language="en",
+
+        cluster_payloads.append(
+            {
+                "cluster_id": cluster_id,
+                "label": label,
+                "topic_summary": cluster_summary,
+                "articles": [
+                    {"id": article_by_id[a_id].id, "title": article_by_id[a_id].title}
+                    for a_id in article_ids
+                    if a_id in article_by_id
+                ],
+            }
         )
-    
+
     return SummarizeClusteredResponse(
         request_id=payload.request_id,
         cluster_count=len(cluster_payloads),
         clusters=cluster_payloads,
-        mega_summary=mega_summary,
         processed_at=datetime.utcnow().isoformat(),
     )

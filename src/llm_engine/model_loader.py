@@ -66,34 +66,92 @@ class BartBackend:
 class LlamaBackend:
     """Summarization backend using LLaMA 3 via Ollama."""
 
+    # ------------------------------------------------------------------
+    # legacy single-call summarize() for compatibility
+    # ------------------------------------------------------------------
     def summarize(
         self,
         text: str,
-        summary_length: SummaryLength = "medium",  # ignored, kept for compatibility
+        summary_length: SummaryLength = "medium",  # only for legacy compatibility
         language: str = "en",
     ) -> str:
-        """
-        Summarize the given text using LLaMA 3.
-
-        Non-cluster summaries ignore summary_length presets and rely on
-        summarizer_llama.summarize_with_llama's max_tokens only.
-        """
+        
         if not text.strip():
             return ""
 
-        return summarizer_llama.summarize_with_llama(
+        return summarizer_llama.summarize_cluster_with_llama(
             text=text,
             language=language,
         )
 
-    @property
-    def model_name(self) -> str:
-        """Active LLaMA model name as known by Ollama."""
-        return llama_client.get_model_name()
+    # ------------------------------------------------------------------
+    # 1) Cluster-level summary
+    # ------------------------------------------------------------------
+    def summarize_cluster(
+        self,
+        text: str,
+        language: str = "en",
+    ) -> str:
+        """
+        Summarize one cluster (all articles on the same topic).
 
-    def get_model_name(self) -> str:
-        return self.model_name
+        text: concatenated raw articles for this cluster.
+        """
+        if not text.strip():
+            return ""
 
+        return summarizer_llama.summarize_cluster_with_llama(
+            text=text,
+            language=language,
+        )
+
+    # ------------------------------------------------------------------
+    # 2) Category-level summary
+    # ------------------------------------------------------------------
+    def summarize_category(
+        self,
+        text: str,
+        num_clusters: int,
+        language: str = "en",
+    ) -> str:
+        """
+        Summarize one category based on all its cluster summaries.
+
+        text:         concatenation of all cluster summaries in this category
+        num_clusters: number of clusters in this category
+        """
+        if not text.strip():
+            return ""
+
+        return summarizer_llama.summarize_category_with_llama(
+            text=text,
+            num_clusters=num_clusters,
+            language=language,
+        )
+
+    # ------------------------------------------------------------------
+    # 3) MEGA summary
+    # ------------------------------------------------------------------
+    def summarize_mega(
+        self,
+        text: str,
+        total_clusters: int,
+        language: str = "en",
+    ) -> str:
+        """
+        Global MEGA summary across all categories and all clusters.
+
+        text:           concatenation of all cluster summaries across categories
+        total_clusters: total number of clusters in the whole briefing
+        """
+        if not text.strip():
+            return ""
+
+        return summarizer_llama.summarize_mega_with_llama(
+            text=text,
+            total_clusters=total_clusters,
+            language=language,
+        )
 
 # ---------------------------------------------------------------------------
 # Backend selector

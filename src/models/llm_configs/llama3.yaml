@@ -1,57 +1,43 @@
 # llama3.yaml
 # ===========
 # Configuration file for LLaMA 3 in this project.
-#
-# Purpose:
-# - Define which LLaMA 3 variants we use (3B for dev, 8B for prod)
-# - Store the Ollama model names (e.g. "llama3.2:3b", "llama3.1:8b")
-# - Provide context window hints (context_tokens) to the summarizer
-# - Configure deterministic generation parameters (temperature, seed, etc.)
-#
-# Benefit:
-# - Switching from 3B to 8B later only requires changing this config (or env),
-#   not touching the Python code.
-
 
 name: llama3
 backend: ollama
 
 # Which variant to use by default:
-
 default_variant: dev_3b
 
 variants:
   dev_3b:
     model_name: llama3.2:3b
-    # Approximate maximum context length (in tokens) that we plan to use.
-    # This is not a hard limit, but a hint for the summarizer to decide
-    # whether to chunk or not.
+    # 128K tokens context window (approx)
     context_tokens: 131072
 
   prod_8b:
     model_name: llama3.1:8b
-    # Larger context budget for mega / cluster-based summaries
-    context_tokens: 100000
+    # Same 128K context budget (adjust if your backend differs)
+    context_tokens: 131072
 
 generation:
   # temperature = 0.0 → fully deterministic output
   temperature: 0.0
 
-  # top_p = 1.0 → no nucleus sampling cutoff (combined with temp=0.0, effectively greedy)
+  # top_p = 1.0 → no nucleus sampling cutoff (with temp=0.0 ≈ greedy)
   top_p: 1.0
 
-  # top_k = 0 → use backend default (usually means "no explicit top-k restriction")
+  # top_k = 0 → backend default (usually "no explicit top-k restriction")
   top_k: 0
 
   seed: 42
 
-# Dynamic length control for cluster-aware summaries
+  # Dynamic length control used by summarizer_llama.py
   length_control:
-    # Baseline words before adding cluster contribution.
-    # Formula: ~200 base + ~150 per cluster with a cap.
-    base_words: 200
+    # Words per cluster summary (cluster/category/mega all基于这个乘以 cluster 数)
     per_cluster_words: 150
-    # Soft cap for total words (can be tuned; 1000–1200 is typical)
+
+    # Soft cap for total words (for category / mega summaries)
     max_words: 1200
-    # Rough conversion from words → tokens (for max_tokens)
+
+    # Rough conversion from words → tokens
     tokens_per_word: 1.3
