@@ -8,8 +8,6 @@ It powers topic clustering, multi-article summarization, mega summaries, and ton
 
 This README provides a **high-level technical overview** so engineers can understand the system end-to-end and continue building new features confidently.
 
-Detailed internal documentation lives in `/docs`.
-
 ---
 
 ## **System Overview**
