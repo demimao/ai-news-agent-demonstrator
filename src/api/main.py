@@ -20,10 +20,6 @@ This service exposes several summarization-related endpoints, including:
 - /mega_summary, /mega_summary_v2
     * Experimental mega-summarization strategies for Milestone 1
 
-- /llama/generate
-    * Low-level debugging endpoint
-    * Sends a raw prompt to LLaMA (via llama_client / Ollama)
-    * Useful for testing the LLaMA backend in isolation
 
 Milestone 2 update
 ------------------
@@ -50,9 +46,8 @@ app = FastAPI(title="LLM Processing Pipeline API")
 # ------------------------------
 # Imports from internal modules
 # -----------------------------
-from llm_engine.summarizer import (
+from llm_engine.summarizer_bart import (
     hierarchical_summarize,
-    hierarchical_summarize_summaries,
     mega_summary as create_mega,
     new_mega_summary,
 )
@@ -103,110 +98,6 @@ class BatchRequest(BaseModel):
     ] = "neutral"
 
 
-# For /llama/generate endpoint
-SummaryLengthLiteral = Literal["short", "medium", "long"]
-
-
-class LlamaGenerateRequest(BaseModel):
-    """
-    Request body for /llama/generate.
-
-    This is a low-level debugging endpoint that forwards the prompt
-    more or less directly to LLaMA, with minimal processing.
-    """
-    prompt: str
-    max_tokens: Optional[int] = None
-    summary_length: Optional[SummaryLengthLiteral] = None
-
-
-class LlamaGenerateResponse(BaseModel):
-    """
-    Response body for /llama/generate.
-
-    Exposes:
-    - model: which LLaMA model was used (e.g. llama3.2:3b)
-    - used_summary_length: which preset was applied (if any)
-    - max_tokens: final max_tokens value used for generation
-    - response: raw text returned by LLaMA
-    """
-    model: str
-    used_summary_length: Optional[SummaryLengthLiteral]
-    max_tokens: int
-    response: str
-
-def _build_acc_to_source_summary(
-    articles: List[Article],
-    full_summary: str,
-    max_sentences: int = 2,
-    top_k_sources: int = 2,
-) -> str:
-    """
-    Build a short 'According to <source> ...' style summary as a
-    rule-based post-processing step.
-
-    Steps:
-    1) Collect Article.source for all articles in the batch.
-    2) Count frequency of each source; pick the top_k most frequent.
-    3) Build a tagline:
-         - No sources -> "According to multiple sources, "
-         - 1 source   -> "According to X, "
-         - 2 sources  -> "According to X and Y, "
-         - >2 distinct sources but we only show top_k:
-               "According to X, Y, and others, "
-    4) Take the first `max_sentences` sentences from full_summary.
-    5) Return: tagline + short summary body.
-
-    If full_summary is empty, returns "".
-    """
-    full_summary = (full_summary or "").strip()
-    if not full_summary:
-        return ""
-
-    # --- step 1 & 2: source frequency counting ---
-    counts = {}
-    for art in articles:
-        src = (art.source or "").strip()
-        if not src:
-            continue
-        counts[src] = counts.get(src, 0) + 1
-
-    distinct_source_count = len(counts)
-
-    if counts:
-        sorted_sources = sorted(counts.items(), key=lambda kv: -kv[1])
-        top_sources = [src for src, _ in sorted_sources[:top_k_sources]]
-    else:
-        top_sources = []
-
-    # --- step 3: build tagline ---
-    if not top_sources:
-        tagline = "According to multiple sources, "
-    elif len(top_sources) == 1:
-        tagline = f"According to {top_sources[0]}, "
-    else:
-        # len(top_sources) >= 2
-        if distinct_source_count <= top_k_sources:
-            # exactly the sources we show
-            tagline = f"According to {top_sources[0]} and {top_sources[1]}, "
-        else:
-            # there are more sources than we display
-            tagline = f"According to {top_sources[0]}, {top_sources[1]}, and others, "
-
-    # --- step 4: extract first N sentences from the full summary ---
-    sentences = re.split(r'(?<=[.!?])\s+', full_summary)
-    sentences = [s.strip() for s in sentences if s.strip()]
-
-    if not sentences:
-        return ""
-
-    short_body = " ".join(sentences[:max_sentences]).strip()
-    if not short_body:
-        return ""
-
-    # --- step 5: combine ---
-    return f"{tagline}{short_body}"
-
-
 # ------------------------------
 # Batch Summarization Endpoint
 # ------------------------------
@@ -228,12 +119,10 @@ def summarize_batch(payload: BatchRequest):
     combined_text = "\n\n".join(article_texts)
 
     backend = get_summarizer_backend()
-    summary_length = "medium"
 
     # ---- Step 1: summarization ----
     final_summary = backend.summarize(
         text=combined_text,
-        summary_length=summary_length,
         language="en",
     )
 
@@ -247,12 +136,12 @@ def summarize_batch(payload: BatchRequest):
         )
 
     # ---- Step 3: According to <source> summary ----
-    acc_to_source_summary = _build_acc_to_source_summary(
-        articles=payload.articles,
-        full_summary=final_summary,
-        max_sentences=2,
-        top_k_sources=2,
-    )
+    # acc_to_source_summary = _build_acc_to_source_summary(
+    #     articles=payload.articles,
+    #     full_summary=final_summary,
+    #     max_sentences=2,
+    #     top_k_sources=2,
+    # )
 
     # ---- Step 4: discover model name ----
     model_name = getattr(backend, "model_name", None)
@@ -272,70 +161,74 @@ def summarize_batch(payload: BatchRequest):
         "language": "en",
         "tone": payload.tone,
         "final_summary": final_summary,
-        "summary_acc_to_source": acc_to_source_summary,
+        # "summary_acc_to_source": acc_to_source_summary,
         "processed_at": datetime.utcnow().isoformat(),
     }
 
-
-
 # ------------------------------
-# Low-level LLaMA generate endpoint
+# Tone Rewriting Endpoint (LLaMA)
 # ------------------------------
 
-@app.post("/llama/generate", response_model=LlamaGenerateResponse)
-def llama_generate(payload: LlamaGenerateRequest) -> LlamaGenerateResponse:
+from llm_engine.tone_rewriter_llama import rewrite_tone
+
+class ToneRewriteRequest(BaseModel):
     """
-    Low-level LLaMA generation endpoint for debugging and local testing.
+    Request format for tone rewriting.
 
-    This endpoint:
-    - Forwards the raw prompt to LLaMA via llama_client
-    - Optionally uses:
-        * max_tokens (explicit)
-        * summary_length preset (short/medium/long)
-    - Returns the raw generated text plus metadata.
-
-    It does NOT:
-    - Clean HTML
-    - Detect language
-    - Perform hierarchical summarization
-
-    It is meant for:
-    - Verifying that Ollama and LLaMA are correctly configured
-    - Inspecting deterministic generation behavior
-    - Manually probing prompts during development
+    Example:
+        {
+            "text": "Original summary...",
+            "tone": "liberal",
+            "language": "en"
+        }
     """
-    # Decide the effective max_tokens value (for transparency in the response)
-    effective_max_tokens: Optional[int] = payload.max_tokens
+    text: str
+    tone: Literal[
+        "neutral",
+        "conversational",
+        "concise",
+        "formal",
+        "liberal",
+        "conservative",
+    ] = "neutral"
+    language: Optional[str] = "en"
+    max_tokens: Optional[int] = None
 
-    if effective_max_tokens is None and payload.summary_length is not None:
-        # Look up the preset from llama_client
-        preset = llama_client.get_summary_length_preset(payload.summary_length)
-        effective_max_tokens = preset["max_tokens"]
 
-    if effective_max_tokens is None:
-        # Hard default if neither max_tokens nor summary_length is given
-        effective_max_tokens = 512
+class ToneRewriteResponse(BaseModel):
+    """
+    Response format for rewritten tone text.
+    """
+    model: str
+    tone: str
+    rewritten_text: str
 
-    # Call LLaMA via the low-level client
-    generated = llama_client.generate_raw(
-        prompt=payload.prompt,
-        max_tokens=effective_max_tokens,
-        summary_length=payload.summary_length,
+
+@app.post("/llama/rewrite_tone", response_model=ToneRewriteResponse)
+def llama_rewrite_tone(payload: ToneRewriteRequest) -> ToneRewriteResponse:
+    """
+    Rewrites a summary/article into a different editorial tone (e.g. liberal, conservative).
+
+    This is a post-processing operation — it does NOT change the summarization backend.
+    """
+    rewritten = rewrite_tone(
+        text=payload.text,
+        tone=payload.tone,
+        language=payload.language or "en",
+        max_tokens=payload.max_tokens,
     )
 
-    # Discover which model is currently active
     model_name = llama_client.get_model_name()
 
-    return LlamaGenerateResponse(
+    return ToneRewriteResponse(
         model=model_name,
-        used_summary_length=payload.summary_length,
-        max_tokens=effective_max_tokens,
-        response=generated,
+        tone=payload.tone,
+        rewritten_text=rewritten,
     )
 
 
 # ------------------------------
-# Mega hierarchical summary endpoint
+# Please don't change below! Legacy BART-based Endpoints (Milestone 1 compatibility)
 # ------------------------------
 
 @app.post("/hierarchical_summary")
@@ -472,63 +365,3 @@ def mega_summary_v2_endpoint(payload: BatchRequest):
         "processed_at": datetime.utcnow().isoformat(),
     }
 
-# ------------------------------
-# Tone Rewriting Endpoint (LLaMA)
-# ------------------------------
-
-from llm_engine.tone_rewriter_llama import rewrite_tone
-
-class ToneRewriteRequest(BaseModel):
-    """
-    Request format for tone rewriting.
-
-    Example:
-        {
-            "text": "Original summary...",
-            "tone": "liberal",
-            "language": "en"
-        }
-    """
-    text: str
-    tone: Literal[
-        "neutral",
-        "conversational",
-        "concise",
-        "formal",
-        "liberal",
-        "conservative",
-    ] = "neutral"
-    language: Optional[str] = "en"
-    max_tokens: Optional[int] = None
-
-
-class ToneRewriteResponse(BaseModel):
-    """
-    Response format for rewritten tone text.
-    """
-    model: str
-    tone: str
-    rewritten_text: str
-
-
-@app.post("/llama/rewrite_tone", response_model=ToneRewriteResponse)
-def llama_rewrite_tone(payload: ToneRewriteRequest) -> ToneRewriteResponse:
-    """
-    Rewrites a summary/article into a different editorial tone (e.g. liberal, conservative).
-
-    This is a post-processing operation — it does NOT change the summarization backend.
-    """
-    rewritten = rewrite_tone(
-        text=payload.text,
-        tone=payload.tone,
-        language=payload.language or "en",
-        max_tokens=payload.max_tokens,
-    )
-
-    model_name = llama_client.get_model_name()
-
-    return ToneRewriteResponse(
-        model=model_name,
-        tone=payload.tone,
-        rewritten_text=rewritten,
-    )

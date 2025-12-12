@@ -1,5 +1,5 @@
 """
-summarizer.py
+summarizer_bart.py
 ========
 This module implements the LLM-based summarization component using a
 pre-trained BART model from Hugging Face. It provides summarization functions,

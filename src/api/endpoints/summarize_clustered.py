@@ -5,9 +5,9 @@ from pydantic import BaseModel
 
 from api.schemas import Article
 from llm_engine.model_loader import get_summarizer_backend
-from llm_engine.summarizer_llama import mega_summary_from_article_summaries, summarize_cluster_with_llama
+from llm_engine.summarizer_llama import hierarchical_summarize_llama, summarize_cluster_with_llama
 from clustering.cluster_pipeline import cluster_articles
-from src.clustering.topic_labeler_llama_ import generate_cluster_label
+from clustering.topic_labeler_llama_ import generate_cluster_label
 
 class SummarizeClusteredRequest(BaseModel):
     request_id: str
@@ -83,9 +83,8 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     # Generate mega-summary from cluster summaries
     mega_summary = ""
     if cluster_summaries:
-        # Use the mega-summary function that combines cluster summaries
-        mega_summary = mega_summary_from_article_summaries(
-            article_summaries=cluster_summaries,
+        mega_summary = hierarchical_summarize_llama(
+            text="\n\n".join(cluster_summaries),
             language="en",
         )
     

@@ -7,7 +7,6 @@
 # - Store the Ollama model names (e.g. "llama3.2:3b", "llama3.1:8b")
 # - Provide context window hints (context_tokens) to the summarizer
 # - Configure deterministic generation parameters (temperature, seed, etc.)
-# - Define summary length presets (short / medium / long)
 #
 # Benefit:
 # - Switching from 3B to 8B later only requires changing this config (or env),
@@ -27,12 +26,12 @@ variants:
     # Approximate maximum context length (in tokens) that we plan to use.
     # This is not a hard limit, but a hint for the summarizer to decide
     # whether to chunk or not.
-    context_tokens: 8000
+    context_tokens: 131072
 
   prod_8b:
     model_name: llama3.1:8b
     # Larger context budget for mega / cluster-based summaries
-    context_tokens: 16000
+    context_tokens: 100000
 
 generation:
   # temperature = 0.0 → fully deterministic output
@@ -46,24 +45,10 @@ generation:
 
   seed: 42
 
-  summary_length_presets:
-    
-    short:
-      target_words: 80
-      max_tokens: 130
-
-    medium:
-      target_words: 200
-      max_tokens: 320
-
-    long:
-      target_words: 450
-      max_tokens: 720
-
-# New: dynamic length control for cluster-aware summaries
+# Dynamic length control for cluster-aware summaries
   length_control:
     # Baseline words before adding cluster contribution.
-    # Abby's proposal: ~200 base + ~150 per cluster with a cap.
+    # Formula: ~200 base + ~150 per cluster with a cap.
     base_words: 200
     per_cluster_words: 150
     # Soft cap for total words (can be tuned; 1000–1200 is typical)
