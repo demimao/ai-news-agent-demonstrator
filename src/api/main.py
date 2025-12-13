@@ -54,6 +54,7 @@ from llm_engine.summarizer_bart import (
 
 # New unified model loader (BART <-> LLaMA adapter)
 from llm_engine.model_loader import get_summarizer_backend
+from llm_engine.model_loader import get_model_name
 
 # Low-level LLaMA client (for /llama/generate)
 from llm_engine import llama_client

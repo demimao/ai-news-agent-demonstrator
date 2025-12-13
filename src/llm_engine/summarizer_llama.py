@@ -175,7 +175,7 @@ def _hierarchical_summarize(
 
 def summarize_cluster_with_llama(
     text: str,
-    num_clusters: Optional[int] = None,  # kept for API compatibility, unused
+    num_clusters: Optional[int] = None,  # num_clusters intentionally unused here; cluster summaries are fixed-length
     language: str = "en",
 ) -> str:
     if not text.strip():
@@ -236,7 +236,7 @@ def summarize_category_with_llama(
             max_tokens=max_tokens,
         )
 
-    # soft truncate to target words
+    # soft truncate to target words to enforce UI word limits without re-running LLaMA
     return _soft_truncate_words(summary, target_words)
 
 

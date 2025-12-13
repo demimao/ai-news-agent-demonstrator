@@ -2,6 +2,9 @@
 cluster_pipeline.py
 ===================
 End-to-end clustering pipeline that groups articles by topic similarity.
+Clusters that take the value -1 (noise) are put into a misc folder so that they are used in mega summaries
+KMeans is mostly redundant here. HDBSCAN fits our use case better because it auto-detects topic count 
+and handles noise. We can keep KMeans as an optional fallback, but HDBSCAN is the default.
 """
 
 from typing import List, Dict, Any, Optional
@@ -9,7 +12,7 @@ import numpy as np
 from sklearn.cluster import KMeans
 from hdbscan import HDBSCAN
 
-from src.embedding_clustering.embeddings import encode
+from src.clustering.embeddings import encode
 
 
 def cluster_articles(
@@ -47,15 +50,22 @@ def cluster_articles(
         return []
     
     # Extract texts and IDs (preserve index alignment with embeddings)
-    filtered_articles = [a for a in articles if a.get("language") == "en"]
+    filtered_articles = [
+        a for a in articles
+        if a.get("language", "en") == "en"  # default to English if not specified
+    ]
 
-    texts = [f"{a.get('title','')}\n{a.get('body','')}" 
-        for a in filtered_articles]
-    article_ids = [str(a["id"]) for a in filtered_articles 
-        if a.get("id") is not None]
+    texts = []
+    article_ids = []
 
-    if not texts:
-        return []
+    for article in filtered_articles:
+        if article.get("id") is None:
+            continue
+        texts.append(
+            (article.get("title", "") + ". ") * 2 +
+            article.get("body", "")
+        )
+        article_ids.append(str(article["id"]))
 
     # Get embeddings
     embeddings = encode(texts)
@@ -84,53 +94,52 @@ def cluster_articles(
     
     # Group articles by cluster
     clusters_dict: Dict[int, List[str]] = {}
+    noise_article_ids: List[str] = []
+
     for idx, cluster_id in enumerate(cluster_labels):
-        # Skip noise points (HDBSCAN returns -1 for noise)
-        if cluster_id == -1:
-            continue
-        # Convert numpy integer to Python int for type safety
-        cluster_id_int = int(cluster_id)
-        if cluster_id_int not in clusters_dict:
-            clusters_dict[cluster_id_int] = []
-        # Ensure article_id is not None before appending
         article_id = article_ids[idx]
-        if article_id is not None:
-            clusters_dict[cluster_id_int].append(article_id)
+
+        if article_id is None:
+            continue
+
+        # Noise handling
+        if cluster_id == -1:
+            noise_article_ids.append(article_id)
+            continue
+
+        cluster_id_int = int(cluster_id)
+        clusters_dict.setdefault(cluster_id_int, []).append(article_id)
     
-    # Convert to list format
+    # Create output structure
     result = []
-    for cluster_id, aids in clusters_dict.items():
-        result.append({
-            "cluster_id": int(cluster_id),
-            "article_ids": aids,
-            "label": None,  # Will be generated later if needed
-        })
+    for cluster_id, article_ids in clusters_dict.items():
+        result.append({"cluster_id": cluster_id, 
+                       "article_ids": article_ids,
+                       "label": None})
     
-    # Fallback: If HDBSCAN returns no clusters (all articles are noise),
-    # treat all articles as a single cluster to ensure summarization still happens
-    if method == "hdbscan" and len(result) == 0:
-        # Collect all article IDs (including those marked as noise)
-        all_article_ids = [
-            str(a.get("id")) for a in articles 
-            if a.get("id") is not None
-        ]
-        if all_article_ids:
-            result.append({
-                "cluster_id": 0,
-                "article_ids": all_article_ids,
-                "label": None,
-            })
+    # Handle noise articles (HDBSCAN returns -1 for noise)
+    if noise_article_ids:
+        misc_cluster_id = max(clusters_dict.keys(), default=-1) + 1
+        result.append({
+            "cluster_id": misc_cluster_id,
+            "article_ids": noise_article_ids,
+            "label": None,  # Will be labeled later (e.g. "Other topics")
+        })
     
     return result
 
+"""
+- Clustering outputs structure only (cluster_id, article_ids)
+- Summarization consumes clusters with full article text
+- No labels or categories exist at this stage
+"""
 
-def prepare_clusters_for_summarization(
+def attach_articles_to_clusters(
     clusters: List[Dict[str, Any]],
     articles: List[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
     """
-    Prepare clusters in the format required for cluster summarization.
-    Attaches full article objects (id, title, body) to each cluster.
+    Attach full article objects (id, title, body) to each cluster.
     """
     article_by_id = {
         str(a["id"]): {

@@ -8,7 +8,7 @@ Backend selector between BART (legacy) and LLaMA 3.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, Protocol
 import os
 
 # Legacy BART-based summarization module (Milestone 1)
@@ -24,6 +24,27 @@ from . import llama_client
 # ---------------------------------------------------------------------------
 
 SummaryLength = Literal["short", "medium", "long"]
+
+
+# ---------------------------------------------------------------------------
+# Protocol for summarization backends
+# ---------------------------------------------------------------------------
+
+class SummarizerBackend(Protocol):
+    """Protocol that all summarization backends must implement."""
+    
+    def summarize(
+        self,
+        text: str,
+        summary_length: SummaryLength = "medium",
+        language: str = "en",
+    ) -> str:
+        """Summarize the given text."""
+        ...
+    
+    def get_model_name(self) -> str:
+        """Return the model name used by this backend."""
+        ...
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +174,13 @@ class LlamaBackend:
             language=language,
         )
 
+    # ------------------------------------------------------------------
+    # Model name getter (for API responses)
+    # ------------------------------------------------------------------
+    def get_model_name(self) -> str:
+        """Return the active Ollama model name."""
+        return llama_client.get_model_name()
+
 # ---------------------------------------------------------------------------
 # Backend selector
 # ---------------------------------------------------------------------------
@@ -178,13 +206,14 @@ def _resolve_backend_name() -> str:
     return env_backend.strip().lower()
 
 
-def get_summarizer_backend():
+def get_summarizer_backend() -> SummarizerBackend:
     """
     Factory function that returns the active summarization backend.
 
     Returns
     -------
-    Either a BartBackend or LlamaBackend instance, depending on env config.
+    SummarizerBackend
+        Either a BartBackend or LlamaBackend instance, depending on env config.
     """
     backend_name = _resolve_backend_name()
 

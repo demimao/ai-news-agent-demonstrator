@@ -73,8 +73,18 @@ def generate_lda_labels_for_cluster(
             "lda_labels": [],
         }
 
-    # gensim expects a list of token lists
-    texts = [tokens]
+    # gensim expects a list of token lists. The pipeline expects a list of lists of tokens.
+    """
+    LDA sees multiple documents
+    Topics emerge across articles
+    Output becomes meaningful
+    """
+    texts = [
+        preprocess_text(
+            article.get("title", "") + " " + article.get("body", "")
+        )
+        for article in cluster.get("articles", [])
+    ]
 
     # Create dictionary and corpus
     dictionary = corpora.Dictionary(texts)

@@ -1,17 +1,47 @@
+"""
+summarize_batch.py
+==================
+
+Batch (non-clustered) multi-article summarization endpoint.
+
+Purpose
+-------
+This endpoint performs a simple, direct summarization over a batch of
+articles by concatenating their content and sending it to the configured
+LLM summarization backend.
+
+This is the lightest-weight summarization path in the system and is intended
+for:
+- Small article sets
+- Fast summaries
+- Situations where topic clustering is unnecessary
+
+Design Notes
+------------
+- No clustering is performed
+- No hierarchical summarization
+- No tone / style / format rewriting
+- No source-based post-processing
+- All articles are assumed to already be filtered upstream
+- Output language is always English
+
+This endpoint exists alongside cluster-based endpoints and should be used
+only when topic separation is not required.
+"""
+
 from llm_engine.model_loader import get_summarizer_backend
 from fastapi import APIRouter
 from pydantic import BaseModel
 from typing import List
 from datetime import datetime
 from api.schemas import Article
-from llm_engine.acc_to_source import build_acc_to_source_summary
 
-# Initialize FastAPI ap
 
 class SummarizeBatchRequest(BaseModel):
     request_id: str
     filters_used: dict
     articles: List[Article]
+
 
 class SummarizeBatchResponse(BaseModel):
     request_id: str
@@ -21,17 +51,47 @@ class SummarizeBatchResponse(BaseModel):
     model: str
     language: str
     final_summary: str
-    summary_acc_to_source: str
     processed_at: str
 
+
 router = APIRouter(tags=["summarization", "batch"])
+
 
 @router.post("/summarize_batch", response_model=SummarizeBatchResponse)
 def summarize_batch(payload: SummarizeBatchRequest):
     """
-    Simplified multi-article summarization endpoint.
-    - No tone rewriting
-    - No clustering
+    Generate a single summary from multiple articles without clustering.
+
+    Processing Steps
+    ----------------
+    1. Concatenate article titles and bodies into one text block
+    2. Send combined text to the active LLM summarization backend
+    3. Return the generated summary with metadata
+
+    Constraints
+    -----------
+    - No topic clustering
+    - No hierarchical chunking
+    - No tone or style rewriting
+    - No source attribution or post-processing
+    - Input articles must already be filtered and deduplicated upstream
+
+    Intended Usage
+    --------------
+    - Small article batches
+    - Quick digests
+    - n8n workflows where clustering adds no value
+    - Fallback summarization path
+
+    Parameters
+    ----------
+    payload : SummarizeBatchRequest
+        Request containing article list and metadata.
+
+    Returns
+    -------
+    SummarizeBatchResponse
+        Final summary and metadata.
     """
 
     # ---- Collect & merge article texts ----
@@ -46,29 +106,20 @@ def summarize_batch(payload: SummarizeBatchRequest):
     # ---- Choose summarizer backend ----
     backend = get_summarizer_backend()
 
-    # ---- Step 1: summarization ----
+    # ---- Summarization ----
     final_summary = backend.summarize(
         text=combined_text,
         language="en",
     )
 
-    # ---- Step 2: According-to-source summary ----
-    acc_to_source_summary = build_acc_to_source_summary(
-        articles=payload.articles,
-        full_summary=final_summary,
-        max_sentences=2,
-        top_k_sources=2,
-    )
+    # ---- Discover model name ----
+    try:
+        model_name = backend.get_model_name()
+    except (AttributeError, Exception):
+        # Fallback if get_model_name doesn't exist or fails
+        model_name = getattr(backend, "model_name", "llm-backend")
 
-    # ---- Step 3: discover model name ----
-    model_name = getattr(backend, "model_name", None)
-    if not model_name and hasattr(backend, "get_model_name"):
-        try:
-            model_name = getattr(backend, "model_name", None)
-        except Exception:
-            model_name = "llm-backend"
-
-    # ---- Step 4: return response ----
+    # ---- Return response ----
     return {
         "request_id": payload.request_id,
         "summary_type": "batch",
@@ -77,6 +128,5 @@ def summarize_batch(payload: SummarizeBatchRequest):
         "language": "en",
         "model": model_name,
         "final_summary": final_summary,
-        "summary_acc_to_source": acc_to_source_summary,
         "processed_at": datetime.utcnow().isoformat(),
     }

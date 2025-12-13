@@ -9,6 +9,9 @@ urllib3<2.0.0
 # Embeddings / clustering
 sentence-transformers>=2.7.0
 scikit-learn>=1.6.0
+hdbscan
+gensim
+nltk
 
 # Preprocessing (minimal, crawler provides clean text)
 beautifulsoup4==4.12.2

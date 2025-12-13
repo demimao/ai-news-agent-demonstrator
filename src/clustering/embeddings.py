@@ -10,7 +10,7 @@ from sentence_transformers import SentenceTransformer
 # Global model cache, similar to your BART summarizer
 _model_lock = Lock()
 _embedding_model: Optional[SentenceTransformer] = None
-
+ 
 
 def _get_embedding_model(
     model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
@@ -132,7 +132,9 @@ def _encode_single(
     cleaned = text.strip()
     if not cleaned:
         dim = model.get_sentence_embedding_dimension()
-        return np.zeros(dim, dtype=np.float32)
+        if dim is None:
+            raise ValueError("Model embedding dimension is None")
+        return np.zeros(int(dim), dtype=np.float32)
 
     chunks = _chunk_text_words(
         cleaned,
@@ -142,7 +144,9 @@ def _encode_single(
 
     if not chunks:
         dim = model.get_sentence_embedding_dimension()
-        return np.zeros(dim, dtype=np.float32)
+        if dim is None:
+            raise ValueError("Model embedding dimension is None")
+        return np.zeros(int(dim), dtype=np.float32)
 
     # Encode all chunks
     chunk_embeddings = model.encode(
@@ -209,7 +213,10 @@ def encode(
 
     if not text_list:
         dim = model.get_sentence_embedding_dimension()
-        return np.zeros((0, dim), dtype=np.float32)
+        if dim is None:
+            raise ValueError("Model embedding dimension is None")
+        dim_int: int = int(dim)
+        return np.zeros(shape=(0, dim_int), dtype=np.float32)
 
     embeddings: List[np.ndarray] = []
 
