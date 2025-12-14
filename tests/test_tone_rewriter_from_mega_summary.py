@@ -6,19 +6,19 @@ Evaluation test for the tone rewriter using an existing mega summary.
 
 This test:
 - loads the mega summary from a previous LLaMA summarization run
-- applies tone rewriting (neutral, liberal, conservative)
+- applies rewriting with different combinations of
+  editorial tone, writing style, and output format
 - prints the rewritten variants for comparison
 - saves all results to a JSON file
 
+Pure post-processing evaluation.
 No clustering, no FastAPI, no endpoints.
-Pure tone rewriting evaluation.
 """
 
 import json
 from pathlib import Path
 
-from llm_engine.tone_rewriter_llama import rewrite_summary
-
+from src.llm_engine.tone_rewriter_llama import rewrite_summary
 
 # ---------------------------------------------------------------------
 # Paths
@@ -42,12 +42,29 @@ OUTPUT_FILE = (
 
 
 # ---------------------------------------------------------------------
-# Configuration
+# Test configurations
 # ---------------------------------------------------------------------
 
-TONES = ["neutral", "liberal", "conservative"]
-WRITING_STYLE = "journalistic"
-OUTPUT_FORMAT = "paragraph"
+TEST_VARIANTS = [
+    {
+        "name": "neutral_journalistic_paragraph",
+        "editorial_tone": "neutral",
+        "writing_style": "journalistic",
+        "output_format": "paragraph",
+    },
+    {
+        "name": "liberal_linkedin_bullet_points",
+        "editorial_tone": "liberal",
+        "writing_style": "linkedin",
+        "output_format": "bullet_points",
+    },
+    {
+        "name": "conservative_executive_tldr",
+        "editorial_tone": "conservative",
+        "writing_style": "executive",
+        "output_format": "tldr",
+    },
+]
 
 
 # ---------------------------------------------------------------------
@@ -93,25 +110,38 @@ def main():
         "source_file": str(INPUT_FILE),
         "summary_type": "mega",
         "original_summary": mega_summary,
-        "rewrites": {},
+        "variants": {},
     }
 
-    for tone in TONES:
-        print("-" * 80)
-        print(f"TONE: {tone.upper()}")
+    for variant in TEST_VARIANTS:
+        name = variant["name"]
+
+        print("=" * 80)
+        print(f"VARIANT: {name}")
+        print("=" * 80)
+        print(
+            f"tone={variant['editorial_tone']}, "
+            f"style={variant['writing_style']}, "
+            f"format={variant['output_format']}"
+        )
         print("-" * 80)
 
         rewritten = rewrite_summary(
             text=mega_summary,
-            editorial_tone=tone,
-            writing_style=WRITING_STYLE,
-            output_format=OUTPUT_FORMAT,
+            editorial_tone=variant["editorial_tone"],
+            writing_style=variant["writing_style"],
+            output_format=variant["output_format"],
         )
 
         print(rewritten)
         print()
 
-        results["rewrites"][tone] = rewritten
+        results["variants"][name] = {
+            "editorial_tone": variant["editorial_tone"],
+            "writing_style": variant["writing_style"],
+            "output_format": variant["output_format"],
+            "rewritten_text": rewritten,
+        }
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:

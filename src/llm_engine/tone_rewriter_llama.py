@@ -2,11 +2,15 @@
 tone_rewriter_llama.py
 ======================
 
-Post-processing module for rewriting summaries using three explicit dimensions:
+Post-processing module for rewriting summaries using three explicit and
+independently selectable dimensions:
 
-1. Editorial Tone (framing, perspective)
-2. Writing Style (rhetorical conventions)
-3. Output Format (structural presentation)
+1. Editorial Tone
+2. Writing Style
+3. Output Format
+
+Each rewrite request specifies exactly one value per dimension.
+All dimensions are freely combinable.
 
 The rewriting is purely stylistic.
 No new facts may be added and the meaning must remain unchanged.
@@ -26,6 +30,7 @@ EDITORIAL_TONES = {
     "neutral": "objective, balanced, factual framing",
     "liberal": "slightly progressive editorial framing while keeping facts unchanged",
     "conservative": "slightly traditional editorial framing while keeping facts unchanged",
+    "conversational": "friendly, approachable editorial framing while keeping facts unchanged",
 }
 
 
@@ -37,9 +42,7 @@ WRITING_STYLES = {
     "journalistic": "journalistic style, clear and factual, inverted pyramid",
     "academic": "academic style, careful wording, hedged claims",
     "executive": "executive briefing style, high-level and decision-focused",
-    "conversational": "conversational and approachable language",
-    "formal": "formal, professional, structured language",
-    "concise": "concise writing with minimal adjectives and compression",
+    "linkedin": "LinkedIn-style writing, professional, engaging, and concise",
 }
 
 
@@ -48,13 +51,24 @@ WRITING_STYLES = {
 # -----------------------------------------------------------------------
 
 OUTPUT_FORMATS = {
-    "paragraph": "a single coherent paragraph",
-    "bullet_points": "bullet points only",
-    "numbered_list": "a numbered list only",
-    "tldr": "a short TL;DR followed by a brief paragraph",
-    "sections": "short sections with clear headers",
+    "paragraph": (
+        "a single coherent paragraph with no headings, no bullet points, "
+        "and no line breaks"
+    ),
+    "bullet_points": (
+        "a list of bullet points using '-' as the bullet symbol, "
+        "one sentence per bullet, no sub-bullets, no blank lines, "
+        "no paragraphs"
+    ),
+    "tldr": (
+        "first a short TL;DR section as its own paragraph starting with "
+        "'TL;DR' on a separate line, followed by a blank line, "
+        "then a normal paragraph with the full rewritten summary"
+    ),
+    "sections": (
+        "short sections with clear headers, each followed by a short paragraph"
+    ),
 }
-
 
 # -----------------------------------------------------------------------
 # Prompt template
@@ -102,20 +116,20 @@ def rewrite_summary(
     max_tokens: Optional[int] = None,
 ) -> str:
     """
-    Rewrite a summary using three explicit dimensions.
+    Rewrite a summary using three independent and freely combinable dimensions.
 
     Parameters
     ----------
     text : str
         The summary text to rewrite.
     editorial_tone : str
-        One of: neutral, liberal, conservative.
+        One of: neutral, liberal, conservative, conversational.
     writing_style : str
-        One of: journalistic, academic, executive, conversational, formal, concise.
+        One of: journalistic, academic, executive, linkedin.
     output_format : str
-        One of: paragraph, bullet_points, numbered_list, tldr, sections.
+        One of: paragraph, bullet_points, tldr, sections.
     language : str
-        Output language (currently "en" only).
+        Output language, currently "en" only.
     max_tokens : Optional[int]
         Optional token limit override.
 
