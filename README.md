@@ -74,6 +74,7 @@ Country: United Kingdom
 - [x] has categories
 
 ### The Jakarta Post
+403 error -> bot detection  
 Language: English  
 Country: Indonesia
 - [ ] returns articles
