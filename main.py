@@ -9,11 +9,8 @@ from ESPN.espn_scraper import get_espn_articles
 from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
 from Goal.goal_scraper import get_goal_articles
 from RSS.rss_fetching import fetch_rss_articles
-from Guardian.guardian_scraper import get_guardian_articles
-from NBC.nbc_scraper import get_nbc_articles
-from YahooNews.yahoonews_scraper import get_yahoonews_articles
-from CNN.cnn_scraper import get_cnn_articles
-from ChinaDaily.chinadaily_scraper import get_chinadaily_articles
+from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
+from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
 from TeleSur.telesur_scraper import get_telesur_articles
 from constants import RSS, Static_values
 
@@ -29,10 +26,6 @@ from constants import RSS, Static_values
 
 app = FastAPI()
 
-@app.get("/health")
-def health():
-	return "up"
-
 @app.get("/foxnews")
 def foxnews():
 	articles = get_foxnews_articles(5)
@@ -43,19 +36,9 @@ def yahoofinance():
 	articles = get_yahoofinance_articles(5)
 	return articles
 
-@app.get("/guardian")
-def guardian():
-	articles = get_guardian_articles(5)
-	return articles
-
-@app.get("/nbc")
-def nbc():
-	articles = get_nbc_articles(5)
-	return articles
-
 @app.get("/espn")
 def espn():
-	articles = get_espn_articles(5)
+	articles = get_espn_articles()
 	return articles
 
 @app.get("/goal")
@@ -65,24 +48,26 @@ def goal():
 
 @app.get("/guardiansport")
 def guardiansport():
-	articles = get_guardiansport_articles(5)
-	return articles
-
-# no published and category
-# @app.get("/yahoonews")
-# def yahoonews():
-# 	articles = get_yahoonews_articles()
-# 	return articles
-
-@app.get("/cnn")
-def cnn():
-	articles = get_cnn_articles(5)
+	articles = get_guardiansport_articles()
 	return articles
 
 @app.get("/rss")
 def rss():
 	articles = fetch_rss_articles(RSS.rss_feeds)
 	return articles
+
+
+@app.get("/southchinamorningpost/politics")
+def scmp_politics():
+    articles = get_scmp_pol_articles()
+    return articles
+
+@app.get("/southchinamorningpost/economics")
+def scmp_politics():
+    articles = get_scmp_econ_articles()
+    return articles
+
+
 
 @app.get("/telesur")
 def rss():

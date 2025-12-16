@@ -14,23 +14,27 @@ def scrape_article(url):
     content=""
     for p in paragraphs:
         content += p.text.strip()
+    if content=="":
+        return None,None,None
     return content,title, publish_at
 
 def get_telesur_articles(limit = None):
     links = fetch_article_links("https://www.telesurenglish.net//rss")
     articles = []
     counter = 1
-    try:
-        for link in links:
+    for link in links:
+        try:
             if limit and counter>limit:
                 return articles
             content, title, publish_at = scrape_article(link)
-            id=link
-            category = "south american news"
-            article = Article_object(id, "Telesur", title, content, "en", publish_at, category)
-            article = article.create_json_item()
-            articles.append(article)
-            counter+=1
-    except:
-        pass
+            if content:
+                print(content[:10])
+                id=link
+                category = "south american news"
+                article = Article_object(id, "Telesur", title, content, "en", publish_at, category)
+                article = article.create_json_item()
+                articles.append(article)
+                counter+=1
+        except:
+            pass
     return articles

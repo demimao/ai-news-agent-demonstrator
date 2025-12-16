@@ -24,23 +24,23 @@ def get_guardiansport_articles(limit = None):
     links = fetch_article_links(RSS.guardiansport_rss)
     articles = []
     counter = 1
-    try:
-        for link in links:
+    for link in links:
+        try:
             if limit and counter>limit:
                 return articles
             content, title, publish_at = scrape_article(link)
-            
-            article_json = {
-				"id": link,
-				"title": title,
-				"body": content,
-				"language": "en",
-				"source": "Guardian",
-				"published_at": publish_at,
-				"category": "sports"
-			}
-            articles.append(article_json)
-            counter+=1
-    except:
-        pass
+            if content:
+                article_json = {
+                    "id": link,
+                    "title": title,
+                    "body": content,
+                    "language": "en",
+                    "source": "Guardian",
+                    "published_at": publish_at,
+                    "category": "sports"
+                }
+                articles.append(article_json)
+                counter+=1
+        except:
+            pass
     return articles

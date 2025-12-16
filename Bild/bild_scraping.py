@@ -41,8 +41,8 @@ def get_bild_articles(rss_link, limit=None):
     links = fetch_article_links(rss_link)
     articles = []
     counter = 1
-    try:
-        for link in links:
+    for link in links:
+        try:
             if limit and counter>limit:
                 return articles
             if not check_bild_exclusiv(link):
@@ -58,6 +58,6 @@ def get_bild_articles(rss_link, limit=None):
                     counter+=1            
             else:
                 pass
-        return articles
-    except:
-        return articles
+        except:
+            pass
+    return articles

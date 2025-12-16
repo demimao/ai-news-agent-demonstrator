@@ -50,8 +50,8 @@ def get_all_articles_content(limit = None):
     article_references = scrape_article_links()
     counter = 1
     articles = []
-    try:
-        for link in article_references:
+    for link in article_references:
+        try:
             if limit and counter>limit:
                 return articles
             link = outlet+link
@@ -65,8 +65,8 @@ def get_all_articles_content(limit = None):
                 counter+=1
             else:
                 pass
-        return articles
-    except requests.exceptions.ConnectionError:
-        return articles
+        except requests.exceptions.ConnectionError:
+            return articles
+    return articles
 
 

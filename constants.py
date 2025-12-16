@@ -68,7 +68,7 @@ class Static_values():
 		"Accept-Language": "en-US,en;q=0.9",
 		"Referer": "https://www.google.com/"
 	}
-	months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Nov","Dec"]
+	months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 	goal_url = "https://www.goal.com/en"
 
 

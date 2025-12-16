@@ -40,21 +40,22 @@ def get_goal_articles(url):
     articles = []
     counter = 0
     for link in links:
-        content, title, publish_at = scrape_article(link)
-        if content:
-
-            article_json = {
-				"id": link,
-				"title": title,
-				"body": content,
-				"language": "en",
-				"source:": "Goal",
-				"published_at": publish_at,
-				"category": "sports"
-			}
-
+        try:
+            content, title, publish_at = scrape_article(link)
+            if content:
+                article_json = {
+                    "id": link,
+                    "title": title,
+                    "body": content,
+                    "language": "en",
+                    "source:": "Goal",
+                    "published_at": publish_at,
+                    "category": "sports"
+                }
             articles.append(article_json)
             counter+=1
+        except:
+            pass
     return articles
 
         
