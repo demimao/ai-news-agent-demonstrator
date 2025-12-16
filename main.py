@@ -12,6 +12,7 @@ from RSS.rss_fetching import fetch_rss_articles
 from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
 from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
 from TeleSur.telesur_scraper import get_telesur_articles
+from Tass.tass_scraper import get_tass_articles
 from constants import RSS, Static_values
 
 
@@ -72,6 +73,11 @@ def scmp_politics():
 @app.get("/telesur")
 def rss():
 	articles = get_telesur_articles()
+	return articles
+
+@app.get("/tass")
+def rss():
+	articles = get_tass_articles()
 	return articles
 
 
