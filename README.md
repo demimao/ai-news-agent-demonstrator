@@ -38,7 +38,7 @@ Language: English
 Country: USA
 - [x] returns articles
 - [x] uses current JSON-format
-- [ ] uses ISO-time
+- [x] uses ISO-time
 - [x] has categories
 
 ### Fox News
@@ -46,7 +46,7 @@ Language: English
 Country: USA
 - [x] returns articles
 - [x] uses current JSON-format
-- [ ] uses ISO-time
+- [x] uses ISO-time
 - [x] has categories
 
 ### Goal
@@ -54,7 +54,7 @@ Language: English
 Country: United Kingdom
 - [x] returns articles
 - [x] uses current JSON-format
-- [ ] uses ISO-time
+- [x] uses ISO-time
 - [x] has categories
 
 ### Guardian
@@ -70,7 +70,7 @@ Language: English
 Country: United Kingdom
 - [x] returns articles
 - [x] uses current JSON-format
-- [ ] uses ISO-time
+- [x] uses ISO-time
 - [x] has categories
 
 ### The Jakarta Post
@@ -109,26 +109,26 @@ Country: South Africa
 ### South China Morning Post (economics)
 Language: English  
 Country: China
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
-- [ ] has categories
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [x] has categories
 
 ### South China Morning Post (politics)
 Language: English  
 Country: China
 - [x] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
+- [x] uses current JSON-format
+- [x] uses ISO-time
 - [x] has categories
 
 ### TeleSur
 Language: English  
 Country: Venezuela
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
-- [ ] has categories
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [x] has categories
 
 ### The News International
 Language: English  
@@ -151,7 +151,7 @@ Language: English
 Country: USA
 - [x] returns articles
 - [x] uses current JSON-format
-- [ ] uses ISO-time
+- [x] uses ISO-time
 - [x] has categories
 
 ### Yahoo News
