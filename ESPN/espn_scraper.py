@@ -17,8 +17,6 @@ def scrape_article(url):
     content=""
     for p in paragraphs:
         content += p.text.strip()
-    print(title)
-    print(publish_date)
     print(content[:10])
     return content,title, publish_date
 
