@@ -50,23 +50,23 @@ def get_all_articles_content(limit = None):
     article_references = scrape_article_links()
     counter = 1
     articles = []
-    try:
-        for link in article_references:
+    for link in article_references:
+        try:
             if limit and counter>limit:
                 return articles
             link = outlet+link
             if not check_article_existence(link):
                 content,published_at,title = scrape_article(link)
-                retrieved_at = str(date.today())
+                category="german news"
                 id=f'Tagesspiegel-{published_at}-{counter}'
-                article = Article_object(link, "Tagesspiegel", link, title, content, "de", published_at, retrieved_at)
+                article = Article_object(id, "Tagesspiegel", title, content, "de", published_at, category)
                 article = article.create_json_item()
                 articles.append(article)
                 counter+=1
             else:
                 pass
-        return articles
-    except requests.exceptions.ConnectionError:
-        return articles
+        except requests.exceptions.ConnectionError:
+            return articles
+    return articles
 
 

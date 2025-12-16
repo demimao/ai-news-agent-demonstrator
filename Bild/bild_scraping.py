@@ -41,8 +41,8 @@ def get_bild_articles(rss_link, limit=None):
     links = fetch_article_links(rss_link)
     articles = []
     counter = 1
-    try:
-        for link in links:
+    for link in links:
+        try:
             if limit and counter>limit:
                 return articles
             if not check_bild_exclusiv(link):
@@ -50,13 +50,14 @@ def get_bild_articles(rss_link, limit=None):
                 if len(content)<=1000:
                     pass
                 else:
-                    retrieved_at = str(date.today())
-                    article = Article_object(link, "Bild", link, title, content, "de", published_at, retrieved_at)
+                    id=f'Bild-{published_at}-{counter}'
+                    category='?'
+                    article = Article_object(id, "Bild", title, content, "de", published_at, category)
                     article = article.create_json_item()
                     articles.append(article)
                     counter+=1            
             else:
                 pass
-        return articles
-    except:
-        return articles
+        except:
+            pass
+    return articles

@@ -35,8 +35,6 @@ from constants import RSS, Static_values
 #	browser:	127.0.0.1:8000/news_outlet_name
 #
 
-
-
 app = FastAPI()
 
 @app.get("/")
@@ -97,6 +95,11 @@ def cnn():
 def rss():
 	articles = fetch_rss_articles(RSS.rss_feeds)
 	return articles
+
+@app.get("/southchinamorningpost/politics")
+def scmp_politics():
+    articles = get_scmp_pol_articles()
+    return articles
 
 @app.get("/southchinamorningpost/politics")
 def scmp_politics():

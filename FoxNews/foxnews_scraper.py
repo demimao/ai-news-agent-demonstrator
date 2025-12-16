@@ -26,13 +26,11 @@ def get_foxnews_articles(limit = None):
     links = fetch_article_links(RSS.foxnews_rss)
     articles = []
     counter = 1
-    try:
-        for link in links:
+    for link in links:
+        try:
             if limit and counter>limit:
                 return articles
             content, title, publish_at = scrape_article(link)
-
-
             category = Categories.get_category(link)
             article_json = {
                 "id": link,
@@ -43,9 +41,8 @@ def get_foxnews_articles(limit = None):
                 "published_at": publish_at,
                 "category": category
             }
-
             articles.append(article_json)
             counter+=1
-    except:
-        pass
+        except:
+            pass
     return articles

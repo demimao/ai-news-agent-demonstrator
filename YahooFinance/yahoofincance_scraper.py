@@ -28,24 +28,25 @@ def get_yahoofinance_articles(limit = None):
     articles = []
     counter = 1
     for link in links:
-        if limit and counter>limit:
-            return articles
-        content, title, publish_at = scrape_article(link)
-        if content and title and publish_at:
+        try:
+            if limit and counter>limit:
+                return articles
+            content, title, publish_at = scrape_article(link)
+            if content and title and publish_at:
 
-            article_json = {
-				"id": link,
-				"title": title,
-				"body": content,
-				"language": "en",
-				"source": "YahooFinance",
-				"published_at": publish_at,
-				"category": "business"
-			}
-
-            articles.append(article_json)
-            counter+=1
-            
-        else:
+                article_json = {
+                    "id": link,
+                    "title": title,
+                    "body": content,
+                    "language": "en",
+                    "source": "YahooFinance",
+                    "published_at": publish_at,
+                    "category": "business"
+                }
+                articles.append(article_json)
+                counter+=1
+            else:
+                pass
+        except:
             pass
     return articles

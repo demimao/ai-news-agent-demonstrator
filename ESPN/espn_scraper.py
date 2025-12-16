@@ -1,4 +1,5 @@
 import requests
+import time
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
 from constants import Article_object, Static_values, RSS
@@ -10,23 +11,26 @@ def scrape_article(url):
     paragraphs = soup.select("div.article-body p")
     title = soup.select("header.article-header h1")
     title = str(title).split('</h1>')[0].split('>')[1]
-    publish_at = soup.select("div.article-meta span")
+    publish_at = soup.select("div.article-meta span.timestamp")
     publish_at = str(publish_at).split('</span>')[0].split(">")[1].split(',')
+    publish_date = publish_at[1]+' '+Static_values.months.index(publish_at[0].split(' ')[0])+publish_at[0].split(' ')[1]
     content=""
     for p in paragraphs:
         content += p.text.strip()
-    return content,title, publish_at
+    print(title)
+    print(publish_date)
+    print(content[:10])
+    return content,title, publish_date
 
 def get_espn_articles(limit = None):
     links = fetch_article_links(RSS.espn_rss)
     articles = []
     counter = 1
-    try:
-        for link in links:
+    for link in links:
+        try:
             if limit and counter>limit:
                 return articles
             content, title, publish_at = scrape_article(link)	
-            
             article_json = {
 				"id": link,
 				"title": title,
@@ -38,7 +42,7 @@ def get_espn_articles(limit = None):
 			}
             articles.append(article_json)
             counter+=1
-    except:
-        pass
+        except:
+            pass
     return articles
 
