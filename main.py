@@ -99,23 +99,18 @@ def rss():
 
 @app.get("/southchinamorningpost/politics")
 def scmp_politics():
-    articles = get_scmp_pol_articles()
-    return articles
-
-@app.get("/southchinamorningpost/politics")
-def scmp_politics():
-    articles = get_scmp_pol_articles()
-    return articles
+	articles = get_scmp_pol_articles()
+	return articles
 
 @app.get("/southchinamorningpost/economics")
 def scmp_politics():
-    articles = get_scmp_econ_articles()
-    return articles
+	articles = get_scmp_econ_articles()
+	return articles
 
 @app.get("/telesur")
 def scmp_politics():
-    articles = get_telesur_articles()
-    return articles
+	articles = get_telesur_articles()
+	return articles
 
 @app.get("/abc")
 def abc():

@@ -28,7 +28,6 @@ def get_telesur_articles(limit = None):
                 return articles
             content, title, publish_at = scrape_article(link)
             if content:
-                print(content[:10])
                 id=link
                 category = "south american news"
                 article = Article_object(id, "Telesur", title, content, "en", publish_at, category)
