@@ -23,6 +23,7 @@ from JapanTimes.japantimes_scraper import get_japantimes_articles
 from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
 from JakartaPost.jakartapost_scraper import get_jakartapost_articles
 from TheNews.thenews_scraper import get_thenews_articles
+from Tass.tass_scraper import get_tass_articles
 from constants import RSS, Static_values
 
 
@@ -124,6 +125,11 @@ def abc():
 @app.get("/news24")
 def news24():
 	articles = get_news24_articles()
+	return articles
+
+@app.get("/tass")
+def rss():
+	articles = get_tass_articles()
 	return articles
 
 @app.get("/japantimes")
