@@ -133,17 +133,17 @@ Country: Venezuela
 ### The News International
 Language: English  
 Country: Pakistan
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
 - [ ] has categories
 
 ### The Times of India
 Language: English  
 Country: India
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
 - [ ] has categories
 
 ### Yahoo Finance
@@ -157,9 +157,9 @@ Country: USA
 ### Yahoo News
 Language: English  
 Country: USA
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
 - [ ] has categories
 
 ## Dependencies
