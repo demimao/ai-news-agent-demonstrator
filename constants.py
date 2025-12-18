@@ -31,14 +31,14 @@ class RSS():
 	guardian_rss = "https://www.theguardian.com/international/rss"
 	nbc_rss = "https://feeds.nbcnews.com/nbcnews/public/news"
 	yahoonews_rss = "http://rss.news.yahoo.com/rss/topstories"
+	thenews_rss = "https://feeds.feedburner.com/com/Yeor"
 	cnn_rss = "http://rss.cnn.com/rss/cnn_topstories.rss"
 	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
 	abc_rss = "http://feeds.abcnews.com/abcnews/topstories"
 	news24_rss = "http://feeds.news24.com/articles/news24/TopStories/rss"
 	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
-	timesofindia_rss = "https://timesofindia.indiatimes.com/rss.cms"
 	jakartapost_rss = "https://news.google.com/rss/search?q=site:thejakartapost.com"
-	thenews_rss = "https://www.thenews.com.pk/rss/"
+	thenews_rss = "https://feeds.feedburner.com/com/Yeor"
 	rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
 
 class Categories():

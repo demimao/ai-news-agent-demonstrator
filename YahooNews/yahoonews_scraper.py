@@ -35,7 +35,6 @@ def get_yahoonews_articles(limit=None):
 
 			# find category from url
 			category = Categories.get_category(url)
-			print(url, category)
 			article_json = {
 				"id": url,
 				"title": title,
@@ -49,6 +48,6 @@ def get_yahoonews_articles(limit=None):
 
 		except Exception as e:
 			print("Error in Web-Scraper in YahooNews in yahoonews_scraper.py:", e)
-			continue
+			pass
 
 	return parsed_articles

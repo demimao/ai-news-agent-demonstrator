@@ -1,17 +1,25 @@
 import feedparser
 import requests
-import json
 from newspaper import Article
-from datetime import datetime
-from constants import RSS, Article_object, Categories
+from constants import RSS, Article_object, Categories, Static_values
+from bs4 import BeautifulSoup
+
+def get_rss_feed():
+	homepage = "https://timesofindia.indiatimes.com/rss.cms"
+	dom = requests.get(homepage, headers=Static_values.headers)
+	soup = BeautifulSoup(dom.text,"html.parser")
+	trs = soup.find_all("tr")
+	for tr in trs:
+		link = tr.find("a",string="India")
+		if link and 'rssfeeds' in link['href']:
+			return link['href']
 
 def get_timesofindia_articles(limit=None):
 	# creating a list of URLs fetched from RSS using feedparser
-	RSS_URL = RSS.timesofindia_rss
+	RSS_URL = get_rss_feed()
 	feed = feedparser.parse(RSS_URL)
 	urls = [e.link for e in feed.entries]
 	urls = urls[:limit]
-
 	# fetching the HTML using response
 	raw_html = []
 	for url in urls:

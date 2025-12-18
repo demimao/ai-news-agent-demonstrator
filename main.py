@@ -24,6 +24,9 @@ from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
 from JakartaPost.jakartapost_scraper import get_jakartapost_articles
 from TheNews.thenews_scraper import get_thenews_articles
 from Tass.tass_scraper import get_tass_articles
+from YahooNews.yahoonews_scraper import get_yahoonews_articles
+from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
+from TheNews.thenews_scraper import get_thenews_articles
 from constants import RSS, Static_values
 
 
@@ -82,10 +85,10 @@ def guardiansport():
 	return articles
 
 # no published and category
-# @app.get("/yahoonews")
-# def yahoonews():
-# 	articles = get_yahoonews_articles()
-# 	return articles
+@app.get("/yahoonews")
+def yahoonews():
+	articles = get_yahoonews_articles()
+	return articles
 
 @app.get("/cnn")
 def cnn():
@@ -132,20 +135,20 @@ def japantimes():
 	articles = get_japantimes_articles()
 	return articles
 
-# @app.get("/timesofindia")
-# def timesofindia():
-# 	articles = get_timesofindia_articles()
-# 	return articles
+@app.get("/timesofindia")
+def timesofindia():
+	articles = get_timesofindia_articles()
+	return articles
 
 # @app.get("/jakartapost")
 # def jakartapost():
 # 	articles = get_jakartapost_articles()
 # 	return articles
 
-# @app.get("/thenews")
-# def thenews():
-# 	articles = get_thenews_articles()
-# 	return articles
+@app.get("/thenews")
+def thenews():
+	articles = get_thenews_articles()
+	return articles
 
 # helper in case we want to limit body
 def limit_chars(articles):
