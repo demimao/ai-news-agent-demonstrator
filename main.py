@@ -13,6 +13,9 @@ from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_artic
 from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
 from TeleSur.telesur_scraper import get_telesur_articles
 from Tass.tass_scraper import get_tass_articles
+from YahooNews.yahoonews_scraper import get_yahoonews_articles
+from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
+from TheNews.thenews_scraper import get_thenews_articles
 from constants import RSS, Static_values
 
 
@@ -26,6 +29,11 @@ from constants import RSS, Static_values
 #
 
 app = FastAPI()
+
+@app.get("/test2")
+def test():
+	articles = get_thenews_articles()
+	return articles
 
 @app.get("/foxnews")
 def foxnews():
