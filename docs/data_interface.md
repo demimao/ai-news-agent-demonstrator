@@ -387,6 +387,19 @@ This document defines the **input and output schemas** for all LLM summarization
 }
 ```
 
+### filters_used: { "any": "json" }
+
+A free-form object describing how the articles were filtered before they reached the LLM pipeline.
+
+The backend does not apply filters, but records them for transparency and debugging.
+
+{
+  "category": "Politics",
+  "date_range": "last_24_hours",
+  "keywords": ["Ukraine", "NATO"],
+  "language": "en"
+}
+
 ---
 
 # 1. `/summarize_batch`
