@@ -343,19 +343,6 @@ It outputs a structured JSON file containing quantitative quality metrics and op
 ```
 
 
-# MILESTONE 2 PROPOSED DATA FORMATS
-
-Below is the data specification, updated to satisfy **ALL Key Requirements** including:
-
-* fixed category set
-* cluster output format
-* coverage reporting
-* 500-word limit under filters
-* URL-based article IDs
-* summary_length presets
-* deterministic constraints
-* clustering fields integrated
-
 ---
 
 # **MILESTONE 2 — DATA FORMAT SPECIFICATION (SUBJECT TO CHANGES)**
