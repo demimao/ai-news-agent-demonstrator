@@ -2,14 +2,18 @@
 tone_rewriter_llama.py
 ======================
 
-Post-processing module for rewriting summaries into different editorial tones
-(neutral, conversational, concise, formal, liberal, conservative).
+Post-processing module for rewriting summaries using three explicit and
+independently selectable dimensions:
 
-This module uses the same deterministic LLaMA backend and generation settings
-as the summarizer_llama module, but applies a different prompt template.
+1. Editorial Tone
+2. Writing Style
+3. Output Format
 
-The rewriting is purely stylistic—no new facts should be added, and the
-meaning of the summary must remain unchanged.
+Each rewrite request specifies exactly one value per dimension.
+All dimensions are freely combinable.
+
+The rewriting is purely stylistic.
+No new facts may be added and the meaning must remain unchanged.
 """
 
 from __future__ import annotations
@@ -19,25 +23,61 @@ from . import llama_client
 
 
 # -----------------------------------------------------------------------
-# Tone style definitions
+# Editorial tone definitions
 # -----------------------------------------------------------------------
 
-TONE_STYLES = {
-    "neutral": "objective, balanced, factual tone",
-    "formal": "professional, structured, academic tone",
-    "conversational": "casual, friendly, easy-to-read tone",
-    "concise": "highly compressed, succinct tone with minimal adjectives",
-    "liberal": "slightly progressive editorial tone while keeping facts unchanged",
-    "conservative": "slightly traditional editorial tone while keeping facts unchanged",
+EDITORIAL_TONES = {
+    "neutral": "objective, balanced, factual framing",
+    "liberal": "slightly progressive editorial framing while keeping facts unchanged",
+    "conservative": "slightly traditional editorial framing while keeping facts unchanged",
+    "conversational": "friendly, approachable editorial framing while keeping facts unchanged",
 }
 
 
 # -----------------------------------------------------------------------
-# Prompt template — SAFE, explicit, avoids model refusals
+# Writing style definitions
 # -----------------------------------------------------------------------
 
-TONE_PROMPT_TEMPLATE = """
-Rewrite the following news summary into a {tone_description}.
+WRITING_STYLES = {
+    "journalistic": "journalistic style, clear and factual, inverted pyramid",
+    "academic": "academic style, careful wording, hedged claims",
+    "executive": "executive briefing style, high-level and decision-focused",
+    "linkedin": "LinkedIn-style writing, professional, engaging, and concise",
+}
+
+
+# -----------------------------------------------------------------------
+# Output format definitions
+# -----------------------------------------------------------------------
+
+OUTPUT_FORMATS = {
+    "paragraph": (
+        "a single coherent paragraph with no headings, no bullet points, "
+        "and no line breaks"
+    ),
+    "bullet_points": (
+        "a list of bullet points using '-' as the bullet symbol, "
+        "one sentence per bullet, no sub-bullets, no blank lines, "
+        "no paragraphs"
+    ),
+    "tldr": (
+        "first a short TL;DR section as its own paragraph starting with "
+        "'TL;DR' on a separate line, followed by a blank line, "
+        "then a normal paragraph with the full rewritten summary"
+    ),
+    "sections": (
+        "short sections with clear headers, each followed by a short paragraph"
+    ),
+}
+
+# -----------------------------------------------------------------------
+# Prompt template
+# -----------------------------------------------------------------------
+
+REWRITE_PROMPT_TEMPLATE = """
+Rewrite the following news summary according to the specified editorial tone,
+writing style, and output format.
+
 This is a journalism editing task, not political advocacy.
 
 Strict rules:
@@ -45,9 +85,18 @@ Strict rules:
 - Do NOT add new facts.
 - Do NOT remove essential details.
 - Do NOT change the meaning of the text.
-- Maintain objectivity and reliability.
-- The tone shift must be stylistic only.
-- Output ONLY the rewritten summary with no preamble.
+- Preserve named entities.
+- The changes must be stylistic and structural only.
+- Output ONLY the rewritten text with no preamble.
+
+Editorial tone:
+{editorial_tone}
+
+Writing style:
+{writing_style}
+
+Output format:
+{output_format}
 
 Text to rewrite:
 \"\"\"{text}\"\"\"
@@ -58,43 +107,63 @@ Text to rewrite:
 # Main rewrite function
 # -----------------------------------------------------------------------
 
-def rewrite_tone(
+def rewrite_summary(
     text: str,
-    tone: str = "neutral",
+    editorial_tone: str = "neutral",
+    writing_style: str = "journalistic",
+    output_format: str = "paragraph",
     language: str = "en",
     max_tokens: Optional[int] = None,
 ) -> str:
     """
-    Rewrite a summary into a different stylistic tone using LLaMA.
+    Rewrite a summary using three independent and freely combinable dimensions.
 
     Parameters
     ----------
     text : str
         The summary text to rewrite.
-    tone : str
-        One of: neutral, conversational, concise, formal, liberal, conservative.
+    editorial_tone : str
+        One of: neutral, liberal, conservative, conversational.
+    writing_style : str
+        One of: journalistic, academic, executive, linkedin.
+    output_format : str
+        One of: paragraph, bullet_points, tldr, sections.
     language : str
-        Output language (currently "en" only, but kept for compatibility).
+        Output language, currently "en" only.
     max_tokens : Optional[int]
-        If provided, overrides model limits. If None, rely on preset.
+        Optional token limit override.
 
     Returns
     -------
     str
-        The rewritten summary text.
+        The rewritten summary.
     """
 
     if not text.strip():
         return ""
 
-    tone_description = TONE_STYLES.get(tone, "objective and balanced tone")
+    tone_desc = EDITORIAL_TONES.get(
+        editorial_tone,
+        EDITORIAL_TONES["neutral"],
+    )
 
-    prompt = TONE_PROMPT_TEMPLATE.format(
-        tone_description=tone_description,
+    style_desc = WRITING_STYLES.get(
+        writing_style,
+        WRITING_STYLES["journalistic"],
+    )
+
+    format_desc = OUTPUT_FORMATS.get(
+        output_format,
+        OUTPUT_FORMATS["paragraph"],
+    )
+
+    prompt = REWRITE_PROMPT_TEMPLATE.format(
+        editorial_tone=tone_desc,
+        writing_style=style_desc,
+        output_format=format_desc,
         text=text.strip(),
     )
 
-    # Send request to LLaMA via ollama client
     rewritten = llama_client.generate_raw(
         prompt=prompt,
         max_tokens=max_tokens,
