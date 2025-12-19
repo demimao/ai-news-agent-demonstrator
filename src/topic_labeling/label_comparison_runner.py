@@ -1,4 +1,17 @@
 """
+
+How Abby currently runs this (might be different for yours):
+- Terminal 1: 
+OLLAMA_HOST=0.0.0.0:11435 ollama serve
+
+- Terminal 2: 
+cd ../..cswspws25
+source .venv/bin/activate
+export OLLAMA_HOST=http://localhost:11434
+export LLM_BACKEND=llama
+PYTHONPATH=/Users/ajocard/AbbyDevelopments/cswspws25/src python -m topic_labeling.label_comparison_runner
+
+--------------------------
 label_comparison_runner.py
 ==========================
 
@@ -43,7 +56,7 @@ from topic_labeling.llama_lda_pipeline import generate_cluster_label_with_llama
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 INPUT_FILE = BASE_DIR / "data" / "input" / "m2_articles_1.json"
-OUTPUT_FILE = BASE_DIR / "data" / "output" / "M2_articles_label_comparison.json"
+OUTPUT_FILE = BASE_DIR / "data" / "output" / "m2_articles_label_comparison.json"
 
 OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 

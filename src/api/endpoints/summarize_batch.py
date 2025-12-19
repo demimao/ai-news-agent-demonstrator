@@ -122,7 +122,7 @@ def summarize_batch(payload: SummarizeBatchRequest):
     # ---- Return response ----
     return {
         "request_id": payload.request_id,
-        "summary_type": "batch",
+        "summary_type": "batch_summary",
         "filters_used": payload.filters_used,
         "article_count": len(payload.articles),
         "language": "en",

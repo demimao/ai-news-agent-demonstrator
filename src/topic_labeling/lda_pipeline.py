@@ -50,6 +50,20 @@ def generate_lda_labels_for_cluster(
       "cluster_id": int,
       "lda_labels": [str, str, str]
     }
+    
+    
+    Output format:
+    {
+      "cluster_id": int,
+      "lda_labels": [str, ...],
+      "topics": [
+        {
+          "topic_id": int,
+          "probability": float,
+          "keywords": [str, ...]
+        }
+      ]
+    }
     """
 
     # Combine all article texts of the cluster
@@ -73,18 +87,34 @@ def generate_lda_labels_for_cluster(
             "lda_labels": [],
         }
 
+    articles = cluster.get("articles", [])
+    if not articles:
+        return {
+            "cluster_id": cluster["cluster_id"],
+            "lda_labels": [],    
+        }
+
     # gensim expects a list of token lists. The pipeline expects a list of lists of tokens.
     """
     LDA sees multiple documents
     Topics emerge across articles
     Output becomes meaningful
     """
+    # Preprocess each article as a separate document
     texts = [
         preprocess_text(
             article.get("title", "") + " " + article.get("body", "")
         )
-        for article in cluster.get("articles", [])
+        for article in articles
     ]
+
+    texts = [t for t in texts if t]
+    if not texts:
+        return {
+            "cluster_id": cluster["cluster_id"],
+            "lda_labels": [],
+            "topics": [],
+        }
 
     # Create dictionary and corpus
     dictionary = corpora.Dictionary(texts)
@@ -101,16 +131,44 @@ def generate_lda_labels_for_cluster(
 
     # Extract topic labels
     lda_labels: List[str] = []
+    topic_keywords_map = {}
+
     for topic_id in range(num_topics):
         topic_words = lda_model.show_topic(topic_id, topn=words_per_topic)
-        label = " ".join(word for word, _ in topic_words)
-        lda_labels.append(label)
+        keywords = [word for word, _ in topic_words]
+        lda_labels.append(" ".join(keywords))
+        topic_keywords_map[topic_id] = keywords
+
+    # ----- Topic probabilities for the entire cluster -----
+    # Build one combined "cluster document"
+    combined_tokens = []
+    for text in texts:
+        combined_tokens.extend(text)
+
+    bow_cluster = dictionary.doc2bow(combined_tokens)
+    topic_probs = lda_model.get_document_topics(bow_cluster)
+
+    topics_with_probs = []
+    for item in topic_probs:
+        topic_id, prob_value = item
+        topic_id_int = int(topic_id) if isinstance(topic_id, (int, float)) else 0
+        prob_float = float(prob_value) if isinstance(prob_value, (int, float)) else 0.0
+        topics_with_probs.append({
+            "topic_id": topic_id_int,
+            "probability": round(prob_float, 3),
+            "keywords": topic_keywords_map.get(topic_id_int, []),
+        })
+
+    # Sort topics by dominance
+    topics_with_probs.sort(
+        key=lambda x: x["probability"], reverse=True
+    )
 
     return {
         "cluster_id": cluster["cluster_id"],
         "lda_labels": lda_labels,
+        "topics": topics_with_probs,
     }
-
 
 def generate_lda_labels_for_all_clusters(
     clusters: List[Dict[str, Any]],
@@ -118,8 +176,24 @@ def generate_lda_labels_for_all_clusters(
     words_per_topic: int = 3,
 ) -> List[Dict[str, Any]]:
     """
-    Apply LDA topic labeling to all clusters.
+    Apply LDA topic extraction to all clusters.
     """
+    return [
+        generate_lda_labels_for_cluster(
+            cluster=cluster,
+            num_topics=num_topics,
+            words_per_topic=words_per_topic,
+        )
+        for cluster in clusters
+    ]
+
+"""   
+def generate_lda_labels_for_all_clusters(
+    clusters: List[Dict[str, Any]],
+    num_topics: int = 3,
+    words_per_topic: int = 3,
+) -> List[Dict[str, Any]]:
+    #Apply LDA topic labeling to all clusters.
     results = []
 
     for cluster in clusters:
@@ -131,7 +205,7 @@ def generate_lda_labels_for_all_clusters(
         results.append(result)
 
     return results
-
+"""
 
 if __name__ == "__main__":
     test_cluster = {

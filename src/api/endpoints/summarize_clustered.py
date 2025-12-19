@@ -30,6 +30,7 @@ from api.schemas import Article
 from llm_engine.summarizer_llama import summarize_cluster_with_llama
 from clustering.cluster_pipeline import cluster_articles
 from topic_labeling.llama_lda_pipeline import generate_cluster_label_with_llama
+from topic_labeling.llama_topic_labeler import generate_cluster_topic_label
 
 
 class SummarizeClusteredRequest(BaseModel):
@@ -40,7 +41,7 @@ class SummarizeClusteredRequest(BaseModel):
 
 class SummarizeClusteredResponse(BaseModel):
     request_id: str
-    summary_type: str = "clustered_summary"
+    summary_type: str = "mega_summary"
     cluster_count: int
     clusters: List[dict]
     processed_at: str
@@ -126,18 +127,24 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
             language="en",
         )
 
+        # --- Generate cluster label ---
+        topic_label = generate_cluster_topic_label(
+        cluster_summary=cluster_summary
+)
+
         # ---- Assign fixed category label ----
-        label = generate_cluster_label_with_llama(
+        category_label = generate_cluster_label_with_llama(
             cluster_summary=cluster_summary,
             article_count=len(article_list_for_clustering),
-            use_lda=True,  # LDA can be enabled later if needed
-            is_noise_cluster=cluster_id == -1,
+            use_lda=True,  # LDA can be enabled/disabled
+            is_noise_cluster=(cluster_id == -1),
         )
 
         cluster_payloads.append(
             {
                 "cluster_id": cluster_id,
-                "label": label,
+                "topic_label": topic_label,
+                "category": category_label,
                 "topic_summary": cluster_summary,
                 "articles": [
                     {
@@ -152,6 +159,7 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
 
     return SummarizeClusteredResponse(
         request_id=payload.request_id,
+        summary_type="mega_summary",
         cluster_count=len(cluster_payloads),
         clusters=cluster_payloads,
         processed_at=datetime.utcnow().isoformat(),

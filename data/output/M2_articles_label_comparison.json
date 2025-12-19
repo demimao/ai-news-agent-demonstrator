@@ -1,21 +1,130 @@
 {
-  "input_file": "m2_articles_1_test.json",
-  "cluster_count": 1,
+  "input_file": "m2_articles_1.json",
+  "cluster_count": 8,
   "results": [
+    {
+      "cluster_id": 1,
+      "article_ids": [
+        "https://www.theguardian.com/world/2025/nov/29/israel-has-de-facto-state-policy-of-organised-torture-says-un-report",
+        "https://www.theguardian.com/world/2025/nov/29/convincing-evidence-israel-backed-aid-convoy-looters-in-gaza-historian-says"
+      ],
+      "cluster_summary": "A recent UN report has found evidence of a \"de facto state policy\" of organized torture by Israel, with allegations of repeated severe beatings, dog attacks, electrocution, waterboarding, and sexual violence against Palestinian detainees. The report also raised concerns about the impunity of Israeli security forces for war crimes, including the use of prolonged detention without trial of thousands of Palestinians. The report notes that 75 Palestinians have died in custody since the beginning of the Gaza war on October 7, 2023, with no state officials held accountable for these deaths. Additionally, a historian who spent time in Gaza has come forward with evidence that Israel supported looters who attacked aid convoys during the conflict, allowing them to seize food and supplies destined for needy Palestinians. The UN committee's report appeals to Israel to amend its legislation to prevent solitary confinement of children and to address the \"high proportion of children detained without charge or on remand\".",
+      "lda_keywords": [
+        "torture israel report",
+        "filiu gaza israel",
+        "israel gaza torture"
+      ],
+      "category_llama_only": "General News",
+      "category_llama_with_lda": "General News"
+    },
+    {
+      "cluster_id": 2,
+      "article_ids": [
+        "https://www.theguardian.com/world/2025/nov/29/donald-trump-venezuela-airspace-closure",
+        "https://www.nbcnews.com/world/venezuela/trump-airlines-venezuela-airspace-closed-entirety-tensions-rcna246422"
+      ],
+      "cluster_summary": "US President Donald Trump has announced that Venezuela's airspace above and surrounding the country is closed in its entirety. The announcement was made on Saturday through a post on Truth Social, where Trump also warned airlines, pilots, drug dealers, and human traffickers to consider the airspace as closed. This move comes amid heightened tensions between the US and Venezuela, with Trump having authorized covert CIA operations in the country and authorizing land operations to stop suspected Venezuelan drug traffickers. The US has been conducting strikes against alleged drug boats in the Caribbean since September, killing at least 83 people, and has also increased its military presence in the region, including the arrival of a major aircraft carrier. Venezuela's president Nicolás Maduro has denied involvement in drug trafficking and accused Trump of seeking to oust him, while the US has designated a Venezuelan cartel as a foreign terrorist organization. The FAA had previously warned airlines of a \"potentially hazardous situation\" when flying over Venezuela due to worsening security and military activity in the country.",
+      "lda_keywords": [
+        "venezuela trump drug",
+        "trump venezuela drug",
+        "venezuela trump drug"
+      ],
+      "category_llama_only": "Global Politics",
+      "category_llama_with_lda": "General News"
+    },
+    {
+      "cluster_id": 4,
+      "article_ids": [
+        "https://www.theguardian.com/world/2025/nov/29/deadly-russian-attack-on-kyiv-cuts-power-to-half-of-city",
+        "https://www.nbcnews.com/world/ukraine/ukrainian-soldiers-see-trump-plan-capitulation-even-dream-peace-rcna245864"
+      ],
+      "cluster_summary": "A Russian drone and missile attack on Kyiv, Ukraine's capital, has left nearly half of the city without power, with two people killed and 37 injured. The attack, which involved nearly 600 drones and 36 rockets, highlighted Ukraine's need for Western help with air defense, as well as financial and political support. President Volodymyr Zelenskyy said that Ukraine must work to ensure its air defense systems are equipped with enough missiles to protect itself against Russian attacks. The attack comes amid a corruption scandal involving key Ukrainian politicians, including Andriy Yermak, who was forced to resign after his flat was searched by anti-corruption officials. Zelenskyy has announced plans to restructure the office of the president, which Yermak ran as a gatekeeper to the leader. Meanwhile, Ukraine's military is being squeezed in multiple directions, with Russian forces infiltrating and using drones to cut off logistical routes. Despite dire warnings from the US, Ukraine's defensive lines are not collapsing, and analysts argue that rushing into a deal now could be detrimental to Ukraine's position.",
+      "lda_keywords": [
+        "ukraine said zelenskyy",
+        "said ukraine military",
+        "said ukraine russia"
+      ],
+      "category_llama_only": "General News",
+      "category_llama_with_lda": "General News"
+    },
     {
       "cluster_id": 0,
       "article_ids": [
-        "https://www.nbcnews.com/news/us-news/know-national-guard-members-victims-dc-shooting-rcna246243",
-        "https://www.nbcnews.com/politics/politics-news/campaign-make-richard-nixon-great-rcna240000"
+        "https://www.theguardian.com/world/2025/nov/29/indonesia-and-thailand-flooding-death-toll-tops-350-as-rescuers-struggle-to-reach-worst-hit-areas",
+        "https://www.yahoo.com/news/articles/mobile-phones-cooked-frogs-inside-073308209.html",
+        "https://www.yahoo.com/news/articles/scientists-sound-alarm-over-unprecedented-001500448.html"
       ],
-      "cluster_summary": "Two National Guard members, Sarah Beckstrom and Andrew Wolfe, were shot in a \"targeted\" ambush shooting on Wednesday afternoon near the White House. Beckstrom, 20, from West Virginia, died of her wounds, while Wolfe, 24, is fighting for his life. Both were serving on the D.C. Safe and Beautiful Mission when they were attacked around 2:15 p.m. The suspected gunman, Rahmanullah Lakanwal, an Afghan national who worked with U.S. forces in Afghanistan, was also shot and faces a first-degree murder charge. Wolfe entered service in February 2019, while Beckstrom joined in June 2023. The National Guard had been deployed to D.C. since August as part of President Trump's crackdown on crime. The incident occurred just days after the National Guard members were deputized to conduct presence patrols.",
+      "cluster_summary": "Here is a summary of the news articles in approximately 150 words:\n\nA devastating flood and landslide disaster has struck south-east Asia, particularly Indonesia, Thailand, and Malaysia. At least 460 people have lost their lives, with many more stranded or missing. In Indonesia, Sumatra island has been severely affected, with over 303 deaths reported and 279 still missing. The Thai government has announced a two-week clean-up plan after the floods killed at least 162 people across eight provinces. Meanwhile, in Iran, severe drought has left the capital city of Tehran on the brink of running out of water, with officials considering drastic measures such as evacuation. Cloud seeding operations have been attempted to induce rain, but experts warn that this may not be an effective solution. The Iranian government is also facing criticism for its handling of the crisis, with many attributing the drought to over-extraction of groundwater and poor infrastructure.",
+      "lda_keywords": [
+        "people said sumatra",
+        "water iran advertisement",
+        "advertisement london lost"
+      ],
+      "category_llama_only": "General News",
+      "category_llama_with_lda": "General News"
+    },
+    {
+      "cluster_id": 3,
+      "article_ids": [
+        "https://www.nbcnews.com/news/us-news/national-guard-sarah-beckstrom-rcna246328",
+        "https://www.nbcnews.com/news/us-news/know-national-guard-members-victims-dc-shooting-rcna246243"
+      ],
+      "cluster_summary": "A National Guard member from West Virginia, Sarah Beckstrom, 20, was killed in a shooting near the White House on Wednesday. She had enlisted in June 2023 and was part of the D.C. Safe and Beautiful Mission, which was deployed to the capital as part of President Donald Trump's efforts to crack down on crime. Beckstrom was shot along with another National Guard member, Andrew Wolfe, 24, who is still fighting for his life. The suspected gunman, Rahmanullah Lakanwal, an Afghan national who worked with US forces during the war in Afghanistan, faces a first-degree murder charge. Trump announced Beckstrom's death on Thanksgiving Day, describing her as \"highly respected, young, magnificent person\" and saying she was looking down on him. Both Beckstrom and Wolfe were from the West Virginia National Guard and had been deployed to D.C. since August. The shooting occurred just hours after they were deputized to conduct presence patrols.",
       "lda_keywords": [
         "said beckstrom national",
-        "watergate nixon president",
-        "said national beckstrom"
+        "said beckstrom national",
+        "said beckstrom national"
       ],
-      "category_llama_only": "Global Politics",
-      "category_llama_with_lda": "Global Politics"
+      "category_llama_only": "General News",
+      "category_llama_with_lda": "General News"
+    },
+    {
+      "cluster_id": 5,
+      "article_ids": [
+        "https://www.nbcnews.com/politics/politics-news/campaign-make-richard-nixon-great-rcna240000",
+        "https://www.cnn.com/business/live-news/fox-news-dominion-trial-04-18-23/index.html",
+        "https://www.cnn.com/business/live-news/fox-news-dominion-trial-04-18-23/h_8d51e3ae2714edaa0dace837305d03b8",
+        "https://www.cnn.com/2023/04/17/media/dominion-fox-news-allegations/index.html",
+        "https://www.cnn.com/2023/04/18/media/fox-dominion-settlement/index.html"
+      ],
+      "cluster_summary": "A defamation lawsuit filed by Dominion Voting Systems against Fox News has been settled for $787 million, averting a potentially damaging trial that could have exposed the network's credibility. The settlement comes after two years of litigation and marks the largest publicly known defamation settlement in US history involving a media company. The case centered on 20 specific broadcasts and tweets made by Fox hosts and personalities, including Jeanine Pirro, Lou Dobbs, and Maria Bartiromo, which Dominion claimed knowingly promoted lies about voter fraud and election rigging. A judge had previously ruled that these allegations were false, stating it was \"CRYSTAL clear\" that none of the statements relating to Dominion were true.\n\nThe settlement is seen as a significant victory for Dominion, with its lead counsel, Justin Nelson, describing it as \"a strong message of accountability\" and an important win for the company's employees. Fox News has acknowledged that certain claims made about Dominion were false, but will not have to admit on-air that they spread lies about the company.\n\nThe case has been closely watched by media observers and politicians, with some arguing that it highlights the dangers of misinformation and the importance of accountability in the media. Others have seen it as an attempt to rehabilitate President Donald Trump's image by rebrand",
+      "lda_keywords": [
+        "dominion fox election",
+        "watergate nixon conservative",
+        "fox dominion said"
+      ],
+      "category_llama_only": "General News",
+      "category_llama_with_lda": "General News"
+    },
+    {
+      "cluster_id": 6,
+      "article_ids": [
+        "https://www.yahoo.com/news/articles/46-years-family-thought-had-120103515.html",
+        "https://www.yahoo.com/news/articles/oregon-teacher-accused-sexual-misconduct-201003388.html"
+      ],
+      "cluster_summary": "A 46-year-old case of a missing child is set to go to trial for the third time after a conviction was overturned in July. Etan Patz, a 6-year-old boy, disappeared on May 25, 1979, while walking to a school bus stop in SoHo, Manhattan. His body was never found, and the case has been the subject of much speculation and investigation over the years. Pedro Hernandez, who worked at a bodega near Etan's home, was convicted twice before but had his conviction overturned due to a technicality. A new trial is set to begin after prosecutors determined that there is enough evidence to support prosecuting Hernandez on charges of murder in the second degree and kidnapping in the first degree. Meanwhile, another tragic case has emerged in Oregon, where a former teacher, Etta Archer Gross, is accused of sexually abusing several students over two years, with allegations that the school district was aware of the misconduct but failed to act.",
+      "lda_keywords": [
+        "advertisement school etan",
+        "advertisement school district",
+        "advertisement etan trial"
+      ],
+      "category_llama_only": "General News",
+      "category_llama_with_lda": "General News"
+    },
+    {
+      "cluster_id": 7,
+      "article_ids": [
+        "https://www.yahoo.com/news/articles/man-keeps-rock-years-hoping-220011148.html",
+        "https://www.cnn.com/2023/04/18/politics/mccarthy-biden-debt-ceiling/index.html"
+      ],
+      "cluster_summary": "Here is a summary of the news articles in about 150 words:\n\nIn 2015, David Hole, an Australian prospector, discovered a heavy, reddish rock in Maryborough Regional Park near Melbourne, Australia. Despite trying various methods to open it, he was unable to break it open, only to later discover that it was a rare meteorite weighing 17 kilograms. The meteorite, named Maryborough after the town where it was found, was identified by geologists Dermot Henry and Bill Birch as a H5 ordinary chondrite with high iron content. It also contained tiny crystallized droplets of metallic minerals called chondrules. The discovery provided valuable insights into the formation and chemistry of the Solar System, including Earth. Meanwhile, in the US, Speaker Kevin McCarthy is facing opposition from his own party over raising the debt ceiling, which could have significant consequences for Americans if not resolved.",
+      "lda_keywords": [
+        "advertisement house open",
+        "house mccarthy debt",
+        "advertisement maryborough rock"
+      ],
+      "category_llama_only": "General News",
+      "category_llama_with_lda": "General News"
     }
   ]
 }

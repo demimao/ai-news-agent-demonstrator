@@ -35,7 +35,7 @@ This endpoint is primarily used for:
 """
 
 from datetime import datetime
-from typing import List
+from typing import List, Optional, Dict
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -43,19 +43,23 @@ from api.schemas import Article
 from llm_engine.summarizer_llama import summarize_cluster_with_llama
 from clustering.cluster_pipeline import cluster_articles
 from topic_labeling.llama_lda_pipeline import generate_cluster_label_with_llama
-
+from topic_labeling.llama_topic_labeler import generate_cluster_topic_label
+from topic_labeling.lda_pipeline import generate_lda_labels_for_cluster
+from topic_labeling.tfidf_pipeline import extract_tfidf_keywords
 
 class ClusterSummaryRequest(BaseModel):
     request_id: str
     filters_used: dict = {}
     articles: List[Article]
 
-
 class ClusterInfo(BaseModel):
     cluster_id: int
-    label: str
+    category: str # one of the 5
+    subcategory: str # LLaMA-generated cluster topic
     topic_summary: str
     articles: List[Article]
+    article_count: int
+    keywords: Optional[Dict[str, List[str]]] = None
 
 
 class ClusterSummaryResponse(BaseModel):
@@ -123,7 +127,7 @@ def cluster_summary_endpoint(payload: ClusterSummaryRequest):
 
     # ---- Cluster articles ----
     clusters = cluster_articles(article_list_for_clustering, method="hdbscan")
-    total_clusters = len(clusters)
+    #total_clusters = len(clusters)
 
     results: List[ClusterInfo] = []
 
@@ -145,25 +149,61 @@ def cluster_summary_endpoint(payload: ClusterSummaryRequest):
             language="en",
         )
 
+         # ---- Generate cluster topics  ----
+        subcategory = generate_cluster_topic_label(
+            cluster_summary=cluster_summary,
+            max_words=4,
+        )
+
         # ---- Assign fixed category label using LLaMA ----
-        label = generate_cluster_label_with_llama(
+        category = generate_cluster_label_with_llama(
             cluster_summary=cluster_summary,
             article_count=len(article_list_for_clustering),
             use_lda=True, 
             is_noise_cluster=cluster_id == -1, # noise clusters are always assigned to General News
         )
 
+        articles_in_cluster = [
+            article_map[aid]
+            for aid in article_ids 
+            if aid in article_map
+        ]
+
+        # ---- LDA keywords ----
+        lda_result = generate_lda_labels_for_cluster(
+            cluster={
+                "cluster_id": cluster_id,
+                "articles": articles_in_cluster,
+            },
+            num_topics=3,
+        )
+
+        lda_keywords = lda_result.get("lda_labels", [])
+
+        # ---- TF-IDF keywords (example placeholder) ----
+        tfidf_keywords = extract_tfidf_keywords(
+            texts=[f"{a.title}. {a.body}" for a in articles_in_cluster],
+            top_k=5,
+        )
+
         results.append(
             ClusterInfo(
                 cluster_id=cluster_id,
-                label=label,
-                topic_summary=cluster_summary,
-                articles=[article_map[aid] for aid in article_ids if aid in article_map],
+                category=category, # one of the 5
+                subcategory=subcategory, # LLaMA-generated cluster topic
+                topic_summary=cluster_summary, # LLaMA-generated cluster summary
+                articles=articles_in_cluster,
+                article_count=len(articles_in_cluster),
+                keywords={
+                    "lda": lda_keywords,
+                    "tfidf": tfidf_keywords,
+                },
             )
         )
 
     return ClusterSummaryResponse(
         request_id=payload.request_id,
+        summary_type="cluster_summary",
         cluster_count=len(results),
         clusters=results,
         processed_at=datetime.utcnow().isoformat(),
