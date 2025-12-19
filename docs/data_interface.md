@@ -490,6 +490,7 @@ General News
       "articles": [
         { "url": "string", "title": "string" }
       ]
+      "article_count": 2,
     }
   ],
   "processed_at": "ISO-8601 timestamp"
