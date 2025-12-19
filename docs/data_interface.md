@@ -491,6 +491,17 @@ General News
         { "url": "string", "title": "string" }
       ]
       "article_count": 2,
+      "keywords": {
+        "lda": [
+          "ukraine war",
+          "russian attack",
+          "kyiv airstrike"
+        ],
+        "tfidf": [
+          "zelenskyy",
+          "missile strike",
+          "air defense"
+    ]
     }
   ],
   "processed_at": "ISO-8601 timestamp"
@@ -541,17 +552,6 @@ Lightweight clustering endpoint for **topic grouping only**
       "articles": [
         { "url": "string", "title": "string" }
       ]
-      "keywords": {
-        "lda": [
-          "ukraine war",
-          "russian attack",
-          "kyiv airstrike"
-        ],
-        "tfidf": [
-          "zelenskyy",
-          "missile strike",
-          "air defense"
-    ]
     }
   ],
   "processed_at": "ISO-8601 timestamp"
