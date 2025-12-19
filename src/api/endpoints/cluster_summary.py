@@ -119,9 +119,9 @@ def cluster_summary_endpoint(payload: ClusterSummaryRequest):
 
     for art in payload.articles:
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
-        article_map[art.id] = art
+        article_map[art.url] = art
         article_list_for_clustering.append({
-            "id": art.id,
+            "url": art.url,
             "text": text,
         })
 
@@ -129,19 +129,48 @@ def cluster_summary_endpoint(payload: ClusterSummaryRequest):
     clusters = cluster_articles(article_list_for_clustering, method="hdbscan")
     #total_clusters = len(clusters)
 
+    # Handle empty clusters
+    if not clusters:
+        return ClusterSummaryResponse(
+            request_id=payload.request_id,
+            summary_type="cluster_summary",
+            cluster_count=0,
+            clusters=[],
+            processed_at=datetime.utcnow().isoformat(),
+        )
+
     results: List[ClusterInfo] = []
 
     for cluster in clusters:
         cluster_id = cluster["cluster_id"]
-        article_ids = cluster["article_ids"]
+        article_urls = cluster.get("article_urls", [])
+
+        # Skip if no articles in cluster
+        if not article_urls:
+            continue
 
         # ---- Combine article texts for this cluster ----
         cluster_texts = [
             a["text"]
             for a in article_list_for_clustering
-            if a["id"] in article_ids
+            if a["url"] in article_urls
         ]
-        combined_text = " ".join(cluster_texts)
+        combined_text = " ".join(cluster_texts).strip()
+
+        # Skip if no text content
+        if not combined_text:
+            continue
+
+        # Get articles for this cluster first
+        articles_in_cluster = [
+            article_map[url]
+            for url in article_urls 
+            if url in article_map
+        ]
+
+        # Skip if no articles found in map
+        if not articles_in_cluster:
+            continue
 
         # ---- Generate cluster summary ----
         cluster_summary = summarize_cluster_with_llama(
@@ -158,33 +187,45 @@ def cluster_summary_endpoint(payload: ClusterSummaryRequest):
         # ---- Assign fixed category label using LLaMA ----
         category = generate_cluster_label_with_llama(
             cluster_summary=cluster_summary,
-            article_count=len(article_list_for_clustering),
+            article_count=len(articles_in_cluster),
             use_lda=True, 
             is_noise_cluster=cluster_id == -1, # noise clusters are always assigned to General News
         )
 
-        articles_in_cluster = [
-            article_map[aid]
-            for aid in article_ids 
-            if aid in article_map
-        ]
-
         # ---- LDA keywords ----
-        lda_result = generate_lda_labels_for_cluster(
-            cluster={
-                "cluster_id": cluster_id,
-                "articles": articles_in_cluster,
-            },
-            num_topics=3,
-        )
+        try:
+            # Convert Pydantic Article objects to dictionaries for LDA function
+            articles_as_dicts = [
+                {
+                    "id": art.url,
+                    "title": art.title,
+                    "body": art.body,
+                }
+                for art in articles_in_cluster
+            ]
+            lda_result = generate_lda_labels_for_cluster(
+                cluster={
+                    "cluster_id": cluster_id,
+                    "articles": articles_as_dicts,
+                },
+                num_topics=3,
+            )
+            lda_keywords = lda_result.get("lda_labels", [])
+        except Exception as e:
+            # Log the exception for debugging
+            import traceback
+            print(f"LDA keyword extraction failed: {e}")
+            print(traceback.format_exc())
+            lda_keywords = []
 
-        lda_keywords = lda_result.get("lda_labels", [])
-
-        # ---- TF-IDF keywords (example placeholder) ----
-        tfidf_keywords = extract_tfidf_keywords(
-            texts=[f"{a.title}. {a.body}" for a in articles_in_cluster],
-            top_k=5,
-        )
+        # ---- TF-IDF keywords ----
+        try:
+            tfidf_keywords = extract_tfidf_keywords(
+                texts=[f"{a.title}. {a.body}" for a in articles_in_cluster],
+                top_k=5,
+            )
+        except Exception:
+            tfidf_keywords = []
 
         results.append(
             ClusterInfo(

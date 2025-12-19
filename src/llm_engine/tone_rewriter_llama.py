@@ -25,13 +25,14 @@ from . import llama_client
 # -----------------------------------------------------------------------
 # Editorial tone definitions
 # -----------------------------------------------------------------------
-
+"""
 EDITORIAL_TONES = {
     "neutral": "objective, balanced, factual framing",
     "liberal": "slightly progressive editorial framing while keeping facts unchanged",
     "conservative": "slightly traditional editorial framing while keeping facts unchanged",
     "conversational": "friendly, approachable editorial framing while keeping facts unchanged",
 }
+"""
 
 
 # -----------------------------------------------------------------------
@@ -75,7 +76,7 @@ OUTPUT_FORMATS = {
 # -----------------------------------------------------------------------
 
 REWRITE_PROMPT_TEMPLATE = """
-Rewrite the following news summary according to the specified editorial tone,
+Rewrite the following news summary according to the specified
 writing style, and output format.
 
 This is a journalism editing task, not political advocacy.
@@ -88,9 +89,6 @@ Strict rules:
 - Preserve named entities.
 - The changes must be stylistic and structural only.
 - Output ONLY the rewritten text with no preamble.
-
-Editorial tone:
-{editorial_tone}
 
 Writing style:
 {writing_style}
@@ -109,7 +107,7 @@ Text to rewrite:
 
 def rewrite_summary(
     text: str,
-    editorial_tone: str = "neutral",
+    #editorial_tone: str = "neutral",
     writing_style: str = "journalistic",
     output_format: str = "paragraph",
     language: str = "en",
@@ -142,10 +140,12 @@ def rewrite_summary(
     if not text.strip():
         return ""
 
+    """
     tone_desc = EDITORIAL_TONES.get(
         editorial_tone,
         EDITORIAL_TONES["neutral"],
     )
+    """
 
     style_desc = WRITING_STYLES.get(
         writing_style,
@@ -158,7 +158,7 @@ def rewrite_summary(
     )
 
     prompt = REWRITE_PROMPT_TEMPLATE.format(
-        editorial_tone=tone_desc,
+        #editorial_tone=tone_desc,
         writing_style=style_desc,
         output_format=format_desc,
         text=text.strip(),

@@ -91,15 +91,15 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     """
 
     # ---- Prepare articles for clustering ----
-    article_by_id = {}
+    article_by_url = {}
     article_list_for_clustering = []
 
     for art in payload.articles:
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
-        article_by_id[art.id] = art
+        article_by_url[art.url] = art
         article_list_for_clustering.append(
             {
-                "id": art.id,
+                "url": art.url,
                 "text": text,
             }
         )
@@ -111,13 +111,13 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
 
     for cluster in clusters:
         cluster_id = cluster["cluster_id"]
-        article_ids = cluster["article_ids"]
+        article_urls = cluster["article_urls"]
 
         # ---- Combine article texts for this cluster ----
         cluster_texts = [
             a["text"]
             for a in article_list_for_clustering
-            if a["id"] in article_ids
+            if a["url"] in article_urls
         ]
         combined_text = " ".join(cluster_texts)
 
@@ -148,11 +148,11 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
                 "topic_summary": cluster_summary,
                 "articles": [
                     {
-                        "id": article_by_id[a_id].id,
-                        "title": article_by_id[a_id].title,
+                        "url": article_by_url[url].url,
+                        "title": article_by_url[url].title,
                     }
-                    for a_id in article_ids
-                    if a_id in article_by_id
+                    for url in article_urls
+                    if url in article_by_url
                 ],
             }
         )

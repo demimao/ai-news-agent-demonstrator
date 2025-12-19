@@ -12,7 +12,7 @@ import numpy as np
 from sklearn.cluster import KMeans
 from hdbscan import HDBSCAN
 
-from src.clustering.embeddings import encode
+from clustering.embeddings import encode
 
 
 def cluster_articles(
@@ -27,8 +27,8 @@ def cluster_articles(
     Parameters
     ----------
     articles : List[Dict[str, Any]]
-        List of article dicts with at least 'id' and 'text' keys.
-        Expected format: [{"id": "art1", "text": "..."}, ...]
+        List of article dicts with at least 'url' and 'text' keys.
+        Expected format: [{"url": "art1", "text": "..."}, ...]
     method : str, default "kmeans"
         Clustering method: "kmeans" or "hdbscan"
     n_clusters : Optional[int], default None
@@ -42,7 +42,7 @@ def cluster_articles(
         List of cluster dicts with:
         {
             "cluster_id": int,
-            "article_ids": List[str],
+            "article_urls": List[str],
             "label": Optional[str]  # Generated later if needed
         }
     """
@@ -56,19 +56,26 @@ def cluster_articles(
     ]
 
     texts = []
-    article_ids = []
+    article_urls = []
 
     for article in filtered_articles:
-        if article.get("id") is None:
+        if article.get("url") is None:
             continue
         texts.append(
             (article.get("title", "") + ". ") * 2 +
             article.get("body", "")
         )
-        article_ids.append(str(article["id"]))
+        article_urls.append(str(article["url"]))
 
     # Get embeddings
     embeddings = encode(texts)
+    
+    # Handle edge case: not enough articles to cluster
+    if len(embeddings) < 2:
+        if len(embeddings) == 1:
+            return [{"cluster_id": 0, "article_urls": article_urls, "label": None}]
+        else:
+            return []
     
     # Perform clustering
     if method == "kmeans":
@@ -82,9 +89,19 @@ def cluster_articles(
         cluster_labels = clusterer.fit_predict(embeddings)
     
     elif method == "hdbscan":
+        # Adjust min_samples based on number of articles
+        # HDBSCAN requires min_samples < number of points for k-nearest neighbors
+        num_points = len(embeddings)
+        
+        # Ensure min_samples is less than number of points
+        # min_samples should be at least 1, but strictly less than num_points
+        adjusted_min_samples = min(1, num_points - 1) if num_points > 1 else 1
+        # min_cluster_size can be at most num_points, but we want at least 2 when possible
+        adjusted_min_cluster_size = min(min_cluster_size, num_points)
+        
         clusterer = HDBSCAN(
-            min_cluster_size=min_cluster_size,
-            min_samples=1,
+            min_cluster_size=adjusted_min_cluster_size,
+            min_samples=adjusted_min_samples,
             metric="euclidean",
         )
         cluster_labels = clusterer.fit_predict(embeddings)
@@ -94,35 +111,35 @@ def cluster_articles(
     
     # Group articles by cluster
     clusters_dict: Dict[int, List[str]] = {}
-    noise_article_ids: List[str] = []
+    noise_article_urls: List[str] = []
 
     for idx, cluster_id in enumerate(cluster_labels):
-        article_id = article_ids[idx]
+        article_url = article_urls[idx]
 
-        if article_id is None:
+        if article_url is None:
             continue
 
         # Noise handling
         if cluster_id == -1:
-            noise_article_ids.append(article_id)
+            noise_article_urls.append(article_url)
             continue
 
         cluster_id_int = int(cluster_id)
-        clusters_dict.setdefault(cluster_id_int, []).append(article_id)
+        clusters_dict.setdefault(cluster_id_int, []).append(article_url)
     
     # Create output structure
     result = []
-    for cluster_id, article_ids in clusters_dict.items():
+    for cluster_id, article_urls_list in clusters_dict.items():
         result.append({"cluster_id": cluster_id, 
-                       "article_ids": article_ids,
+                       "article_urls": article_urls_list,
                        "label": None})
     
     # Handle noise articles (HDBSCAN returns -1 for noise)
-    if noise_article_ids:
+    if noise_article_urls:
         misc_cluster_id = max(clusters_dict.keys(), default=-1) + 1
         result.append({
             "cluster_id": misc_cluster_id,
-            "article_ids": noise_article_ids,
+            "article_urls": noise_article_urls,
             "label": None,  # Will be labeled later (e.g. "Other topics")
         })
     
@@ -139,16 +156,16 @@ def attach_articles_to_clusters(
     articles: List[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
     """
-    Attach full article objects (id, title, body) to each cluster.
+    Attach full article objects (url, title, body) to each cluster.
     """
-    article_by_id = {
-        str(a["id"]): {
-            "id": str(a["id"]),
+    article_by_url = {
+        str(a["url"]): {
+            "url": str(a["url"]),
             "title": a.get("title", ""),
             "body": a.get("body", ""),
         }
         for a in articles
-        if a.get("id") is not None
+        if a.get("url") is not None
     }
 
     clusters_for_summarization = []
@@ -157,9 +174,9 @@ def attach_articles_to_clusters(
         clusters_for_summarization.append({
             "cluster_id": cluster["cluster_id"],
             "articles": [
-                article_by_id[aid]
-                for aid in cluster["article_ids"]
-                if aid in article_by_id
+                article_by_url[url]
+                for url in cluster["article_urls"]
+                if url in article_by_url
             ],
         })
 

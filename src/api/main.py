@@ -54,26 +54,22 @@ from llm_engine.summarizer_bart import (
 
 # New unified model loader (BART <-> LLaMA adapter)
 from llm_engine.model_loader import get_summarizer_backend
-from llm_engine.model_loader import get_model_name
-
 # Low-level LLaMA client (for /llama/generate)
 from llm_engine import llama_client
 
 # Clustering endpoints
 from api.endpoints.summarize_batch import router as summarize_batch_router
-from api.endpoints.cluster_articles import router as cluster_articles_router
 from api.endpoints.cluster_summary import router as cluster_summary_router
 from api.endpoints.summarize_clustered import router as summarize_clustered_router
-from api.endpoints.summarize_with_tone import router as summarize_with_tone_router
+from api.endpoints.summarize_with_style import router as summarize_with_style_router
 
 
 
 # Include routers
 app.include_router(summarize_batch_router)
 app.include_router(cluster_summary_router)
-app.include_router(cluster_articles_router)
 app.include_router(summarize_clustered_router)
-app.include_router(summarize_with_tone_router)
+app.include_router(summarize_with_style_router)
 
 
 # ------------------------------
@@ -87,16 +83,22 @@ class BatchRequest(BaseModel):
     request_id: str
     filters_used: dict
     articles: List[Article]
-    tone: Optional[
+    writing_style: Optional[
         Literal[
-            "neutral",
-            "conversational",
-            "concise",
-            "formal",
-            "liberal",
-            "conservative"
+            "journalistic",
+            "academic",
+            "executive",
+            "linkedin"
         ]
-    ] = "neutral"
+    ] = "journalistic"
+    output_format: Optional[
+        Literal[
+            "paragraph",
+            "bullet_points",
+            "tldr",
+            "sections"
+        ]
+    ] = "paragraph"
 
 
 # ------------------------------
@@ -127,12 +129,13 @@ def summarize_batch(payload: BatchRequest):
         language="en",
     )
 
-    # ---- Step 2: optional tone rewriting ----
-    if payload.tone and payload.tone != "neutral":
-        from llm_engine.tone_rewriter_llama import rewrite_tone
-        final_summary = rewrite_tone(
+    # ---- Step 2: optional style and format rewriting ----
+    if payload.writing_style or payload.output_format:
+        from llm_engine.tone_rewriter_llama import rewrite_summary
+        final_summary = rewrite_summary(
             text=final_summary,
-            tone=payload.tone,
+            writing_style=payload.writing_style or "journalistic",
+            output_format=payload.output_format or "paragraph",
             language="en",
         )
 
@@ -160,7 +163,8 @@ def summarize_batch(payload: BatchRequest):
         "article_count": len(payload.articles),
         "model": model_name,
         "language": "en",
-        "tone": payload.tone,
+        "writing_style": payload.writing_style,
+        "output_format": payload.output_format,
         "final_summary": final_summary,
         # "summary_acc_to_source": acc_to_source_summary,
         "processed_at": datetime.utcnow().isoformat(),
@@ -170,28 +174,33 @@ def summarize_batch(payload: BatchRequest):
 # Tone Rewriting Endpoint (LLaMA)
 # ------------------------------
 
-from llm_engine.tone_rewriter_llama import rewrite_tone
+from llm_engine.tone_rewriter_llama import rewrite_summary
 
 class ToneRewriteRequest(BaseModel):
     """
-    Request format for tone rewriting.
+    Request format for style and format rewriting.
 
     Example:
         {
             "text": "Original summary...",
-            "tone": "liberal",
+            "writing_style": "journalistic",
+            "output_format": "paragraph",
             "language": "en"
         }
     """
     text: str
-    tone: Literal[
-        "neutral",
-        "conversational",
-        "concise",
-        "formal",
-        "liberal",
-        "conservative",
-    ] = "neutral"
+    writing_style: Literal[
+        "journalistic",
+        "academic",
+        "executive",
+        "linkedin"
+    ] = "journalistic"
+    output_format: Literal[
+        "paragraph",
+        "bullet_points",
+        "tldr",
+        "sections"
+    ] = "paragraph"
     language: Optional[str] = "en"
     max_tokens: Optional[int] = None
 
@@ -201,7 +210,8 @@ class ToneRewriteResponse(BaseModel):
     Response format for rewritten tone text.
     """
     model: str
-    tone: str
+    writing_style: str
+    output_format: str
     rewritten_text: str
 
 
@@ -212,9 +222,10 @@ def llama_rewrite_tone(payload: ToneRewriteRequest) -> ToneRewriteResponse:
 
     This is a post-processing operation — it does NOT change the summarization backend.
     """
-    rewritten = rewrite_tone(
+    rewritten = rewrite_summary(
         text=payload.text,
-        tone=payload.tone,
+        writing_style=payload.writing_style,
+        output_format=payload.output_format,
         language=payload.language or "en",
         max_tokens=payload.max_tokens,
     )
@@ -223,7 +234,8 @@ def llama_rewrite_tone(payload: ToneRewriteRequest) -> ToneRewriteResponse:
 
     return ToneRewriteResponse(
         model=model_name,
-        tone=payload.tone,
+        writing_style=payload.writing_style,
+        output_format=payload.output_format,
         rewritten_text=rewritten,
     )
 
