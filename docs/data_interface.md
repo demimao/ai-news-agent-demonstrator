@@ -488,7 +488,7 @@ General News
       "subcategory": "Ukraine War Developments",
       "topic_summary": "string",
       "articles": [
-        { "id": "string", "title": "string" }
+        { "url": "string", "title": "string" }
       ]
     }
   ],
@@ -538,7 +538,7 @@ Lightweight clustering endpoint for **topic grouping only**
       "subcategory": "Corporate Earnings",
       "topic_summary": "string",
       "articles": [
-        { "id": "string", "title": "string" }
+        { "url": "string", "title": "string" }
       ]
       "keywords": {
         "lda": [
