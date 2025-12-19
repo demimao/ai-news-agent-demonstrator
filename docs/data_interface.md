@@ -397,7 +397,7 @@ The backend does not apply filters, but records them for transparency and debugg
   "category": "Politics",
   "date_range": "last_24_hours",
   "keywords": ["Ukraine", "NATO"],
-  "language": "en"
+  "language": "en" (translation now happens on the FE so this would not be sent to the LLM pipeline)
 }
 
 ---
@@ -540,11 +540,28 @@ Lightweight clustering endpoint for **topic grouping only**
       "articles": [
         { "id": "string", "title": "string" }
       ]
+      "keywords": {
+        "lda": [
+          "ukraine war",
+          "russian attack",
+          "kyiv airstrike"
+        ],
+        "tfidf": [
+          "zelenskyy",
+          "missile strike",
+          "air defense"
+    ]
     }
   ],
   "processed_at": "ISO-8601 timestamp"
 }
 ```
+
+**Side Note: Optional Keyword Metadata**
+
+Some endpoints may optionally return keyword metadata per cluster
+(e.g., LDA, TF-IDF) intended for filtering, search, and analytics.
+These fields are not used for summarization or categorization logic.
 
 ---
 
