@@ -125,14 +125,21 @@ Cluster labels are used as **section headers** in the UI.
 
 ---
 
-### 4. `POST /summarize_with_tone`
+### 4. `POST /summarize_with_style`
 
-Rewrites an existing summary into a selected editorial tone:
+Rewrites an existing summary into selected styling and output formats:
 
-* neutral
-* liberal
-* conservative
-* formal
+Writing Style
+* journalistic
+* academic
+* executive
+* linkedIn
+
+Output Formats
+* paragraph
+* bullet points
+* tldr
+* sections
 <!-- will still be adjusted accordingly -->
 
 ---
@@ -150,8 +157,9 @@ Rewrites an existing summary into a selected editorial tone:
 
 ## **Evaluation Integration**
 
-Evaluation is a separate module (upcoming):
+Evaluation is a separate module (upcoming and work-in-progress):
 
+* LLM-as-a-judge
 * ROUGE-1 / ROUGE-L
 * BERTScore
 * Coverage ratio
@@ -178,7 +186,7 @@ src/
       summarize_batch.py
       cluster_summary.py
       summarize_clustered.py
-      summarize_with_tone.py
+      summarize_with_style.py
       evaluate.py
     schemas.py
     main.py
@@ -190,14 +198,12 @@ src/
     tone_rewriter_llama.py
   clustering/
     cluster_pipeline.py
-    topic_labeler_llama.py
-    topic_label_llama_lda.py
-  filtering/
-    category_filter.py
-    keyword_filter.py
-    time_filter.py
-    geo_filter.py
-    filter_pipeline.py
+    embeddings.py
+  evaluation/
+    evaluation_runner.py
+    llm_judge.py
+    metrics.py
+    pipeline_benchmarks.py
   tests/
   results/
 ```
