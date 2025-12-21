@@ -36,5 +36,8 @@ spacy>=3.8.0
 # Dotenv for secrets/config
 python-dotenv==1.0.0
 
+# YAML config parsing (for model configs)
+PyYAML>=6.0
+
 # DO NOT install torch / accelerate / bitsandbytes
 # (Ollama handles all model inference)
