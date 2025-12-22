@@ -1,7 +1,7 @@
 import feedparser
 import requests
 from newspaper import Article
-from constants import RSS, Article_object, Categories, Static_values
+from constants import RSS, Article_object, Categories, Static_values, Utils
 from bs4 import BeautifulSoup
 
 def get_rss_feed():
@@ -29,6 +29,8 @@ def get_timesofindia_articles(limit=None):
 
 	# parsing the articles using newspaper
 	parsed_articles = []
+	failed_articles = []
+	n_unsuccesfull = 0
 	for i, url in enumerate(urls, start=1):
 		try:
 			article = Article(url)
@@ -51,9 +53,14 @@ def get_timesofindia_articles(limit=None):
 				"category": category
 			}
 			parsed_articles.append(article_json)
-
+			for key,value in article_json.items():
+				if value==None:
+					n_unsuccesfull+=1
+					failed_articles.append(f"{key} missing in {url} \n")
+					break
 		except Exception as e:
-			print("Error in Web-Scraper in TimesOfIndia in timesofindia_scraper.py:", e)
-			continue
-
+			print(f"Exception: {e} in:{url}")
+			n_unsuccesfull+=1
+			failed_articles.append(f"{url} \n")
+	Utils.failure_report(len(urls), n_unsuccesfull, "Times of India",failed_articles)
 	return parsed_articles

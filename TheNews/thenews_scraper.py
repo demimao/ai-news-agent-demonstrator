@@ -3,7 +3,7 @@ import requests
 import json
 from newspaper import Article
 from datetime import datetime
-from constants import RSS, Article_object, Categories
+from constants import RSS, Article_object, Categories, Utils
 
 def get_thenews_articles(limit=None):
 	# creating a list of URLs fetched from RSS using feedparser
@@ -21,6 +21,8 @@ def get_thenews_articles(limit=None):
 
 	# parsing the articles using newspaper
 	parsed_articles = []
+	failed_articles = []
+	n_unsuccesfull = 0
 	for i, url in enumerate(urls, start=1):
 		try:
 			article = Article(url)
@@ -43,9 +45,14 @@ def get_thenews_articles(limit=None):
 				"category": category
 			}
 			parsed_articles.append(article_json)
-
+			for key,value in article_json.items():
+				if value==None:
+					n_unsuccesfull+=1
+					failed_articles.append(f"{key} missing in {url} \n")
+					break
 		except Exception as e:
-			print("Error in Web-Scraper in TheNews in thenews_scraper.py:", e)
-			continue
-
+			print(f"Exception: {e} in:{url}")
+			n_unsuccesfull+=1
+			failed_articles.append(f"{url} \n")
+	Utils.failure_report(len(urls), n_unsuccesfull, "TheNews",failed_articles)
 	return parsed_articles

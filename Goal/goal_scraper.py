@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values
+from constants import Article_object, Static_values, Utils
 from datetime import date
 
 
@@ -39,6 +39,8 @@ def get_goal_articles(url):
     links = get_article_links(url)
     articles = []
     counter = 0
+    n_succesfull= 0
+    failed_articles = []
     for link in links:
         try:
             content, title, publish_at = scrape_article(link)
@@ -52,10 +54,18 @@ def get_goal_articles(url):
                     "published_at": publish_at,
                     "category": "sports"
                 }
+            for key,value in article_json.items():
+                if value==None:
+                    n_unsuccesfull+=1
+                    failed_articles.append(f"{key} missing in {link} \n")
+                    break
             articles.append(article_json)
             counter+=1
-        except:
-            pass
+        except Exception as e:
+            print(f"Exception: {e} in:{link}")
+            n_unsuccesfull+=1
+            failed_articles.append(f"{link} \n")
+    Utils.failure_report(len(links), n_unsuccesfull, "Goal",failed_articles)
     return articles
 
         
