@@ -61,6 +61,6 @@ def get_tass_articles(limit = None):
         except Exception as e:
             print(f"Exception: {e} in:{link}")
             n_unsuccesfull+=1
-            failed_articles.append(f"{link} \n")
+            failed_articles.append(f"Exception: {e} in:{link} \n")
     Utils.failure_report(len(links), n_unsuccesfull, "Tass",failed_articles)
     return articles

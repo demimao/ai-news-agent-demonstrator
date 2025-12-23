@@ -25,13 +25,22 @@ def scrape_article(link):
         title = soup.find("h1", attrs={'data-testid':'article-title'})
         title = str(title).split('</h1>')[0].split('>')[1]
         main_content = soup.find("div", attrs={'data-testid':'article-body'})
+        ul = soup.find("ul", attrs={'aria-label':'List'})
+        if ul:
+            li_elems = ul.find_all('li',attrs={'aria-label':'Standard Slide'})
         paragraphs = main_content.find_all("p")
         content = ""
         for p in paragraphs:
             content+=p.text.strip()
+        if ul and li_elems:
+            for li in li_elems:
+                paragraphs = li.find_all("p")
+                for p in paragraphs:
+                    content+=p.text.strip()
         publish_at = soup.find("time", attrs={'data-testid':'publish-time'})['datetime']
         publish_at = str(publish_at).split("T")[0]
-    except Exception:
+    except Exception as e:
+        print(f"exception in scrape-article: {e}")
         return None, None, None
     return content, title, publish_at
 
@@ -39,7 +48,7 @@ def get_goal_articles(url):
     links = get_article_links(url)
     articles = []
     counter = 0
-    n_succesfull= 0
+    n_unsuccesfull= 0
     failed_articles = []
     for link in links:
         try:
@@ -64,7 +73,7 @@ def get_goal_articles(url):
         except Exception as e:
             print(f"Exception: {e} in:{link}")
             n_unsuccesfull+=1
-            failed_articles.append(f"{link} \n")
+            failed_articles.append(f"Exception: {e} in:{link} \n")
     Utils.failure_report(len(links), n_unsuccesfull, "Goal",failed_articles)
     return articles
 

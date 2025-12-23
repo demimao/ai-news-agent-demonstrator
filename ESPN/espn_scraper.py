@@ -8,7 +8,7 @@ from datetime import date
 def scrape_article(url):
     dom = requests.get(url, headers=Static_values.headers)
     soup = BeautifulSoup(dom.text,"html.parser")
-    paragraphs = soup.select("div.article-body p")
+    paragraphs = soup.find("div",attrs={'class':'article-body'}).find_all("p", recursive=False)
     title = soup.select("header.article-header h1")
     title = str(title).split('</h1>')[0].split('>')[1]
     publish_at = soup.select("div.article-meta span.timestamp")
@@ -49,6 +49,6 @@ def get_espn_articles(limit = None):
         except Exception as e:
             print(f"Exception: {e} in:{link}")
             n_unsuccesfull+=1
-            failed_articles.append(f"{link} \n")
+            failed_articles.append(f"Exception: {e} in:{link} \n")
     Utils.failure_report(len(links), n_unsuccesfull, "ESPN",failed_articles)
     return articles

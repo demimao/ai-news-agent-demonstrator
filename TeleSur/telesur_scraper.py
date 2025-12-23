@@ -8,11 +8,11 @@ def scrape_article(url):
     dom = requests.get(url, headers=Static_values.headers)
     soup = BeautifulSoup(dom.text,"html.parser")
     content_container = soup.find("div", class_="content-area__text__full") 
-    paragraphs = content_container.find_all("p")
+    paragraphs = content_container.find_all("p", recursive=False)
     title = soup.find("h1", class_="content-area__title").text.strip()
     publish_at = soup.find("div", class_='date-header').text.strip()
     content=""
-    for p in paragraphs:
+    for p in paragraphs[:-3]:
         content += p.text.strip()
     if content=="":
         return None,None,None

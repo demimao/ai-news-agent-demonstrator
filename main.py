@@ -27,16 +27,23 @@ from constants import RSS, Static_values
 #	terminal:	uvicorn main:app --reload
 #	browser:	127.0.0.1:8000/news_outlet_name
 #
+
+
 app = FastAPI()
+
+def write_to_json_test(article):
+	with open('articles.json','w')as json_file:
+		json.dump(article, json_file, indent=4)
+		print("written to json")
 
 @app.get("/foxnews")
 def foxnews():
-	articles = get_foxnews_articles(5)
+	articles = get_foxnews_articles()
 	return articles
 
 @app.get("/yahoofinance")
 def yahoofinance():
-	articles = get_yahoofinance_articles(5)
+	articles = get_yahoofinance_articles()
 	return articles
 
 @app.get("/espn")
@@ -47,6 +54,7 @@ def espn():
 @app.get("/goal")
 def goal():
 	articles = get_goal_articles(Static_values.goal_url)
+	write_to_json_test(articles)
 	return articles
 
 @app.get("/guardiansport")

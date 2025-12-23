@@ -96,9 +96,9 @@ class Utils():
 	
 	def clean_body(content, artifacts, unrelevants):
 		for key,value in artifacts.items():
-			content.replace(key, value)
+			content = content.replace(key, value)
 		for elem in unrelevants:
-			content.replace(elem, "")
+			content = content.replace(elem, '')
 		return content
 	
 	def failure_report(n_links,n_succesfull_links, outlet_name, failed_articles):
