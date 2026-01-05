@@ -1,4 +1,3 @@
-import json
 from datetime import datetime
 
 class Article_object:
@@ -77,6 +76,12 @@ class Categories():
 
 class Static_values():
 	tagesspiegel_data_privacy ="Empfohlener redaktioneller InhaltAn dieser Stelle finden Sie einen von unseren Redakteuren ausgew\u00e4hlten, externen Inhalt, der den Artikel f\u00fcr Sie mit zus\u00e4tzlichen Informationen anreichert. Sie k\u00f6nnen sich hier den externen Inhalt mit einem Klick anzeigen lassen oder wieder ausblenden.Ich bin damit einverstanden, dass mir der externe Inhalt angezeigt wird. Damit k\u00f6nnen personenbezogene Daten an Drittplattformen \u00fcbermittelt werden.  Mehr Informationen dazu erhalten Sie in den Datenschutz-Einstellungen. Diese finden Sie ganz unten auf unserer Seite im Footer, sodass Sie Ihre Einstellungen jederzeit verwalten oder widerrufen k\u00f6nnen."
+	foxnews_unrelevant_content = ["CLICK HERE TO DOWNLOAD THE FOX NEWS APP",]
+	encoding_artifacts = {
+		'â€s':"'",
+		"â€™":"'",
+		"â€”":"-",
+	}
 	headers = {
 		"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
 		"Accept-Language": "en-US,en;q=0.9",
@@ -98,3 +103,22 @@ class Utils():
 
 	def clean_text(text: str) -> str:
 		return text.strip().replace("\n", " ").replace("  ", " ")
+	
+	def clean_body(content, artifacts, unrelevants):
+		for key,value in artifacts.items():
+			content = content.replace(key, value)
+		for elem in unrelevants:
+			content = content.replace(elem, '')
+		return content
+	
+	def failure_report(n_links,n_succesfull_links, outlet_name, failed_articles):
+		time_of_run = datetime.now()
+		info = [f"###### Scrape Report for {outlet_name} at {time_of_run} #####\n"]
+		info.append(f"Incomplete article crawls: {n_links-(n_links-n_succesfull_links)} \n")
+		if n_links-(n_links-n_succesfull_links)!=0:
+			info.append("Failed articles: \n")
+			for elem in failed_articles:
+				info.append(elem)
+		with open('scraping_report.txt', 'a') as report:
+			report.writelines(info)
+		

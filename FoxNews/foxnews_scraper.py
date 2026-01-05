@@ -1,14 +1,14 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Categories, RSS
+from constants import Article_object, Categories, RSS, Static_values, Utils
 from datetime import date
 
 
 def scrape_article(url):
     dom = requests.get(url)
     soup = BeautifulSoup(dom.text,"html.parser")
-    paragraphs = soup.select("div.article-body p")
+    paragraphs = soup.find("div",attrs={'class':'article-body'}).findChildren("p", recursive=True)
     title = soup.select("h1.headline")
     title = str(title).split('</h1>')[0].split('>')[1]
     publish_at = soup.find("time")
@@ -17,15 +17,18 @@ def scrape_article(url):
     else:
         publish_at=None
     content=""
-    for p in paragraphs:
-        content += p.text.strip()
+    for p in paragraphs[:-1]:
+        if not p.find("a", recursive=False):
+            content += p.text.strip()
+    content = Utils.clean_body(content, Static_values.encoding_artifacts, Static_values.foxnews_unrelevant_content)
     return content,title, publish_at
-
 
 def get_foxnews_articles(limit = None):
     links = fetch_article_links(RSS.foxnews_rss)
     articles = []
     counter = 1
+    n_unsuccesfull = 0
+    failed_articles = []
     for link in links:
         try:
             if limit and counter>limit:
@@ -41,8 +44,16 @@ def get_foxnews_articles(limit = None):
                 "published_at": publish_at,
                 "category": category
             }
+            for key,value in article_json.items():
+                if value==None:
+                    n_unsuccesfull+=1
+                    failed_articles.append(f"{key} missing in {link} \n")
+                    break
             articles.append(article_json)
             counter+=1
-        except:
-            pass
+        except Exception as e:
+            print(f"Exception: {e} in:{link}")
+            n_unsuccesfull+=1
+            failed_articles.append(f"Exception: {e} in:{link} \n")
+    Utils.failure_report(len(links), n_unsuccesfull, "FoxNews",failed_articles)
     return articles

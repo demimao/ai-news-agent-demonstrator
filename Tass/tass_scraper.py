@@ -2,7 +2,7 @@ import requests
 import datetime
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values, RSS
+from constants import Article_object, Static_values, Utils
 from datetime import date
 
 def scrape_article(url):
@@ -38,6 +38,8 @@ def get_tass_articles(limit = None):
     links = get_all_links()
     counter = 0
     articles = []
+    failed_articles = []
+    n_unsuccesfull = 0
     for link in links:
         try:
             if limit and counter>limit:
@@ -48,9 +50,17 @@ def get_tass_articles(limit = None):
                     id=link
                     category = "Russian news"
                     article = Article_object(id, "Tass", title, content, "en", publish_at, category)
-                    article = article.create_json_item()
-                    articles.append(article)
-                    counter+=1
-        except:
-            pass
+                    article_json = article.create_json_item()
+                for key,value in article_json.items():
+                    if value==None:
+                        n_unsuccesfull+=1
+                        failed_articles.append(f"{key} missing in {link} \n")
+                        break
+                articles.append(article_json)
+                counter+=1
+        except Exception as e:
+            print(f"Exception: {e} in:{link}")
+            n_unsuccesfull+=1
+            failed_articles.append(f"Exception: {e} in:{link} \n")
+    Utils.failure_report(len(links), n_unsuccesfull, "Tass",failed_articles)
     return articles

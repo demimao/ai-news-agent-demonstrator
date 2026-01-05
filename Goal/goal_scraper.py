@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values
+from constants import Article_object, Static_values, Utils
 from datetime import date
 
 
@@ -25,13 +25,22 @@ def scrape_article(link):
         title = soup.find("h1", attrs={'data-testid':'article-title'})
         title = str(title).split('</h1>')[0].split('>')[1]
         main_content = soup.find("div", attrs={'data-testid':'article-body'})
+        ul = soup.find("ul", attrs={'aria-label':'List'})
+        if ul:
+            li_elems = ul.find_all('li',attrs={'aria-label':'Standard Slide'})
         paragraphs = main_content.find_all("p")
         content = ""
         for p in paragraphs:
             content+=p.text.strip()
+        if ul and li_elems:
+            for li in li_elems:
+                paragraphs = li.find_all("p")
+                for p in paragraphs:
+                    content+=p.text.strip()
         publish_at = soup.find("time", attrs={'data-testid':'publish-time'})['datetime']
         publish_at = str(publish_at).split("T")[0]
-    except Exception:
+    except Exception as e:
+        print(f"exception in scrape-article: {e}")
         return None, None, None
     return content, title, publish_at
 
@@ -39,6 +48,8 @@ def get_goal_articles(url):
     links = get_article_links(url)
     articles = []
     counter = 0
+    n_unsuccesfull= 0
+    failed_articles = []
     for link in links:
         try:
             content, title, publish_at = scrape_article(link)
@@ -52,10 +63,18 @@ def get_goal_articles(url):
                     "published_at": publish_at,
                     "category": "sports"
                 }
+            for key,value in article_json.items():
+                if value==None:
+                    n_unsuccesfull+=1
+                    failed_articles.append(f"{key} missing in {link} \n")
+                    break
             articles.append(article_json)
             counter+=1
-        except:
-            pass
+        except Exception as e:
+            print(f"Exception: {e} in:{link}")
+            n_unsuccesfull+=1
+            failed_articles.append(f"Exception: {e} in:{link} \n")
+    Utils.failure_report(len(links), n_unsuccesfull, "Goal",failed_articles)
     return articles
 
         

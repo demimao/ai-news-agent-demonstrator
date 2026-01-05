@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values, RSS
+from constants import Article_object, Static_values, RSS, Utils
 from datetime import date
 
 def scrape_article(url):
@@ -27,6 +27,8 @@ def get_yahoofinance_articles(limit = None):
     links = fetch_article_links(RSS.yahoofinance_rss)
     articles = []
     counter = 1
+    n_unsuccesfull = 0
+    failed_articles = []
     for link in links:
         try:
             if limit and counter>limit:
@@ -43,10 +45,16 @@ def get_yahoofinance_articles(limit = None):
                     "published_at": publish_at,
                     "category": "business"
                 }
-                articles.append(article_json)
-                counter+=1
-            else:
-                pass
-        except:
-            pass
+            for key,value in article_json.items():
+                if value==None:
+                    n_unsuccesfull+=1
+                    failed_articles.append(f"{key} missing in {link} \n")
+                    break
+            articles.append(article_json)
+            counter+=1
+        except Exception as e:
+            print(f"Exception: {e} in:{link}")
+            n_unsuccesfull+=1
+            failed_articles.append(f"Exception: {e} in:{link} \n")
+    Utils.failure_report(len(links), n_unsuccesfull, "YahooFinance",failed_articles)
     return articles

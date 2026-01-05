@@ -1,4 +1,4 @@
-import json, time
+import json, time, datetime
 from fastapi import FastAPI
 
 # from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
@@ -38,6 +38,7 @@ from constants import RSS, Static_values
 #	terminal:	uvicorn main:app --reload
 #	browser:	127.0.0.1:8000/news_outlet_name
 #
+
 
 app = FastAPI()
 
@@ -135,19 +136,19 @@ def japantimes():
 	articles = get_japantimes_articles()
 	return articles
 
+@app.get("/thenews")
+def rss():
+	articles = get_thenews_articles()
+	return articles
+
 @app.get("/timesofindia")
-def timesofindia():
+def rss():
 	articles = get_timesofindia_articles()
 	return articles
 
-# @app.get("/jakartapost")
-# def jakartapost():
-# 	articles = get_jakartapost_articles()
-# 	return articles
-
-@app.get("/thenews")
-def thenews():
-	articles = get_thenews_articles()
+@app.get("/yahoonews")
+def rss():
+	articles = get_yahoonews_articles()
 	return articles
 
 # helper in case we want to limit body
