@@ -11,14 +11,14 @@ This endpoint runs an end-to-end pipeline that:
 - Generates one LLaMA summary per cluster
 - Assigns each cluster to a fixed news category
 
-Unlike higher-level endpoints, this endpoint:
-- Does NOT generate category-level summaries
-- Does NOT generate a global / mega summary
+This endpoint generates:
+- Per-cluster summaries (one summary per topic cluster)
+- A global mega summary (combining all cluster summaries)
 
 It is primarily intended for:
-- Topic grouping views
+- Topic grouping views with global overview
 - Debugging clustering + summarization quality
-- Frontend layouts that display topic sections without a global digest
+- Frontend layouts that display both topic sections and a global digest
 """
 
 from datetime import datetime
@@ -27,7 +27,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from api.schemas import Article
-from llm_engine.summarizer_llama import summarize_cluster_with_llama
+from llm_engine.summarizer_llama import summarize_cluster_with_llama, summarize_mega_with_llama
 from clustering.cluster_pipeline import cluster_articles
 from topic_labeling.llama_lda_pipeline import generate_cluster_label_with_llama
 from topic_labeling.llama_topic_labeler import generate_cluster_topic_label
@@ -41,9 +41,10 @@ class SummarizeClusteredRequest(BaseModel):
 
 class SummarizeClusteredResponse(BaseModel):
     request_id: str
-    summary_type: str = "mega_summary"
+    summary_type: str = "clustered_summary"
     cluster_count: int
     clusters: List[dict]
+    mega_summary: str = ""  # Global summary combining all cluster summaries
     processed_at: str
 
 
@@ -53,7 +54,7 @@ router = APIRouter(tags=["summarization", "clustering"])
 @router.post("/summarize_clustered", response_model=SummarizeClusteredResponse)
 def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     """
-    Cluster articles and generate one summary per cluster.
+    Cluster articles and generate one summary per cluster, plus a global mega summary.
 
     Processing Steps
     ----------------
@@ -63,12 +64,12 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
         - Concatenate article texts
         - Generate a cluster-level summary using LLaMA
         - Assign the cluster to one of five fixed news categories
-    4. Return per-cluster summaries and metadata
+    4. Generate a global mega summary from all cluster summaries
+    5. Return per-cluster summaries, mega summary, and metadata
 
     Constraints
     -----------
     - No category-level summarization
-    - No global / mega summary
     - No tone, style, or format rewriting
     - Input articles must already be filtered upstream
 
@@ -123,7 +124,7 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
 
         # ---- Generate cluster summary ----
         cluster_summary = summarize_cluster_with_llama(
-            text=combined_text,
+            text=str(combined_text),
             language="en",
         )
 
@@ -157,10 +158,27 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
             }
         )
 
+    # ---- Generate global mega summary from all cluster summaries ----
+    mega_summary = ""
+    if cluster_payloads:
+        # Combine all cluster summaries into one text
+        all_cluster_summaries = "\n\n".join([
+            cluster["topic_summary"]
+            for cluster in cluster_payloads
+        ])
+        
+        # Generate mega summary from all cluster summaries
+        mega_summary = summarize_mega_with_llama(
+            text=all_cluster_summaries,
+            total_clusters=len(cluster_payloads),
+            language="en",
+        )
+
     return SummarizeClusteredResponse(
         request_id=payload.request_id,
-        summary_type="mega_summary",
+        summary_type="clustered_summary",
         cluster_count=len(cluster_payloads),
         clusters=cluster_payloads,
+        mega_summary=mega_summary,
         processed_at=datetime.utcnow().isoformat(),
     )
