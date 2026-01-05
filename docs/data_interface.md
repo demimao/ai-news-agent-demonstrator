@@ -568,7 +568,7 @@ These fields are not used for summarization or categorization logic.
 
 ---
 
-# Differences bewteen `/cluster_summary` and `summarize_clustered`
+# Differences bewteen `/cluster_summary` and `/summarize_clustered`
 ## /cluster_summary
 * No mega summary — only per-cluster summaries
 * Includes keywords — LDA and TF-IDF keywords per cluster
