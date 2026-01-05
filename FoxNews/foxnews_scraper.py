@@ -8,7 +8,7 @@ from datetime import date
 def scrape_article(url):
     dom = requests.get(url)
     soup = BeautifulSoup(dom.text,"html.parser")
-    paragraphs = soup.find("div",attrs={'class':'article-body'}).findChildren("p", recursive=False)
+    paragraphs = soup.find("div",attrs={'class':'article-body'}).findChildren("p", recursive=True)
     title = soup.select("h1.headline")
     title = str(title).split('</h1>')[0].split('>')[1]
     publish_at = soup.find("time")
