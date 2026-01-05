@@ -546,14 +546,16 @@ Lightweight clustering endpoint for **topic grouping only**
   "clusters": [
     {
       "cluster_id": 2,
+      "topic_label": "topic_label",
       "category": "Economics",
       "subcategory": "Corporate Earnings",
-      "topic_summary": "string",
+      "topic_summary": "Cluster Summary",
       "articles": [
         { "url": "string", "title": "string" }
       ]
     }
   ],
+  "mega_summary": "mega_summary",
   "processed_at": "ISO-8601 timestamp"
 }
 ```
@@ -566,7 +568,7 @@ These fields are not used for summarization or categorization logic.
 
 ---
 
-# 4. `/summarize_with_tone`
+# 4. `/summarize_with_style`
 
 ### Purpose
 
