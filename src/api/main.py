@@ -41,7 +41,11 @@ from datetime import datetime
 import re
 
 # Initialize FastAPI app
-app = FastAPI(title="LLM Processing Pipeline API")
+app = FastAPI(
+    title="LLM Processing Pipeline API",
+    # Increased timeout for large batch processing
+    # Note: uvicorn timeout should also be increased when starting the server
+)
 
 # ------------------------------
 # Imports from internal modules

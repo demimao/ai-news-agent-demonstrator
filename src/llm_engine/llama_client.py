@@ -210,7 +210,7 @@ def generate_raw(
     max_tokens : int, optional
         Maximum number of tokens to generate. If None, a sensible default (512) is used.
     timeout : int, optional
-        Timeout (in seconds) for the HTTP request. Defaults to 300 seconds.
+        Timeout (in seconds) for the HTTP request. Defaults to 600 seconds (10 minutes) for large batches.
 
     Returns
     -------
@@ -232,7 +232,8 @@ def generate_raw(
 
     base_url = _get_ollama_base_url()
     model_name = get_model_name()
-    request_timeout = timeout or 300
+    # Increased timeout for large batches: 300s → 600s (10 minutes)
+    request_timeout = timeout or 600
 
     response = requests.post(
         f"{base_url}/api/generate",

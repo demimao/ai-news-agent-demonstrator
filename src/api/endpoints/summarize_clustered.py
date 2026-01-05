@@ -23,14 +23,22 @@ It is primarily intended for:
 
 from datetime import datetime
 from typing import List
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+import logging
 
 from api.schemas import Article
 from llm_engine.summarizer_llama import summarize_cluster_with_llama, summarize_mega_with_llama
 from clustering.cluster_pipeline import cluster_articles
 from topic_labeling.llama_lda_pipeline import generate_cluster_label_with_llama
 from topic_labeling.llama_topic_labeler import generate_cluster_topic_label
+
+logger = logging.getLogger(__name__)
+
+# Maximum articles per request to prevent timeouts
+MAX_ARTICLES_PER_REQUEST = 100
 
 
 class SummarizeClusteredRequest(BaseModel):
@@ -51,8 +59,60 @@ class SummarizeClusteredResponse(BaseModel):
 router = APIRouter(tags=["summarization", "clustering"])
 
 
+def _process_single_cluster(
+    cluster: dict,
+    article_list_for_clustering: List[dict],
+    article_by_url: dict,
+) -> dict:
+    """Process a single cluster synchronously (for use in thread pool)."""
+    cluster_id = cluster["cluster_id"]
+    article_urls = cluster["article_urls"]
+
+    # Combine article texts for this cluster
+    cluster_texts = [
+        a["text"]
+        for a in article_list_for_clustering
+        if a["url"] in article_urls
+    ]
+    combined_text = " ".join(cluster_texts)
+
+    # Generate cluster summary
+    cluster_summary = summarize_cluster_with_llama(
+        text=str(combined_text),
+        language="en",
+    )
+
+    # Generate cluster label
+    topic_label = generate_cluster_topic_label(
+        cluster_summary=cluster_summary
+    )
+
+    # Assign fixed category label
+    category_label = generate_cluster_label_with_llama(
+        cluster_summary=cluster_summary,
+        article_count=len(article_list_for_clustering),
+        use_lda=True,
+        is_noise_cluster=(cluster_id == -1),
+    )
+
+    return {
+        "cluster_id": cluster_id,
+        "topic_label": topic_label,
+        "category": category_label,
+        "topic_summary": cluster_summary,
+        "articles": [
+            {
+                "url": article_by_url[url].url,
+                "title": article_by_url[url].title,
+            }
+            for url in article_urls
+            if url in article_by_url
+        ],
+    }
+
+
 @router.post("/summarize_clustered", response_model=SummarizeClusteredResponse)
-def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
+async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     """
     Cluster articles and generate one summary per cluster, plus a global mega summary.
 
@@ -60,7 +120,7 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     ----------------
     1. Convert articles into text payloads for embedding
     2. Cluster articles using SBERT embeddings + HDBSCAN
-    3. For each cluster:
+    3. For each cluster (processed in parallel):
         - Concatenate article texts
         - Generate a cluster-level summary using LLaMA
         - Assign the cluster to one of five fixed news categories
@@ -72,6 +132,7 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     - No category-level summarization
     - No tone, style, or format rewriting
     - Input articles must already be filtered upstream
+    - Maximum 100 articles per request (to prevent timeouts)
 
     Intended Usage
     --------------
@@ -90,6 +151,17 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     SummarizeClusteredResponse
         Cluster summaries with category labels and article references.
     """
+    
+    # Validate request size
+    if len(payload.articles) > MAX_ARTICLES_PER_REQUEST:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Too many articles. Maximum {MAX_ARTICLES_PER_REQUEST} articles per request. "
+                   f"Received {len(payload.articles)} articles. "
+                   f"Please split into smaller batches."
+        )
+    
+    logger.info(f"Processing {len(payload.articles)} articles for request {payload.request_id}")
 
     # ---- Prepare articles for clustering ----
     article_by_url = {}
@@ -106,73 +178,52 @@ def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
         )
 
     # ---- Cluster articles ----
+    logger.info(f"Clustering {len(article_list_for_clustering)} articles...")
     clusters = cluster_articles(article_list_for_clustering, method="hdbscan")
+    logger.info(f"Found {len(clusters)} clusters")
 
-    cluster_payloads: List[dict] = []
-
-    for cluster in clusters:
-        cluster_id = cluster["cluster_id"]
-        article_urls = cluster["article_urls"]
-
-        # ---- Combine article texts for this cluster ----
-        cluster_texts = [
-            a["text"]
-            for a in article_list_for_clustering
-            if a["url"] in article_urls
+    # ---- Process clusters in parallel for better performance ----
+    loop = asyncio.get_event_loop()
+    
+    # Use ThreadPoolExecutor to run blocking LLaMA calls in parallel
+    with ThreadPoolExecutor(max_workers=min(5, len(clusters))) as executor:
+        tasks = [
+            loop.run_in_executor(
+                executor,
+                _process_single_cluster,
+                cluster,
+                article_list_for_clustering,
+                article_by_url,
+            )
+            for cluster in clusters
         ]
-        combined_text = " ".join(cluster_texts)
-
-        # ---- Generate cluster summary ----
-        cluster_summary = summarize_cluster_with_llama(
-            text=str(combined_text),
-            language="en",
-        )
-
-        # --- Generate cluster label ---
-        topic_label = generate_cluster_topic_label(
-        cluster_summary=cluster_summary
-)
-
-        # ---- Assign fixed category label ----
-        category_label = generate_cluster_label_with_llama(
-            cluster_summary=cluster_summary,
-            article_count=len(article_list_for_clustering),
-            use_lda=True,  # LDA can be enabled/disabled
-            is_noise_cluster=(cluster_id == -1),
-        )
-
-        cluster_payloads.append(
-            {
-                "cluster_id": cluster_id,
-                "topic_label": topic_label,
-                "category": category_label,
-                "topic_summary": cluster_summary,
-                "articles": [
-                    {
-                        "url": article_by_url[url].url,
-                        "title": article_by_url[url].title,
-                    }
-                    for url in article_urls
-                    if url in article_by_url
-                ],
-            }
-        )
+        
+        # Wait for all clusters to be processed
+        logger.info(f"Processing {len(tasks)} clusters in parallel...")
+        cluster_payloads = await asyncio.gather(*tasks)
+        logger.info("All clusters processed")
 
     # ---- Generate global mega summary from all cluster summaries ----
     mega_summary = ""
     if cluster_payloads:
+        logger.info("Generating mega summary...")
         # Combine all cluster summaries into one text
         all_cluster_summaries = "\n\n".join([
             cluster["topic_summary"]
             for cluster in cluster_payloads
         ])
         
-        # Generate mega summary from all cluster summaries
-        mega_summary = summarize_mega_with_llama(
-            text=all_cluster_summaries,
-            total_clusters=len(cluster_payloads),
-            language="en",
-        )
+        # Generate mega summary from all cluster summaries (run in thread pool)
+        loop = asyncio.get_event_loop()
+        with ThreadPoolExecutor() as executor:
+            mega_summary = await loop.run_in_executor(
+                executor,
+                summarize_mega_with_llama,
+                all_cluster_summaries,
+                len(cluster_payloads),
+                "en",
+            )
+        logger.info("Mega summary generated")
 
     return SummarizeClusteredResponse(
         request_id=payload.request_id,
