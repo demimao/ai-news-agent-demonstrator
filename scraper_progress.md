@@ -140,10 +140,10 @@ Country: Pakistan
 ### The Times of India
 Language: English  
 Country: India
-- [ ] returns articles
+- [x] returns articles
 - [x] uses current JSON-format
 - [x] uses ISO-time
-- [ ] has categories
+- [x] has categories
 
 ### Yahoo Finance
 Language: English  

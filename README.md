@@ -18,7 +18,7 @@
 - [ ] Tass
 - [ ] TeleSur
 - [ ] The News International
-- [ ] The Times of India
+- [x] The Times of India
 - [ ] Yahoo Finance
 - [ ] Yahoo News
 
