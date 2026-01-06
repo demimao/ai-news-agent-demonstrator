@@ -50,14 +50,37 @@ def up():
 def health():
 	return "up"
 
+# has no published at
+# @app.get("/abc")
+# def abc():
+# 	articles = get_abc_articles()
+# 	return articles
+
+# not functional
+# @app.get("/chinadaily")
+# def chinadaily():
+# 	articles = get_chinadaily_articles(Static_values.chinadaily_url)
+# 	return articles
+
+@app.get("/cnn")
+def cnn():
+	articles = get_cnn_articles()
+	return articles
+
+# syntax error
+# @app.get("/espn")
+# def espn():
+# 	articles = get_espn_articles()
+# 	return articles
+
 @app.get("/foxnews")
 def foxnews():
 	articles = get_foxnews_articles()
 	return articles
 
-@app.get("/yahoofinance")
-def yahoofinance():
-	articles = get_yahoofinance_articles()
+@app.get("/goal")
+def goal():
+	articles = get_goal_articles(Static_values.goal_url)
 	return articles
 
 @app.get("/guardian")
@@ -65,62 +88,26 @@ def guardian():
 	articles = get_guardian_articles()
 	return articles
 
-@app.get("/nbc")
-def nbc():
-	articles = get_nbc_articles()
-	return articles
-
-# @app.get("/espn")
-# def espn():
-# 	articles = get_espn_articles()
-# 	return articles
-
-@app.get("/goal")
-def goal():
-	articles = get_goal_articles(Static_values.goal_url)
-	return articles
-
 @app.get("/guardiansport")
 def guardiansport():
 	articles = get_guardiansport_articles()
 	return articles
 
-# no published and category
-@app.get("/yahoonews")
-def yahoonews():
-	articles = get_yahoonews_articles()
-	return articles
-
-@app.get("/cnn")
-def cnn():
-	articles = get_cnn_articles()
-	return articles
-
-@app.get("/rss")
-def rss():
-	articles = fetch_rss_articles(RSS.rss_feeds)
-	return articles
-
-@app.get("/southchinamorningpost/politics")
-def scmp_politics():
-	articles = get_scmp_pol_articles()
-	return articles
-
-@app.get("/southchinamorningpost/economics")
-def scmp_politics():
-	articles = get_scmp_econ_articles()
-	return articles
-
-@app.get("/telesur")
-def scmp_politics():
-	articles = get_telesur_articles()
-	return articles
-
-# has no published at
-# @app.get("/abc")
-# def abc():
-# 	articles = get_abc_articles()
+# not functional
+# @app.get("/jakartapost")
+# def jakartapost():
+# 	articles = get_jakartapost_articles()
 # 	return articles
+
+@app.get("/japantimes")
+def japantimes():
+	articles = get_japantimes_articles()
+	return articles
+
+@app.get("/nbc")
+def nbc():
+	articles = get_nbc_articles()
+	return articles
 
 # error 403 -> bot detection
 # @app.get("/news24")
@@ -128,14 +115,25 @@ def scmp_politics():
 # 	articles = get_news24_articles()
 # 	return articles
 
+@app.get("/southchinamorningpost/economics")
+def scmp_politics():
+	articles = get_scmp_econ_articles()
+	return articles
+
+
+@app.get("/southchinamorningpost/politics")
+def scmp_politics():
+	articles = get_scmp_pol_articles()
+	return articles
+
 @app.get("/tass")
 def rss():
 	articles = get_tass_articles()
 	return articles
 
-@app.get("/japantimes")
-def japantimes():
-	articles = get_japantimes_articles()
+@app.get("/telesur")
+def scmp_politics():
+	articles = get_telesur_articles()
 	return articles
 
 # keine categories
@@ -149,9 +147,20 @@ def rss():
 	articles = get_timesofindia_articles()
 	return articles
 
-@app.get("/yahoonews")
+@app.get("/yahoofinance")
+def yahoofinance():
+	articles = get_yahoofinance_articles()
+	return articles
+
+# no published and category
+# @app.get("/yahoonews")
+# def yahoonews():
+# 	articles = get_yahoonews_articles()
+# 	return articles
+
+@app.get("/rss")
 def rss():
-	articles = get_yahoonews_articles()
+	articles = fetch_rss_articles(RSS.rss_feeds)
 	return articles
 
 # helper in case we want to limit body
