@@ -262,8 +262,8 @@ def generate_json():
 	# yahoonews_articles = get_yahoonews_articles(limit = limit_amount)
 	# articles += yahoonews_articles
 
-	with open('articles.json','w') as jsonfile:
-		json.dump(articles, jsonfile, indent=4)
+	with open('articles.json','w') as f:
+		json.dump(articles, f, ensure_ascii=False, indent=4)
 		print("written to articles.json")
 
 
