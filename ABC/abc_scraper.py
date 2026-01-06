@@ -2,7 +2,7 @@ import feedparser
 import requests
 import json
 from newspaper import Article
-from datetime import datetime
+from datetime import datetime, timezone
 from constants import RSS, Article_object, Categories
 
 def get_abc_articles(limit=None):
@@ -29,12 +29,17 @@ def get_abc_articles(limit=None):
 
 			title = article.title
 			body = article.text
-			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
+
+			# use proper iso 8601 date and time in UTC instead of iso 8601 date and time with offset
+			if article.publish_date:
+				published_at = article.publish_date.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+			else:
+				published_at = None
 
 			# find category from url
 			category = Categories.get_category(url)
 			article_json = {
-				"id": url,
+				"url": url,
 				"title": title,
 				"body": body,
 				"language": "en",

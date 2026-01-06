@@ -40,7 +40,7 @@ def get_guardian_articles(limit=None):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
 		category = Categories.get_category(url)
 
 		article_json = {
-			"id": url,
+			"url": url,
 			"title": clean_text(entry.title),
 			"body": body,
 			"language": "en",

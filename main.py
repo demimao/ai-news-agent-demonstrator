@@ -70,10 +70,10 @@ def nbc():
 	articles = get_nbc_articles()
 	return articles
 
-@app.get("/espn")
-def espn():
-	articles = get_espn_articles()
-	return articles
+# @app.get("/espn")
+# def espn():
+# 	articles = get_espn_articles()
+# 	return articles
 
 @app.get("/goal")
 def goal():
@@ -116,15 +116,17 @@ def scmp_politics():
 	articles = get_telesur_articles()
 	return articles
 
-@app.get("/abc")
-def abc():
-	articles = get_abc_articles()
-	return articles
+# has no published at
+# @app.get("/abc")
+# def abc():
+# 	articles = get_abc_articles()
+# 	return articles
 
-@app.get("/news24")
-def news24():
-	articles = get_news24_articles()
-	return articles
+# error 403 -> bot detection
+# @app.get("/news24")
+# def news24():
+# 	articles = get_news24_articles()
+# 	return articles
 
 @app.get("/tass")
 def rss():
@@ -136,10 +138,11 @@ def japantimes():
 	articles = get_japantimes_articles()
 	return articles
 
-@app.get("/thenews")
-def rss():
-	articles = get_thenews_articles()
-	return articles
+# keine categories
+# @app.get("/thenews")
+# def rss():
+# 	articles = get_thenews_articles()
+# 	return articles
 
 @app.get("/timesofindia")
 def rss():

@@ -14,7 +14,7 @@ Language: English
 Country: Australia
 - [x] returns articles
 - [x] uses current JSON-format
-- [x] uses ISO-time
+- [ ] uses ISO-time
 - [x] has categories
 
 ### China Daily
@@ -101,7 +101,7 @@ Country: USA
 ### News24
 Language: English  
 Country: South Africa
-- [x] returns articles
+- [ ] returns articles
 - [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
