@@ -91,11 +91,10 @@ def yahoonews():
 	articles = get_yahoonews_articles()
 	return articles
 
-# error 403 -> bot protection
-# @app.get("/cnn")
-# def cnn():
-# 	articles = get_cnn_articles()
-# 	return articles
+@app.get("/cnn")
+def cnn():
+	articles = get_cnn_articles()
+	return articles
 
 @app.get("/rss")
 def rss():

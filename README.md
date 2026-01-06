@@ -3,7 +3,7 @@
 ## Status of Scrapers
 - [ ] ABC
 - [ ] China Daily
-- [ ] CNN
+- [x] CNN
 - [x] ESPN
 - [x] Fox News
 - [x] Goal
@@ -32,6 +32,20 @@
 | `source`		| `string`									| yes			| Publisher				|
 | `published_at`| `string` (ISO8601 date and time in UTC)	| yes			| 2026-01-06T12:23:33Z	|
 | `category`	| `string`									| optional		| Category				|
+
+## JSON Example
+
+```json
+{
+	"url":"https://www.cnn.com/business/live-news/fox-news-dominion-trial-04-18-23/index.html",
+	"title":"Settlement reached in Fox vs Dominion lawsuit",
+	"body":"Justin Nelson, Dominion's lead counsel, appears on CNN. (CNN)\n\nDominion Voting Systems had two goals in its [...]",
+	"language":"en",
+	"source":"CNN",
+	"published_at":"2023-04-18T15:02:55Z",
+	"category":"business"
+}
+```
 
 ## Dependencies
 - requests
