@@ -568,6 +568,32 @@ These fields are not used for summarization or categorization logic.
 
 ---
 
+# Differences bewteen `/cluster_summary` and `/summarize_clustered`
+## /cluster_summary
+* No mega summary — only per-cluster summaries
+* Includes keywords — LDA and TF-IDF keywords per cluster
+* Full article data — returns complete Article objects
+* Sequential processing — slower (one cluster at a time)
+* No request limit
+
+## /summarize_clustered
+* Includes mega summary — global summary combining all clusters
+* No keywords — no LDA/TF-IDF extraction
+* Lightweight articles — only URL + title (not full objects)
+* Parallel processing — faster (3-5x, processes clusters simultaneously)
+* Request limit — max 100 articles
+
+## Quick decision guide
+Use `/cluster_summary` if:
+* You need keyword extraction
+* You need full article data
+* You're doing detailed analysis
+
+Use `/summarize_clustered` if:
+* You need a global mega summary
+* You want faster processing
+* You only need article references
+
 # 4. `/summarize_with_style`
 
 ### Purpose
