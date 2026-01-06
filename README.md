@@ -1,166 +1,25 @@
 # Web Crawler
 
-## Globals
-
-### ```get_category(url)```
-
-```get_category(url)``` is in the ```constants.py``` file and can be used like this: ```category = Categories.get_category(url)```  
-Then we can just add the category to the json. This version only searches for the category in the URL, not in the meta data. Remember to import the file using ```from constants import Categories```
-
 ## Status of Scrapers
-
-### ABC
-Language: English  
-Country: Australia
-- [x] returns articles
-- [x] uses current JSON-format
-- [ ] uses ISO-time
-- [x] has categories
-
-### China Daily
-Language: English  
-Country: China
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
-- [ ] has categories
-
-### CNN
-Language: English  
-Country:USA
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### ESPN
-Language: English  
-Country: USA
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### Fox News
-Language: English  
-Country: USA
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### Goal
-Language: English  
-Country: United Kingdom
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### Guardian
-Language: English  
-Country: United Kingdom
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### Guardian (Sport)
-Language: English  
-Country: United Kingdom
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### The Jakarta Post
-403 error -> bot detection  
-Language: English  
-Country: Indonesia
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
-- [ ] has categories
-
-### The Japan Times
-Language: English  
-Country: Japan
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### NBC
-Language: English  
-Country: USA
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### News24
-Language: English  
-Country: South Africa
-- [ ] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### South China Morning Post (economics)
-Language: English  
-Country: China
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### South China Morning Post (politics)
-Language: English  
-Country: China
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### TeleSur
-Language: English  
-Country: Venezuela
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### The News International
-Language: English  
-Country: Pakistan
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [ ] has categories
-
-### The Times of India
-Language: English  
-Country: India
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [ ] has categories
-
-### Yahoo Finance
-Language: English  
-Country: USA
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [x] has categories
-
-### Yahoo News
-Language: English  
-Country: USA
-- [x] returns articles
-- [x] uses current JSON-format
-- [x] uses ISO-time
-- [ ] has categories
+- [ ] ABC
+- [ ] China Daily
+- [x] CNN
+- [x] ESPN
+- [x] Fox News
+- [x] Goal
+- [x] Guardian
+- [x] Guradian (Sport)
+- [ ] The Jakarta Post
+- [x] The Japan Times
+- [x] NBC
+- [ ] News24
+- [x] South China Morning Post (economics)
+- [x] South China Morning Post (politics)
+- [x] TeleSur
+- [ ] The News International
+- [ ] The Times of India
+- [x] Yahoo Finance
+- [ ] Yahoo News
 
 ## Dependencies
 - requests
@@ -169,4 +28,4 @@ Country: USA
 - newspaper3k
 - json
 - fastapi
-- uvicorn[standard]
+- (only for testing) uvicorn[standard]
