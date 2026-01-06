@@ -17,10 +17,6 @@ def scrape_article(url):
     content=""
     for p in paragraphs:
         content += p.text.strip()
-<<<<<<< HEAD
-    print(content[:10])
-=======
->>>>>>> WebCrawler/Anh
     return content,title, publish_date
 
 def get_espn_articles(limit = None):
