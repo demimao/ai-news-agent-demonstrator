@@ -235,16 +235,41 @@ def generate_raw(
     # Increased timeout for large batches: 300s → 600s (10 minutes)
     request_timeout = timeout or 600
 
-    response = requests.post(
-        f"{base_url}/api/generate",
-        json={
-            "model": model_name,
-            "prompt": prompt,
-            "options": options,
-            "stream": False,
-        },
-        timeout=request_timeout,
-    )
+    print(f"[LLAMA_CLIENT] Sending request to {base_url}/api/generate")
+    print(f"[LLAMA_CLIENT] Model: {model_name}, Prompt length: {len(prompt)} chars, Max tokens: {max_tokens}, Timeout: {request_timeout}s")
+    
+    # First, verify Ollama is responding
+    try:
+        health_check = requests.get(f"{base_url}/api/tags", timeout=5)
+        if health_check.status_code != 200:
+            raise RuntimeError(f"Ollama health check failed: {health_check.status_code}")
+    except requests.exceptions.ConnectionError:
+        raise RuntimeError(f"Cannot connect to Ollama at {base_url}. Is Ollama running? Try: ollama serve")
+    except requests.exceptions.Timeout:
+        raise RuntimeError(f"Ollama at {base_url} is not responding. It may be stuck or overloaded.")
+    
+    try:
+        response = requests.post(
+            f"{base_url}/api/generate",
+            json={
+                "model": model_name,
+                "prompt": prompt,
+                "options": options,
+                "stream": False,
+            },
+            timeout=request_timeout,
+        )
+        print(f"[LLAMA_CLIENT] Response received: status={response.status_code}")
+    except requests.exceptions.Timeout:
+        print(f"[LLAMA_CLIENT] ERROR: Request timed out after {request_timeout} seconds")
+        print(f"[LLAMA_CLIENT] Ollama may be stuck. Try restarting Ollama.")
+        raise
+    except requests.exceptions.ConnectionError as e:
+        print(f"[LLAMA_CLIENT] ERROR: Cannot connect to Ollama at {base_url}. Is Ollama running?")
+        raise
+    except Exception as e:
+        print(f"[LLAMA_CLIENT] ERROR: Unexpected error: {e}")
+        raise
 
     try:
         response.raise_for_status()

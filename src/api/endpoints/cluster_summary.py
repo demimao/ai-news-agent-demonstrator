@@ -38,6 +38,10 @@ from datetime import datetime
 from typing import List, Optional, Dict
 from fastapi import APIRouter
 from pydantic import BaseModel
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+import logging
+import sys
 
 from api.schemas import Article
 from llm_engine.summarizer_llama import summarize_cluster_with_llama
@@ -47,6 +51,14 @@ from topic_labeling.llama_topic_labeler import generate_cluster_topic_label
 from topic_labeling.lda_pipeline import generate_lda_labels_for_cluster
 from topic_labeling.tfidf_pipeline import extract_tfidf_keywords
 
+# Configure logging to output to console
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[logging.StreamHandler(sys.stdout)]
+)
+logger = logging.getLogger(__name__)
+
 class ClusterSummaryRequest(BaseModel):
     request_id: str
     filters_used: dict = {}
@@ -54,8 +66,8 @@ class ClusterSummaryRequest(BaseModel):
 
 class ClusterInfo(BaseModel):
     cluster_id: int
-    category: str # one of the 5
-    subcategory: str # LLaMA-generated cluster topic
+    category: str
+    subcategory: str
     topic_summary: str
     articles: List[Article]
     article_count: int
@@ -73,8 +85,134 @@ class ClusterSummaryResponse(BaseModel):
 router = APIRouter(tags=["clustering"])
 
 
+def _process_single_cluster_with_keywords(
+    cluster: dict,
+    article_list_for_clustering: List[dict],
+    article_map: dict,
+) -> Optional[ClusterInfo]:
+    """Process a single cluster synchronously (for use in thread pool)."""
+    cluster_id = cluster["cluster_id"]
+    article_urls = cluster.get("article_urls", [])
+    print(f"[CLUSTER_{cluster_id}] Starting processing with {len(article_urls)} articles")
+
+    if not article_urls:
+        return None
+
+    # Combine article texts for this cluster
+    cluster_texts = [
+        a["text"]
+        for a in article_list_for_clustering
+        if a["url"] in article_urls
+    ]
+    combined_text = " ".join(cluster_texts).strip()
+
+    if not combined_text:
+        return None
+
+    # Get articles for this cluster
+    articles_in_cluster = [
+        article_map[url]
+        for url in article_urls 
+        if url in article_map
+    ]
+
+    if not articles_in_cluster:
+        return None
+
+    # Prepare data for parallel keyword extraction (independent of LLaMA calls)
+    articles_as_dicts = [
+        {
+            "id": art.url,
+            "title": art.title,
+            "body": art.body,
+        }
+        for art in articles_in_cluster
+    ]
+    article_texts = [f"{a.title}. {a.body}" for a in articles_in_cluster]
+    
+    # Generate cluster summary (blocking - needed for subsequent steps)
+    cluster_summary = summarize_cluster_with_llama(
+        text=str(combined_text),
+        language="en",
+    )
+
+    # Run independent operations in parallel: LDA, TF-IDF, topic label, category label
+    # Topic and category labels depend on summary, but can run in parallel with each other
+    # LDA and TF-IDF are completely independent
+    import concurrent.futures
+    
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        # Submit all independent tasks
+        lda_future = executor.submit(
+            lambda: generate_lda_labels_for_cluster(
+                cluster={
+                    "cluster_id": cluster_id,
+                    "articles": articles_as_dicts,
+                },
+                num_topics=3,
+            )
+        )
+        tfidf_future = executor.submit(
+            lambda: extract_tfidf_keywords(
+                texts=article_texts,
+                top_k=5,
+            )
+        )
+        topic_future = executor.submit(
+            lambda: generate_cluster_topic_label(
+                cluster_summary=cluster_summary,
+                max_words=4,
+            )
+        )
+        category_future = executor.submit(
+            lambda: generate_cluster_label_with_llama(
+                cluster_summary=cluster_summary,
+                article_count=len(articles_in_cluster),
+                use_lda=True, 
+                is_noise_cluster=cluster_id == -1,
+            )
+        )
+        
+        # Wait for all to complete
+        try:
+            lda_result = lda_future.result()
+            lda_keywords = lda_result.get("lda_labels", []) if lda_result else []
+        except Exception:
+            lda_keywords = []
+        
+        try:
+            tfidf_keywords = tfidf_future.result()
+        except Exception:
+            tfidf_keywords = []
+        
+        try:
+            subcategory = topic_future.result()
+        except Exception:
+            subcategory = ""
+        
+        try:
+            category = category_future.result()
+        except Exception:
+            category = "General News"
+    
+    print(f"[CLUSTER_{cluster_id}] Completed: category={category}, subcategory={subcategory}, lda_keywords={len(lda_keywords)}, tfidf_keywords={len(tfidf_keywords)}")
+
+    return ClusterInfo(
+        cluster_id=cluster_id,
+        category=category,
+        subcategory=subcategory,
+        topic_summary=cluster_summary,
+        articles=articles_in_cluster,
+        article_count=len(articles_in_cluster),
+        keywords={
+            "lda": lda_keywords,
+            "tfidf": tfidf_keywords,
+        },
+    )
+
+
 @router.post("/cluster_summary", response_model=ClusterSummaryResponse)
-def cluster_summary_endpoint(payload: ClusterSummaryRequest):
+async def cluster_summary_endpoint(payload: ClusterSummaryRequest):
     """
     Cluster articles and generate one summary per cluster.
 
@@ -126,8 +264,11 @@ def cluster_summary_endpoint(payload: ClusterSummaryRequest):
         })
 
     # ---- Cluster articles ----
+    print(f"[CLUSTER_SUMMARY] Clustering {len(article_list_for_clustering)} articles...")
+    logger.info(f"Clustering {len(article_list_for_clustering)} articles...")
     clusters = cluster_articles(article_list_for_clustering, method="hdbscan")
-    #total_clusters = len(clusters)
+    print(f"[CLUSTER_SUMMARY] Found {len(clusters)} clusters")
+    logger.info(f"Found {len(clusters)} clusters")
 
     # Handle empty clusters
     if not clusters:
@@ -139,108 +280,31 @@ def cluster_summary_endpoint(payload: ClusterSummaryRequest):
             processed_at=datetime.utcnow().isoformat(),
         )
 
-    results: List[ClusterInfo] = []
-
-    for cluster in clusters:
-        cluster_id = cluster["cluster_id"]
-        article_urls = cluster.get("article_urls", [])
-
-        # Skip if no articles in cluster
-        if not article_urls:
-            continue
-
-        # ---- Combine article texts for this cluster ----
-        cluster_texts = [
-            a["text"]
-            for a in article_list_for_clustering
-            if a["url"] in article_urls
+    # ---- Process clusters in parallel for better performance ----
+    loop = asyncio.get_event_loop()
+    
+    # Use ThreadPoolExecutor to run blocking LLaMA calls in parallel
+    with ThreadPoolExecutor(max_workers=min(5, len(clusters))) as executor:
+        tasks = [
+            loop.run_in_executor(
+                executor,
+                _process_single_cluster_with_keywords,
+                cluster,
+                article_list_for_clustering,
+                article_map,
+            )
+            for cluster in clusters
         ]
-        combined_text = " ".join(cluster_texts).strip()
-
-        # Skip if no text content
-        if not combined_text:
-            continue
-
-        # Get articles for this cluster first
-        articles_in_cluster = [
-            article_map[url]
-            for url in article_urls 
-            if url in article_map
-        ]
-
-        # Skip if no articles found in map
-        if not articles_in_cluster:
-            continue
-
-        # ---- Generate cluster summary ----
-        cluster_summary = summarize_cluster_with_llama(
-            text=combined_text,
-            language="en",
-        )
-
-         # ---- Generate cluster topics  ----
-        subcategory = generate_cluster_topic_label(
-            cluster_summary=cluster_summary,
-            max_words=4,
-        )
-
-        # ---- Assign fixed category label using LLaMA ----
-        category = generate_cluster_label_with_llama(
-            cluster_summary=cluster_summary,
-            article_count=len(articles_in_cluster),
-            use_lda=True, 
-            is_noise_cluster=cluster_id == -1, # noise clusters are always assigned to General News
-        )
-
-        # ---- LDA keywords ----
-        try:
-            # Convert Pydantic Article objects to dictionaries for LDA function
-            articles_as_dicts = [
-                {
-                    "id": art.url,
-                    "title": art.title,
-                    "body": art.body,
-                }
-                for art in articles_in_cluster
-            ]
-            lda_result = generate_lda_labels_for_cluster(
-                cluster={
-                    "cluster_id": cluster_id,
-                    "articles": articles_as_dicts,
-                },
-                num_topics=3,
-            )
-            lda_keywords = lda_result.get("lda_labels", [])
-        except Exception as e:
-            # Log the exception for debugging
-            import traceback
-            print(f"LDA keyword extraction failed: {e}")
-            print(traceback.format_exc())
-            lda_keywords = []
-
-        # ---- TF-IDF keywords ----
-        try:
-            tfidf_keywords = extract_tfidf_keywords(
-                texts=[f"{a.title}. {a.body}" for a in articles_in_cluster],
-                top_k=5,
-            )
-        except Exception:
-            tfidf_keywords = []
-
-        results.append(
-            ClusterInfo(
-                cluster_id=cluster_id,
-                category=category, # one of the 5
-                subcategory=subcategory, # LLaMA-generated cluster topic
-                topic_summary=cluster_summary, # LLaMA-generated cluster summary
-                articles=articles_in_cluster,
-                article_count=len(articles_in_cluster),
-                keywords={
-                    "lda": lda_keywords,
-                    "tfidf": tfidf_keywords,
-                },
-            )
-        )
+        
+        # Wait for all clusters to be processed
+        print(f"[CLUSTER_SUMMARY] Processing {len(tasks)} clusters in parallel...")
+        logger.info(f"Processing {len(tasks)} clusters in parallel...")
+        cluster_results = await asyncio.gather(*tasks)
+        print(f"[CLUSTER_SUMMARY] All clusters processed. Returning {len([r for r in cluster_results if r is not None])} results")
+        logger.info("All clusters processed")
+    
+    # Filter out None results (skipped clusters)
+    results = [r for r in cluster_results if r is not None]
 
     return ClusterSummaryResponse(
         request_id=payload.request_id,

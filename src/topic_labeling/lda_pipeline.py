@@ -121,12 +121,18 @@ def generate_lda_labels_for_cluster(
     corpus = [dictionary.doc2bow(text) for text in texts]
 
     # Train LDA model
+    # Reduced passes from 10 to 3 for faster processing while maintaining quality
+    # For small clusters (< 5 articles), fewer passes are sufficient
+    num_articles = len(texts)
+    passes = 3 if num_articles < 5 else 5  # Faster for small clusters
+    
     lda_model = models.LdaModel(
         corpus=corpus,
         id2word=dictionary,
         num_topics=num_topics,
-        passes=10,
+        passes=passes,
         random_state=42,
+        iterations=50,  # Limit iterations for speed
     )
 
     # Extract topic labels

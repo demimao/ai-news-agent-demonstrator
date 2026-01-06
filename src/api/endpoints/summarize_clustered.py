@@ -67,6 +67,8 @@ def _process_single_cluster(
     """Process a single cluster synchronously (for use in thread pool)."""
     cluster_id = cluster["cluster_id"]
     article_urls = cluster["article_urls"]
+    
+    print(f"[CLUSTER_{cluster_id}] Starting processing with {len(article_urls)} articles")
 
     # Combine article texts for this cluster
     cluster_texts = [
@@ -75,25 +77,52 @@ def _process_single_cluster(
         if a["url"] in article_urls
     ]
     combined_text = " ".join(cluster_texts)
+    print(f"[CLUSTER_{cluster_id}] Combined text length: {len(combined_text)} characters")
 
-    # Generate cluster summary
-    cluster_summary = summarize_cluster_with_llama(
-        text=str(combined_text),
-        language="en",
-    )
+    # Generate cluster summary (must complete first)
+    print(f"[CLUSTER_{cluster_id}] Calling summarize_cluster_with_llama...")
+    try:
+        cluster_summary = summarize_cluster_with_llama(
+            text=str(combined_text),
+            language="en",
+        )
+        print(f"[CLUSTER_{cluster_id}] Summary generated ({len(cluster_summary)} chars)")
+    except Exception as e:
+        print(f"[CLUSTER_{cluster_id}] ERROR in summarize_cluster_with_llama: {e}")
+        raise
 
-    # Generate cluster label
-    topic_label = generate_cluster_topic_label(
-        cluster_summary=cluster_summary
-    )
-
-    # Assign fixed category label
-    category_label = generate_cluster_label_with_llama(
-        cluster_summary=cluster_summary,
-        article_count=len(article_list_for_clustering),
-        use_lda=True,
-        is_noise_cluster=(cluster_id == -1),
-    )
+    # Run topic label and category label in parallel (both depend on summary)
+    print(f"[CLUSTER_{cluster_id}] Generating topic and category labels in parallel...")
+    import concurrent.futures
+    
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        topic_future = executor.submit(
+            lambda: generate_cluster_topic_label(cluster_summary=cluster_summary)
+        )
+        category_future = executor.submit(
+            lambda: generate_cluster_label_with_llama(
+                cluster_summary=cluster_summary,
+                article_count=len(article_list_for_clustering),
+                use_lda=True,
+                is_noise_cluster=(cluster_id == -1),
+            )
+        )
+        
+        try:
+            topic_label = topic_future.result()
+            print(f"[CLUSTER_{cluster_id}] Topic label: {topic_label}")
+        except Exception as e:
+            print(f"[CLUSTER_{cluster_id}] ERROR in generate_cluster_topic_label: {e}")
+            topic_label = ""
+        
+        try:
+            category_label = category_future.result()
+            print(f"[CLUSTER_{cluster_id}] Category label: {category_label}")
+        except Exception as e:
+            print(f"[CLUSTER_{cluster_id}] ERROR in generate_cluster_label_with_llama: {e}")
+            category_label = "General News"
+    
+    print(f"[CLUSTER_{cluster_id}] Completed processing")
 
     return {
         "cluster_id": cluster_id,
@@ -220,7 +249,7 @@ async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
                 executor,
                 summarize_mega_with_llama,
                 all_cluster_summaries,
-                len(cluster_payloads),
+                int(len(cluster_payloads)),
                 "en",
             )
         logger.info("Mega summary generated")
@@ -228,7 +257,7 @@ async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
     return SummarizeClusteredResponse(
         request_id=payload.request_id,
         summary_type="clustered_summary",
-        cluster_count=len(cluster_payloads),
+        cluster_count=int(len(cluster_payloads)),
         clusters=cluster_payloads,
         mega_summary=mega_summary,
         processed_at=datetime.utcnow().isoformat(),

@@ -62,8 +62,9 @@ def extract_tfidf_keywords(
         return []
     
     # Initialize TF-IDF vectorizer
+    # Increase max_features to get more candidates for filtering
     vectorizer = TfidfVectorizer(
-        max_features=top_k * 2,  # Get more features than needed for filtering
+        max_features=top_k * 5,  # Get 5x more features to ensure we have enough candidates
         min_df=min_df,
         max_df=max_df,
         stop_words="english",
@@ -79,19 +80,31 @@ def extract_tfidf_keywords(
         # Get feature names
         feature_names = vectorizer.get_feature_names_out()
         
+        if len(feature_names) == 0:
+            return []
+        
         # Calculate mean TF-IDF scores across all documents
         # Convert sparse matrix to dense array first
         dense_matrix = tfidf_matrix.toarray()  # type: ignore[attr-defined]
         mean_scores_array = np.mean(dense_matrix, axis=0)
         
-        # Get top keywords
-        top_indices = mean_scores_array.argsort()[-top_k:][::-1]
+        # Get top keywords - get more candidates than needed
+        # Sort by score descending and take top candidates
+        sorted_indices = mean_scores_array.argsort()[::-1]
         keywords: List[str] = []
-        for idx in top_indices:
-            if mean_scores_array[idx] > 0 and idx < len(feature_names):
-                keyword = str(feature_names[idx])
-                if keyword:
+        
+        for idx in sorted_indices:
+            if idx >= len(feature_names):
+                continue
+                
+            # Relaxed filtering: include keywords with any positive score
+            # This ensures we get closer to top_k keywords
+            if mean_scores_array[idx] >= 0:  # Changed from > 0 to >= 0
+                keyword = str(feature_names[idx]).strip()
+                if keyword and keyword not in keywords:  # Avoid duplicates
                     keywords.append(keyword)
+                    if len(keywords) >= top_k:
+                        break
         
         return keywords[:top_k]
     except (ValueError, IndexError, AttributeError):
