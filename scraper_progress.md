@@ -28,7 +28,7 @@ Country:USA
 Language: English  
 Country: USA
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -36,7 +36,7 @@ Country: USA
 Language: English  
 Country: USA
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -44,7 +44,7 @@ Country: USA
 Language: English  
 Country: United Kingdom
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -60,7 +60,7 @@ Country: United Kingdom
 Language: English  
 Country: United Kingdom
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -101,30 +101,38 @@ Country: South Africa
 Language: English  
 Country: China
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
 ### South China Morning Post (politics)
 Language: English  
 Country: China
+- [ ] returns articles
+- [ ] uses current JSON-format
+- [ ] uses ISO-time
+- [ ] has categories
+
+### Tass
+Language: English  
+Country: Russia
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
-- [x] has categories
+- [ ] has categories
 
 ### TeleSur
 Language: English  
 Country: Venezuela
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
-- [x] has categories
+- [ ] has categories
 
 ### The News International
 Language: English  
 Country: Pakistan
-- [x] returns articles
+- [ ] returns articles
 - [x] uses current JSON-format
 - [x] uses ISO-time
 - [ ] has categories
@@ -132,7 +140,7 @@ Country: Pakistan
 ### The Times of India
 Language: English  
 Country: India
-- [x] returns articles
+- [ ] returns articles
 - [x] uses current JSON-format
 - [x] uses ISO-time
 - [ ] has categories
@@ -141,7 +149,7 @@ Country: India
 Language: English  
 Country: USA
 - [x] returns articles
-- [x] uses current JSON-format
+- [ ] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 

@@ -590,3 +590,90 @@ https://www.barrons.com/articles/asml-stock-price-upgrade-top-pick-chips-fd6dcd3
  published_at missing in https://www.yahoo.com/news/articles/fatal-las-vegas-street-takeover-194452345.html 
  published_at missing in https://www.yahoo.com/news/articles/analysis-us-strike-venezuela-embolden-093057666.html 
  published_at missing in https://www.yahoo.com/news/articles/researcher-stunned-unprecedented-footage-extremely-220000896.html 
+###### Scrape Report for ESPN at 2026-01-06 15:36:23.848621 #####
+Incomplete article crawls: 4 
+Failed articles: 
+published_at missing in https://www.espn.com/nba/story/_/id/47522282/rockets-kevin-durant-says-game-winner-vs-suns-meant-more-being-kicked-out 
+published_at missing in https://www.espn.com/college-football/story/_/id/47522408/rb-kewan-lacy-returning-ole-miss-2026-sources-say 
+published_at missing in https://www.espn.com/nba/story/_/id/47522540/reeling-knicks-gotta-respond-drubbing-pistons 
+published_at missing in https://www.espn.com/womens-college-basketball/story/_/id/47434095/ap-women-college-basketball-2025-2026-top-25-poll-reaction-week-8 
+###### Scrape Report for FoxNews at 2026-01-06 15:36:29.400424 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-06 15:36:32.939679 #####
+Incomplete article crawls: 0 
+###### Scrape Report for GuardianSport at 2026-01-06 15:36:45.892981 #####
+Incomplete article crawls: 10 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/06/david-squires-ruben-amorim-enzo-maresca-thrown-overboard-manchester-united-chelsea-power-struggles 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-breakdown 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/05/raiders-fire-pete-carroll-nfl 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/video/2026/jan/06/ruben-amorim-axed-what-now-for-manchester-united-football-weekly 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/03/vaibhav-sooryavanshi-14-year-old-instagram-sensation-cricket-ipl-india 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2025/dec/30/david-squires-on-footballs-notable-people-and-big-moments-from-2025 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/video/2026/jan/05/chelsea-dagger-for-guardiola-as-arsenal-move-six-points-clear-football-weekly 
+###### Scrape Report for Goal at 2026-01-06 15:39:21.459551 #####
+Incomplete article crawls: 0 
+###### Scrape Report for South CHina Morning Post Politics at 2026-01-06 15:39:49.781903 #####
+Incomplete article crawls: 50 
+Failed articles: 
+https://www.scmp.com/news/china/politics/article/3338958/bid-change-taiwan-law-prompted-beijing-warn-war-risk-falls-first-hurdle?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338882/chinas-ideology-chief-calls-propaganda-officials-focus-economy?utm_source=rss_feed 
+https://www.scmp.com/news/china/article/3338827/trump-seen-top-global-risk-2026-us-slips-further-behind-china-eurasia-group?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338796/china-continues-chase-corrupt-tigers-state-council-veteran-put-under-probe?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338741/beijing-warns-war-over-taiwan-ruling-partys-move-rebrand-cross-strait-relations-law?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338633/us-kill-line-shocks-chinese-social-media-economic-woes-shatter-illusions?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338624/new-kmt-chair-hopes-take-peace-message-beijing-while-taiwan-political-tightrope?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338596/xi-jinpings-anti-corruption-drive-snares-record-65-tigers-2025?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338545/beijing-pledges-utmost-sincerity-continue-push-reunite-peacefully-taiwan?utm_source=rss_feed 
+https://www.scmp.com/opinion/china-opinion/article/3338323/history-makes-clear-powerful-china-not-expansionist?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338396/beijing-slams-taiwanese-leader-lais-new-years-speech-lies-and-malice?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338375/we-must-not-give-corrupt-officials-any-hiding-place-xi-jinping-tells-cadres?utm_source=rss_feed 
+https://www.scmp.com/news/us/diplomacy/article/3338245/how-new-c100-chief-plans-help-chinese-americans-strike-middle-ground-china?utm_source=rss_feed 
+https://www.scmp.com/news/china/diplomacy/article/3338333/new-years-speech-xi-urges-growth-and-vows-unstoppable-taiwan-reunification?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338297/multiple-chinese-cities-curb-public-new-years-eve-countdowns-police-stress-safety?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338127/no-fixed-cultural-identity-new-chinese-american-writers-are-telling-their-own-stories?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338165/ceo-monk-scandal-china-creates-new-oversight-body-buddhist-clergy?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3338136/china-unveils-new-ethnic-unity-and-language-laws-national-security-perspective?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337900/why-chinese-victims-unit-731-and-japans-wwii-bio-warfare-are-still-waiting-justice?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337851/what-next-taiwans-lai-us37-billion-defence-boost-frozen-kmt-allies?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337838/china-warns-foreign-forces-deploy-ai-deepfakes-stir-panic-and-steal-data?utm_source=rss_feed 
+https://www.scmp.com/news/china/article/3337856/record-taiwan-arms-deal-casts-shadow-over-trumps-2026-beijing-visit?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337841/taiwans-lawmakers-vote-start-impeachment-process-against-william-lai?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337815/chinas-mega-expressway-tunnel-opens-xinjiang-halves-north-south-travel-time?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337759/china-vows-keep-fight-after-record-number-tigers-caught-corruption-net?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337707/china-axes-8-top-advisory-body-cppcc-including-4-defence-firm-chiefs?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337640/taipei-mayor-cuts-shanghai-visit-short-oversee-security-following-deadly-stabbing?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337517/can-beijing-count-taiwans-kmt-advance-reunification-plans?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337533/china-probes-museum-art-theft-claims-make-louvre-thieves-look-dumb?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337522/taiwan-ramps-security-measures-coming-holidays-after-mass-stabbing?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/series/3337466/beijings-recalibration-its-taiwan-policy?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337326/fringe-view-chinas-history-sparks-official-rebuke-after-going-viral-online?utm_source=rss_feed 
+https://www.scmp.com/news/us/diplomacy/article/3337399/mistrial-case-ex-top-aide-new-york-governor-charged-working-china-agent?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337342/has-mainland-chinas-taiwan-policy-entered-new-phase?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337336/chinas-military-newspaper-pla-daily-accuses-japan-showing-no-respect-history?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337299/china-praises-joint-effort-us-after-pair-sentenced-drug-related-money-laundering?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337265/chinese-spy-propagandist-former-confucius-institute-director-tells-his-story?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337063/chinas-top-court-sends-message-employers-sexual-harassment?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3335844/labubu-blockbuster-films-was-2025-year-chinas-soft-power-went-mainstream?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337072/china-warns-india-over-poet-monk-dont-even-think-about-stealing-our-6th-dalai-lama?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337146/despite-political-tensions-japanese-sushi-chain-sushiro-debuts-huge-crowds-shanghai?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3337110/taiwans-opposition-lawmakers-vow-impeach-leader-william-lai?utm_source=rss_feed 
+https://www.scmp.com/news/world/article/3336982/chinas-heat-pump-tech-tokyo-clarifies-taiwan-stance-beijing-scmps-7-highlights?utm_source=rss_feed 
+https://www.scmp.com/news/china/article/3336974/us-highlights-panama-security-ties-china-linked-canal-ports-deal-stalls?utm_source=rss_feed 
+https://www.scmp.com/news/us/diplomacy/article/3336954/trump-upends-us-foreign-policy-analysts-see-fresh-openings-china?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3336672/taiwan-government-accused-trying-bypass-legislature-amid-bitter-funding-row?utm_source=rss_feed 
+https://www.scmp.com/business/china-business/article/3336397/chinas-new-drug-insurance-lifeline-patients-or-squeeze-big-pharmaceutical-firms?utm_source=rss_feed 
+https://www.scmp.com/news/china/politics/article/3336590/china-seizes-430kg-cocaine-aided-us-intel-sign-anti-drug-agreement-may-be-working?utm_source=rss_feed 
+https://www.scmp.com/news/us/article/3336552/us-rejects-claims-indo-pacific-retreat-says-aid-being-recalibrated-counter-china?utm_source=rss_feed 
+https://www.scmp.com/news/china/diplomacy/article/3336547/mexico-stands-50-cent-tariffs-chinese-goods-says-move-will-protect-350000-jobs?utm_source=rss_feed 
+###### Scrape Report for Times of India at 2026-01-06 15:39:56.819965 #####
+Incomplete article crawls: 1 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/i-named-him-apon-abhishek-banerjee-meets-sunali-khatun-who-gave-birth-after-repatriation-from-bangladesh-watch/articleshow/126376124.cms 
+###### Scrape Report for YahooNews at 2026-01-06 15:40:02.909255 #####
+Incomplete article crawls: 1 
+Failed articles: 
+https://www.yahoo.com/news/articles/ukraine-targets-moscow-daily-drones-233100369.html 

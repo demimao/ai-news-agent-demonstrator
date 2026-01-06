@@ -37,6 +37,8 @@ class RSS():
 	thenews_rss = "https://feeds.feedburner.com/com/Yeor"
 	cnn_rss = "http://rss.cnn.com/rss/cnn_topstories.rss"
 	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
+	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
+
 	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():

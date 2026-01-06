@@ -5,7 +5,7 @@ from fastapi import FastAPI
 # from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
-# from ESPN.espn_scraper import get_espn_articles
+from ESPN.espn_scraper import get_espn_articles
 from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
 from Goal.goal_scraper import get_goal_articles
 from RSS.rss_fetching import fetch_rss_articles
@@ -14,7 +14,7 @@ from NBC.nbc_scraper import get_nbc_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from CNN.cnn_scraper import get_cnn_articles
 from ChinaDaily.chinadaily_scraper import get_chinadaily_articles
-# from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
+from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
 from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
 from TeleSur.telesur_scraper import get_telesur_articles
 from ABC.abc_scraper import get_abc_articles
@@ -120,19 +120,20 @@ def scmp_politics():
 	articles = get_scmp_econ_articles()
 	return articles
 
+# merge conflict not resolved
+# @app.get("/southchinamorningpost/politics")
+# def scmp_politics():
+# 	articles = get_scmp_pol_articles()
+# 	return articles
 
-@app.get("/southchinamorningpost/politics")
-def scmp_politics():
-	articles = get_scmp_pol_articles()
-	return articles
-
-@app.get("/tass")
-def rss():
-	articles = get_tass_articles()
-	return articles
+# date format is of type datetime, not of type string, thus cant be put in a json, TODO
+# @app.get("/tass")
+# def tass():
+# 	articles = get_tass_articles()
+# 	return articles
 
 @app.get("/telesur")
-def scmp_politics():
+def telesur():
 	articles = get_telesur_articles()
 	return articles
 
@@ -143,7 +144,7 @@ def scmp_politics():
 # 	return articles
 
 @app.get("/timesofindia")
-def rss():
+def timesofindia():
 	articles = get_timesofindia_articles()
 	return articles
 
@@ -163,8 +164,104 @@ def rss():
 	articles = fetch_rss_articles(RSS.rss_feeds)
 	return articles
 
+
 # helper in case we want to limit body
 def limit_chars(articles):
 	for article in articles:
 		article['body']= article['body'][:3000]
 	return articles
+
+# this function is only for testing purposes, it is not used in n8n
+def generate_json():
+	articles = []
+	limit_amount = 1
+
+	# print("ABC")
+	# abc_articles = get_abc_articles()
+	# articles += abc_articles
+
+	# print("China Daily")
+	# chinadaily_articles = get_chinadaily_articles()
+	# articles += chinadaily_articles
+
+	print("CNN")
+	cnn_articles = get_cnn_articles(limit = limit_amount)
+	articles += cnn_articles
+
+	print("ESPN")
+	espn_articles = get_espn_articles(limit = limit_amount)
+	articles += espn_articles
+
+	print("Fox News")
+	foxnews_articles = get_foxnews_articles(limit = limit_amount)
+	articles += foxnews_articles
+
+	print("Goal")
+	goal_articles = get_goal_articles(Static_values.goal_url)
+	articles += goal_articles
+
+	print("Guardian")
+	guardian_articles = get_guardian_articles(limit = limit_amount)
+	articles += guardian_articles
+
+	print("Guardian Sport")
+	guardiansport_articles = get_guardiansport_articles(limit = limit_amount)
+	articles += guardiansport_articles
+
+	# print("The Jakarta Post")
+	# jakartapost_articles = get_jakartapost_articles()
+	# articles += jakartapost_articles
+
+	print("The Japan Times")
+	japantimes_articles = get_japantimes_articles(limit = limit_amount)
+	articles += japantimes_articles
+
+	print("NBC")
+	nbc_articles = get_nbc_articles(limit = limit_amount)
+	articles += nbc_articles
+
+	# print("News24")
+	# news24_articles = get_news24_articles()
+	# articles += news24_articles
+
+	print("SCMP Economics")
+	scmp_econ_articles = get_scmp_econ_articles(limit = limit_amount)
+	articles += scmp_econ_articles
+
+	# merge conflict not resolved
+	print("SCMP Politics")
+	scmp_pol_articles = get_scmp_pol_articles(limit = limit_amount)
+	articles += scmp_pol_articles
+
+	# date format is of type datetime, not of type string, thus cant be put in a json, TODO
+	print("Tass")
+	tass_articles = get_tass_articles(limit = limit_amount)
+	articles += tass_articles
+
+	print("TeleSur")
+	telesur_articles = get_telesur_articles(limit = limit_amount)
+	articles += telesur_articles
+	
+	# print("The News")
+	# thenews_articles = get_thenews_articles()
+	# articles += thenews_articles
+
+	print("Times of India")
+	timesofindia_articles = get_timesofindia_articles(limit = limit_amount)
+	articles += timesofindia_articles
+
+	print("Yahoo Finance")
+	yahoofinance_articles = get_yahoofinance_articles(limit = limit_amount)
+	articles += yahoofinance_articles
+
+	print("Yahoo News")
+	yahoonews_articles = get_yahoonews_articles(limit = limit_amount)
+	articles += yahoonews_articles
+
+	with open('articles.json','w') as jsonfile:
+		json.dump(articles, jsonfile, indent=4)
+		print("written to articles.json")
+
+
+# uncomment this line to generate a json
+generate_json()
