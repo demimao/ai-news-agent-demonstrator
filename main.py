@@ -40,6 +40,10 @@ from constants import RSS, Static_values
 #
 
 
+"""
+not working scrapers are commented, we will un-comment them once they're running
+"""
+
 app = FastAPI()
 
 @app.get("/")
@@ -73,25 +77,25 @@ def cnn():
 # 	articles = get_espn_articles()
 # 	return articles
 
-@app.get("/foxnews")
-def foxnews():
-	articles = get_foxnews_articles()
-	return articles
+# @app.get("/foxnews")
+# def foxnews():
+# 	articles = get_foxnews_articles()
+# 	return articles
 
-@app.get("/goal")
-def goal():
-	articles = get_goal_articles(Static_values.goal_url)
-	return articles
+# @app.get("/goal")
+# def goal():
+# 	articles = get_goal_articles(Static_values.goal_url)
+# 	return articles
 
 @app.get("/guardian")
 def guardian():
 	articles = get_guardian_articles()
 	return articles
 
-@app.get("/guardiansport")
-def guardiansport():
-	articles = get_guardiansport_articles()
-	return articles
+# @app.get("/guardiansport")
+# def guardiansport():
+# 	articles = get_guardiansport_articles()
+# 	return articles
 
 # not functional
 # @app.get("/jakartapost")
@@ -115,10 +119,10 @@ def nbc():
 # 	articles = get_news24_articles()
 # 	return articles
 
-@app.get("/southchinamorningpost/economics")
-def scmp_politics():
-	articles = get_scmp_econ_articles()
-	return articles
+# @app.get("/southchinamorningpost/economics")
+# def scmp_politics():
+# 	articles = get_scmp_econ_articles()
+# 	return articles
 
 # merge conflict not resolved
 # @app.get("/southchinamorningpost/politics")
@@ -132,10 +136,10 @@ def scmp_politics():
 # 	articles = get_tass_articles()
 # 	return articles
 
-@app.get("/telesur")
-def telesur():
-	articles = get_telesur_articles()
-	return articles
+# @app.get("/telesur")
+# def telesur():
+# 	articles = get_telesur_articles()
+# 	return articles
 
 # keine categories
 # @app.get("/thenews")
@@ -143,15 +147,15 @@ def telesur():
 # 	articles = get_thenews_articles()
 # 	return articles
 
-@app.get("/timesofindia")
-def timesofindia():
-	articles = get_timesofindia_articles()
-	return articles
+# @app.get("/timesofindia")
+# def timesofindia():
+# 	articles = get_timesofindia_articles()
+# 	return articles
 
-@app.get("/yahoofinance")
-def yahoofinance():
-	articles = get_yahoofinance_articles()
-	return articles
+# @app.get("/yahoofinance")
+# def yahoofinance():
+# 	articles = get_yahoofinance_articles()
+# 	return articles
 
 # no published and category
 # @app.get("/yahoonews")
@@ -174,7 +178,7 @@ def limit_chars(articles):
 # this function is only for testing purposes, it is not used in n8n
 def generate_json():
 	articles = []
-	limit_amount = 1
+	limit_amount = 50
 
 	# print("ABC")
 	# abc_articles = get_abc_articles()
@@ -188,25 +192,25 @@ def generate_json():
 	cnn_articles = get_cnn_articles(limit = limit_amount)
 	articles += cnn_articles
 
-	print("ESPN")
-	espn_articles = get_espn_articles(limit = limit_amount)
-	articles += espn_articles
+	# print("ESPN")
+	# espn_articles = get_espn_articles(limit = limit_amount)
+	# articles += espn_articles
 
-	print("Fox News")
-	foxnews_articles = get_foxnews_articles(limit = limit_amount)
-	articles += foxnews_articles
+	# print("Fox News")
+	# foxnews_articles = get_foxnews_articles(limit = limit_amount)
+	# articles += foxnews_articles
 
-	print("Goal")
-	goal_articles = get_goal_articles(Static_values.goal_url)
-	articles += goal_articles
+	# print("Goal")
+	# goal_articles = get_goal_articles(Static_values.goal_url)
+	# articles += goal_articles
 
 	print("Guardian")
 	guardian_articles = get_guardian_articles(limit = limit_amount)
 	articles += guardian_articles
 
-	print("Guardian Sport")
-	guardiansport_articles = get_guardiansport_articles(limit = limit_amount)
-	articles += guardiansport_articles
+	# print("Guardian Sport")
+	# guardiansport_articles = get_guardiansport_articles(limit = limit_amount)
+	# articles += guardiansport_articles
 
 	# print("The Jakarta Post")
 	# jakartapost_articles = get_jakartapost_articles()
@@ -224,39 +228,39 @@ def generate_json():
 	# news24_articles = get_news24_articles()
 	# articles += news24_articles
 
-	print("SCMP Economics")
-	scmp_econ_articles = get_scmp_econ_articles(limit = limit_amount)
-	articles += scmp_econ_articles
+	# print("SCMP Economics")
+	# scmp_econ_articles = get_scmp_econ_articles(limit = limit_amount)
+	# articles += scmp_econ_articles
 
 	# merge conflict not resolved
-	print("SCMP Politics")
-	scmp_pol_articles = get_scmp_pol_articles(limit = limit_amount)
-	articles += scmp_pol_articles
+	# print("SCMP Politics")
+	# scmp_pol_articles = get_scmp_pol_articles(limit = limit_amount)
+	# articles += scmp_pol_articles
 
 	# date format is of type datetime, not of type string, thus cant be put in a json, TODO
-	print("Tass")
-	tass_articles = get_tass_articles(limit = limit_amount)
-	articles += tass_articles
+	# print("Tass")
+	# tass_articles = get_tass_articles(limit = limit_amount)
+	# articles += tass_articles
 
-	print("TeleSur")
-	telesur_articles = get_telesur_articles(limit = limit_amount)
-	articles += telesur_articles
+	# print("TeleSur")
+	# telesur_articles = get_telesur_articles(limit = limit_amount)
+	# articles += telesur_articles
 	
 	# print("The News")
 	# thenews_articles = get_thenews_articles()
 	# articles += thenews_articles
 
-	print("Times of India")
-	timesofindia_articles = get_timesofindia_articles(limit = limit_amount)
-	articles += timesofindia_articles
+	# print("Times of India")
+	# timesofindia_articles = get_timesofindia_articles(limit = limit_amount)
+	# articles += timesofindia_articles
 
-	print("Yahoo Finance")
-	yahoofinance_articles = get_yahoofinance_articles(limit = limit_amount)
-	articles += yahoofinance_articles
+	# print("Yahoo Finance")
+	# yahoofinance_articles = get_yahoofinance_articles(limit = limit_amount)
+	# articles += yahoofinance_articles
 
-	print("Yahoo News")
-	yahoonews_articles = get_yahoonews_articles(limit = limit_amount)
-	articles += yahoonews_articles
+	# print("Yahoo News")
+	# yahoonews_articles = get_yahoonews_articles(limit = limit_amount)
+	# articles += yahoonews_articles
 
 	with open('articles.json','w') as jsonfile:
 		json.dump(articles, jsonfile, indent=4)
