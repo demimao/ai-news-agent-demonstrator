@@ -37,19 +37,15 @@ def get_yahoonews_articles(limit=None):
 			dt = datetime.fromisoformat(clean_str)
 			published_date = str(dt.astimezone(timezone.utc))
 			published_date = (published_date.split(' ')[0]+'T'+published_date.split(' ')[1]).replace('+00:00','Z')
-			now_utc = datetime.now(timezone.utc)
-			iso_format = now_utc.isoformat(timespec='seconds')
-			retrieved_at = iso_format.replace('+00:00', 'Z')
 			# find category from url
 			category = Categories.get_category(url)
 			article_json = {
-				"id": url,
+				"url": url,
 				"title": title,
 				"body": body,
 				"language": "en",
 				"source": "YahooNews",
 				"published_at": published_at,
-				"retrieved_at":retrieved_at,
 				"category": category
 			}
 			parsed_articles.append(article_json)

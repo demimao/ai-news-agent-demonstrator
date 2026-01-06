@@ -37,18 +37,14 @@ def get_guardiansport_articles(limit = None):
             if limit and counter>limit:
                 return articles
             content, title, publish_at = scrape_article(link)
-            now_utc = datetime.now(timezone.utc)
-            iso_format = now_utc.isoformat(timespec='seconds')
-            retrieved_at = iso_format.replace('+00:00', 'Z')
             if content:
                 article_json = {
-                    "id": link,
+                    "url": link,
                     "title": title,
                     "body": content,
                     "language": "en",
                     "source": "Guardian",
                     "published_at": publish_at,
-                    "retrieved_at":retrieved_at,
                     "category": "sports"
                 }
             for key,value in article_json.items():

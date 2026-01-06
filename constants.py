@@ -2,25 +2,23 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 class Article_object:
-	def __init__(self,id, source, title, body, language, published_at,retrieved_at, category):
-		self.id = id
+	def __init__(self,url, source, title, body, language, published_at, category):
+		self.url = url
 		self.source = source
 		self.title = title
 		self.body = body
 		self.language = language
 		self.published_at = published_at
-		self.retrieved_at = retrieved_at
 		self.category = category
 	
 	def create_json_item(self):
 		        return {
-                'id':self.id,
+                'url':self.url,
                 'source':self.source,
                 'title':self.title,
                 'body':self.body,
                 'language':self.language,
                 'published_at':self.published_at, 
-				'retrieved_at':self.retrieved_at,
                 'category':self.category
                 }
 class RSS():

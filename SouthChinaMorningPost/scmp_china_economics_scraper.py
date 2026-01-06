@@ -36,10 +36,7 @@ def get_scmp_econ_articles(limit = None):
             if content:
                 id=link
                 category='economics'
-                now_utc = datetime.now(timezone.utc)
-                iso_format = now_utc.isoformat(timespec='seconds')
-                retrieved_at = iso_format.replace('+00:00', 'Z')
-                article = Article_object(id, "South China Morning Post Economics", title, content, "en", publish_at,retrieved_at, category)
+                article = Article_object(id, "South China Morning Post Economics", title, content, "en", publish_at, category)
                 article_json = article.create_json_item()
                 for key,value in article_json.items():
                     if value==None:

@@ -35,17 +35,13 @@ def get_yahoofinance_articles(limit = None):
                 return articles
             content, title, publish_at = scrape_article(link)
             if content and title and publish_at:
-                now_utc = datetime.now(timezone.utc)
-                iso_format = now_utc.isoformat(timespec='seconds')
-                retrieved_at = iso_format.replace('+00:00', 'Z')
                 article_json = {
-                    "id": link,
+                    "url": link,
                     "title": title,
                     "body": content,
                     "language": "en",
                     "source": "YahooFinance",
                     "published_at": publish_at,
-                    "retrieved_at":retrieved_at,
                     "category": "business"
                 }
             for key,value in article_json.items():

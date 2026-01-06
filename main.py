@@ -71,31 +71,30 @@ def cnn():
 	articles = get_cnn_articles()
 	return articles
 
-# syntax error
-# @app.get("/espn")
-# def espn():
-# 	articles = get_espn_articles()
-# 	return articles
+@app.get("/espn")
+def espn():
+	articles = get_espn_articles()
+	return articles
 
-# @app.get("/foxnews")
-# def foxnews():
-# 	articles = get_foxnews_articles()
-# 	return articles
+@app.get("/foxnews")
+def foxnews():
+	articles = get_foxnews_articles()
+	return articles
 
-# @app.get("/goal")
-# def goal():
-# 	articles = get_goal_articles(Static_values.goal_url)
-# 	return articles
+@app.get("/goal")
+def goal():
+	articles = get_goal_articles(Static_values.goal_url)
+	return articles
 
 @app.get("/guardian")
 def guardian():
 	articles = get_guardian_articles()
 	return articles
 
-# @app.get("/guardiansport")
-# def guardiansport():
-# 	articles = get_guardiansport_articles()
-# 	return articles
+@app.get("/guardiansport")
+def guardiansport():
+	articles = get_guardiansport_articles()
+	return articles
 
 # not functional
 # @app.get("/jakartapost")
@@ -119,49 +118,46 @@ def nbc():
 # 	articles = get_news24_articles()
 # 	return articles
 
-# @app.get("/southchinamorningpost/economics")
-# def scmp_politics():
-# 	articles = get_scmp_econ_articles()
-# 	return articles
+@app.get("/southchinamorningpost/economics")
+def scmp_politics():
+	articles = get_scmp_econ_articles()
+	return articles
 
-# merge conflict not resolved
-# @app.get("/southchinamorningpost/politics")
-# def scmp_politics():
-# 	articles = get_scmp_pol_articles()
-# 	return articles
+@app.get("/southchinamorningpost/politics")
+def scmp_politics():
+	articles = get_scmp_pol_articles()
+	return articles
 
 # date format is of type datetime, not of type string, thus cant be put in a json, TODO
-# @app.get("/tass")
-# def tass():
-# 	articles = get_tass_articles()
-# 	return articles
+@app.get("/tass")
+def tass():
+	articles = get_tass_articles()
+	return articles
 
-# @app.get("/telesur")
-# def telesur():
-# 	articles = get_telesur_articles()
-# 	return articles
+@app.get("/telesur")
+def telesur():
+	articles = get_telesur_articles()
+	return articles
 
-# keine categories
-# @app.get("/thenews")
-# def rss():
-# 	articles = get_thenews_articles()
-# 	return articles
+@app.get("/thenews")
+def rss():
+	articles = get_thenews_articles()
+	return articles
 
 @app.get("/timesofindia")
 def timesofindia():
 	articles = get_timesofindia_articles()
 	return articles
 
-# @app.get("/yahoofinance")
-# def yahoofinance():
-# 	articles = get_yahoofinance_articles()
-# 	return articles
+@app.get("/yahoofinance")
+def yahoofinance():
+	articles = get_yahoofinance_articles()
+	return articles
 
-# no published and category
-# @app.get("/yahoonews")
-# def yahoonews():
-# 	articles = get_yahoonews_articles()
-# 	return articles
+@app.get("/yahoonews")
+def yahoonews():
+	articles = get_yahoonews_articles()
+	return articles
 
 @app.get("/rss")
 def rss():
@@ -268,4 +264,4 @@ def generate_json():
 
 
 # uncomment this line to generate a json
-generate_json()
+#generate_json()

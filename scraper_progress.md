@@ -28,7 +28,7 @@ Country:USA
 Language: English  
 Country: USA
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -36,7 +36,7 @@ Country: USA
 Language: English  
 Country: USA
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -44,7 +44,7 @@ Country: USA
 Language: English  
 Country: United Kingdom
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -60,7 +60,7 @@ Country: United Kingdom
 Language: English  
 Country: United Kingdom
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -101,33 +101,33 @@ Country: South Africa
 Language: English  
 Country: China
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
 ### South China Morning Post (politics)
 Language: English  
 Country: China
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
-- [ ] has categories
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [x] has categories
 
 ### Tass
 Language: English  
 Country: Russia
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
-- [ ] has categories
+- [x] has categories
 
 ### TeleSur
 Language: English  
 Country: Venezuela
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
-- [ ] has categories
+- [x] has categories
 
 ### The News International
 Language: English  
@@ -135,7 +135,7 @@ Country: Pakistan
 - [ ] returns articles
 - [x] uses current JSON-format
 - [x] uses ISO-time
-- [ ] has categories
+- [x] has categories
 
 ### The Times of India
 Language: English  
@@ -149,7 +149,7 @@ Country: India
 Language: English  
 Country: USA
 - [x] returns articles
-- [ ] uses current JSON-format
+- [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
 
@@ -159,7 +159,7 @@ Country: USA
 - [x] returns articles
 - [x] uses current JSON-format
 - [x] uses ISO-time
-- [ ] has categories
+- [x] has categories
 
 ## some internal stuff
 

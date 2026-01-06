@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values, Utils
+from constants import Article_object, Static_values, Utils, Categories
 from datetime import datetime,timezone
 
 def scrape_article(url):
@@ -39,11 +39,8 @@ def get_telesur_articles(limit = None):
             content, title, publish_at = scrape_article(link)
             if content:
                 id=link
-                category = "south american news"
-                now_utc = datetime.now(timezone.utc)
-                iso_format = now_utc.isoformat(timespec='seconds')
-                retrieved_at = iso_format.replace('+00:00', 'Z')
-                article = Article_object(id, "Telesur", title, content, "en", publish_at,retrieved_at, category)
+                category = Categories.get_category(link)
+                article = Article_object(id, "Telesur", title, content, "en", publish_at, category)
                 article_json = article.create_json_item()
                 for key,value in article_json.items():
                     if value==None:
