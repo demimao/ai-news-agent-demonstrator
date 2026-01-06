@@ -3,7 +3,7 @@
 ## Status of Scrapers
 - [ ] ABC
 - [ ] China Daily
-- [x] CNN
+- [ ] CNN
 - [x] ESPN
 - [x] Fox News
 - [x] Goal
