@@ -188,9 +188,11 @@ def generate_json():
 	# chinadaily_articles = get_chinadaily_articles()
 	# articles += chinadaily_articles
 
+	"""
 	print("CNN")
 	cnn_articles = get_cnn_articles(limit = limit_amount)
 	articles += cnn_articles
+	"""
 
 	# print("ESPN")
 	# espn_articles = get_espn_articles(limit = limit_amount)
@@ -204,9 +206,11 @@ def generate_json():
 	# goal_articles = get_goal_articles(Static_values.goal_url)
 	# articles += goal_articles
 
+	"""
 	print("Guardian")
 	guardian_articles = get_guardian_articles(limit = limit_amount)
 	articles += guardian_articles
+	"""
 
 	# print("Guardian Sport")
 	# guardiansport_articles = get_guardiansport_articles(limit = limit_amount)
@@ -216,6 +220,7 @@ def generate_json():
 	# jakartapost_articles = get_jakartapost_articles()
 	# articles += jakartapost_articles
 
+	"""
 	print("The Japan Times")
 	japantimes_articles = get_japantimes_articles(limit = limit_amount)
 	articles += japantimes_articles
@@ -223,6 +228,7 @@ def generate_json():
 	print("NBC")
 	nbc_articles = get_nbc_articles(limit = limit_amount)
 	articles += nbc_articles
+	"""
 
 	# print("News24")
 	# news24_articles = get_news24_articles()
@@ -250,9 +256,9 @@ def generate_json():
 	# thenews_articles = get_thenews_articles()
 	# articles += thenews_articles
 
-	# print("Times of India")
-	# timesofindia_articles = get_timesofindia_articles(limit = limit_amount)
-	# articles += timesofindia_articles
+	print("Times of India")
+	timesofindia_articles = get_timesofindia_articles(limit = limit_amount)
+	articles += timesofindia_articles
 
 	# print("Yahoo Finance")
 	# yahoofinance_articles = get_yahoofinance_articles(limit = limit_amount)

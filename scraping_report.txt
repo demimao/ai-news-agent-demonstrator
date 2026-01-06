@@ -677,3 +677,57 @@ https://timesofindia.indiatimes.com/india/i-named-him-apon-abhishek-banerjee-mee
 Incomplete article crawls: 1 
 Failed articles: 
 https://www.yahoo.com/news/articles/ukraine-targets-moscow-daily-drones-233100369.html 
+###### Scrape Report for Times of India at 2026-01-06 17:02:19.359422 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/cant-be-labs-of-hate-jnu-vows-strict-action-over-anti-pm-slogans-fir-filed-against-students/articleshow/126377548.cms 
+https://timesofindia.indiatimes.com/india/punjab-aap-accuses-himachal-govt-of-imposing-rs-500-crore-illegal-financial-burden-on-beas-board/articleshow/126377452.cms 
+https://timesofindia.indiatimes.com/india/bjp-running-away-from-issue-of-pollution-aap-stages-protest-in-delhi-assembly-over-rising-aqi/articleshow/126377399.cms 
+https://timesofindia.indiatimes.com/india/sir-row-ec-tells-sc-it-has-power-to-undertake-electoral-roll-revision-addresses-nrc-concerns/articleshow/126376816.cms 
+https://timesofindia.indiatimes.com/india/air-pollution-car-now-status-symbol-says-sc-adds-rich-people-should-also-sacrifice/articleshow/126376960.cms 
+https://timesofindia.indiatimes.com/india/i-named-him-apon-abhishek-banerjee-meets-sunali-khatun-who-gave-birth-after-repatriation-from-bangladesh-watch/articleshow/126376124.cms 
+https://timesofindia.indiatimes.com/india/up-excise-arrests-climate-activist-harjeet-singh-after-ed-tip-off-his-pakistan-bangladesh-visits-under-lens/articleshow/126376472.cms 
+https://timesofindia.indiatimes.com/india/up-completes-high-resolution-aerial-surveys-along-ganga-measures-to-help-in-tech-driven-river-rejuvenation/articleshow/126375428.cms 
+https://timesofindia.indiatimes.com/india/cbse-rolls-out-psycho-social-counselling-support-for-board-aspirants/articleshow/126375167.cms 
+https://timesofindia.indiatimes.com/india/govt-bets-on-young-doctors-women-scientists-to-widen-indias-health-research-base/articleshow/126374923.cms 
+https://timesofindia.indiatimes.com/india/ec-using-bjp-developed-app-for-sir-mamata-levels-fresh-charge-calls-exercise-illegal/articleshow/126374336.cms 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+###### Scrape Report for Times of India at 2026-01-06 17:06:16.343467 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/cant-be-labs-of-hate-jnu-vows-strict-action-over-anti-pm-slogans-fir-filed-against-students/articleshow/126377548.cms 
+https://timesofindia.indiatimes.com/india/punjab-aap-accuses-himachal-govt-of-imposing-rs-500-crore-illegal-financial-burden-on-beas-board/articleshow/126377452.cms 
+https://timesofindia.indiatimes.com/india/bjp-running-away-from-issue-of-pollution-aap-stages-protest-in-delhi-assembly-over-rising-aqi/articleshow/126377399.cms 
+https://timesofindia.indiatimes.com/india/sir-row-ec-tells-sc-it-has-power-to-undertake-electoral-roll-revision-addresses-nrc-concerns/articleshow/126376816.cms 
+https://timesofindia.indiatimes.com/india/air-pollution-car-now-status-symbol-says-sc-adds-rich-people-should-also-sacrifice/articleshow/126376960.cms 
+https://timesofindia.indiatimes.com/india/i-named-him-apon-abhishek-banerjee-meets-sunali-khatun-who-gave-birth-after-repatriation-from-bangladesh-watch/articleshow/126376124.cms 
+https://timesofindia.indiatimes.com/india/up-excise-arrests-climate-activist-harjeet-singh-after-ed-tip-off-his-pakistan-bangladesh-visits-under-lens/articleshow/126376472.cms 
+https://timesofindia.indiatimes.com/india/up-completes-high-resolution-aerial-surveys-along-ganga-measures-to-help-in-tech-driven-river-rejuvenation/articleshow/126375428.cms 
+https://timesofindia.indiatimes.com/india/cbse-rolls-out-psycho-social-counselling-support-for-board-aspirants/articleshow/126375167.cms 
+https://timesofindia.indiatimes.com/india/govt-bets-on-young-doctors-women-scientists-to-widen-indias-health-research-base/articleshow/126374923.cms 
+https://timesofindia.indiatimes.com/india/ec-using-bjp-developed-app-for-sir-mamata-levels-fresh-charge-calls-exercise-illegal/articleshow/126374336.cms 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+###### Scrape Report for Times of India at 2026-01-06 17:09:25.311377 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Times of India at 2026-01-06 17:12:49.106685 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Times of India at 2026-01-06 17:13:38.529942 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Times of India at 2026-01-06 17:15:21.431347 #####
+Incomplete article crawls: 0 
