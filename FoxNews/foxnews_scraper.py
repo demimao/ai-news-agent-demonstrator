@@ -2,7 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
 from constants import Article_object, Categories, RSS, Static_values, Utils
-from datetime import date
+from datetime import datetime, timezone
 
 
 def scrape_article(url):
@@ -11,17 +11,16 @@ def scrape_article(url):
     paragraphs = soup.find("div",attrs={'class':'article-body'}).findChildren("p", recursive=True)
     title = soup.select("h1.headline")
     title = str(title).split('</h1>')[0].split('>')[1]
-    publish_at = soup.find("time")
-    if publish_at and 'datetime' in publish_at.attrs:
-        publish_at = publish_at['datetime'].split('T')[0]
-    else:
-        publish_at=None
+    publish_at = soup.find("time")['datetime']
+    dt = datetime.fromisoformat(publish_at)
+    publish_at_utc = dt.astimezone(timezone.utc)
+    publish_at_utc = publish_at_utc.strftime('%Y-%m-%dT%H:%M:%SZ')
     content=""
     for p in paragraphs[:-1]:
         if not p.find("a", recursive=False):
             content += p.text.strip()
     content = Utils.clean_body(content, Static_values.encoding_artifacts, Static_values.foxnews_unrelevant_content)
-    return content,title, publish_at
+    return content,title, publish_at_utc
 
 def get_foxnews_articles(limit = None):
     links = fetch_article_links(RSS.foxnews_rss)
@@ -35,6 +34,9 @@ def get_foxnews_articles(limit = None):
                 return articles
             content, title, publish_at = scrape_article(link)
             category = Categories.get_category(link)
+            now_utc = datetime.now(timezone.utc)
+            iso_format = now_utc.isoformat(timespec='seconds')
+            retrieved_at = iso_format.replace('+00:00', 'Z')
             article_json = {
                 "id": link,
                 "title": title,
@@ -42,6 +44,7 @@ def get_foxnews_articles(limit = None):
                 "language": "en",
                 "source": "FoxNews",
                 "published_at": publish_at,
+                "retrieved_at":retrieved_at,
                 "category": category
             }
             for key,value in article_json.items():

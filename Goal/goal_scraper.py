@@ -2,7 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
 from constants import Article_object, Static_values, Utils
-from datetime import date
+from datetime import datetime,timezone
 
 
 def get_article_links(url):
@@ -38,7 +38,7 @@ def scrape_article(link):
                 for p in paragraphs:
                     content+=p.text.strip()
         publish_at = soup.find("time", attrs={'data-testid':'publish-time'})['datetime']
-        publish_at = str(publish_at).split("T")[0]
+        publish_at = publish_at.replace('.000','')
     except Exception as e:
         print(f"exception in scrape-article: {e}")
         return None, None, None
@@ -53,6 +53,9 @@ def get_goal_articles(url):
     for link in links:
         try:
             content, title, publish_at = scrape_article(link)
+            now_utc = datetime.now(timezone.utc)
+            iso_format = now_utc.isoformat(timespec='seconds')
+            retrieved_at = iso_format.replace('+00:00', 'Z')
             if content:
                 article_json = {
                     "id": link,
@@ -61,6 +64,7 @@ def get_goal_articles(url):
                     "language": "en",
                     "source:": "Goal",
                     "published_at": publish_at,
+                    "retrieved_at":retrieved_at,
                     "category": "sports"
                 }
             for key,value in article_json.items():

@@ -2,7 +2,7 @@ import feedparser
 import requests
 import json
 from newspaper import Article
-from datetime import datetime
+from datetime import datetime, timezone
 from constants import RSS, Article_object, Categories, Utils
 
 
@@ -33,7 +33,13 @@ def get_yahoonews_articles(limit=None):
 			title = article.title
 			body = article.text
 			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
-
+			clean_str = published_at.rstrip('Z')
+			dt = datetime.fromisoformat(clean_str)
+			published_date = str(dt.astimezone(timezone.utc))
+			published_date = (published_date.split(' ')[0]+'T'+published_date.split(' ')[1]).replace('+00:00','Z')
+			now_utc = datetime.now(timezone.utc)
+			iso_format = now_utc.isoformat(timespec='seconds')
+			retrieved_at = iso_format.replace('+00:00', 'Z')
 			# find category from url
 			category = Categories.get_category(url)
 			article_json = {
@@ -43,6 +49,7 @@ def get_yahoonews_articles(limit=None):
 				"language": "en",
 				"source": "YahooNews",
 				"published_at": published_at,
+				"retrieved_at":retrieved_at,
 				"category": category
 			}
 			parsed_articles.append(article_json)
