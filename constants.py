@@ -1,22 +1,26 @@
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 class Article_object:
-    def __init__(self,id, source, title, body, language, published_at, category):
-        self.id = id
-        self.source = source
-        self.title = title
-        self.body = body
-        self.language = language
-        self.published_at = published_at
-        self.category = category
-    def create_json_item(self):
-        return {
+	def __init__(self,id, source, title, body, language, published_at,retrieved_at, category):
+		self.id = id
+		self.source = source
+		self.title = title
+		self.body = body
+		self.language = language
+		self.published_at = published_at
+		self.retrieved_at = retrieved_at
+		self.category = category
+	
+	def create_json_item(self):
+		        return {
                 'id':self.id,
                 'source':self.source,
                 'title':self.title,
                 'body':self.body,
                 'language':self.language,
                 'published_at':self.published_at, 
+				'retrieved_at':self.retrieved_at,
                 'category':self.category
                 }
 class RSS():
@@ -33,12 +37,7 @@ class RSS():
 	thenews_rss = "https://feeds.feedburner.com/com/Yeor"
 	cnn_rss = "http://rss.cnn.com/rss/cnn_topstories.rss"
 	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
-	abc_rss = "http://feeds.abcnews.com/abcnews/topstories"
-	news24_rss = "http://feeds.news24.com/articles/news24/TopStories/rss"
-	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
-	jakartapost_rss = "https://news.google.com/rss/search?q=site:thejakartapost.com"
-	thenews_rss = "https://feeds.feedburner.com/com/Yeor"
-	rss_feeds = [("BBC", bbc_rss), ("NY Times", ny_rss)]
+	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():
 	categories = [
@@ -89,6 +88,19 @@ class Static_values():
 	}
 	months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 	goal_url = "https://www.goal.com/en"
+	journalism_tz_map = {
+    "ET": -5,
+    "EST": -5,
+    "EDT": -4,
+    "CT": -6,
+    "PT": -8,
+    "GMT": 0,
+    "BST": 1,
+    "CET": 1,
+    "CEST": 2,
+    "JST": 9,
+    "HKT": 8,
+}
 
 
 class Utils():
@@ -121,4 +133,42 @@ class Utils():
 				info.append(elem)
 		with open('scraping_report.txt', 'a') as report:
 			report.writelines(info)
-		
+
+	def to_iso8601(year, month, day, hour, minute, tz_str):
+		"""
+		Converts date/time components and a timezone string into ISO 8601 UTC format.
+		"""
+		# Map common journalism abbreviations to IANA timezone names
+		# This ensures Daylight Saving Time is handled automatically
+		tz_map = {
+			"ET": "America/New_York",
+			"CT": "America/Chicago",
+			"MT": "America/Denver",
+			"PT": "America/Los_Angeles",
+			"GMT": "UTC",
+			"BST": "Europe/London",
+			"CET": "Europe/Paris",
+			"JST": "Asia/Tokyo",
+			"HKT": "Asia/Hong_Kong"
+		}
+
+		# 1. Resolve the timezone name
+		iana_tz = tz_map.get(tz_str.strip().upper(), tz_str.strip())
+
+		try:
+			# 2. Create the datetime object in the local timezone
+			local_dt = datetime(
+				int(year), int(month), int(day), 
+				int(hour), int(minute), 
+				tzinfo=ZoneInfo(iana_tz)
+			)
+
+			# 3. Convert to UTC
+			utc_dt = local_dt.astimezone(ZoneInfo("UTC"))
+
+			# 4. Return formatted string (Z indicates UTC)
+			return utc_dt.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+		except Exception as e:
+			return None
+			

@@ -3,7 +3,7 @@ import datetime
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
 from constants import Article_object, Static_values, Utils
-from datetime import date
+from datetime import datetime,timezone
 
 def scrape_article(url):
     dom = requests.get(url, headers=Static_values.headers)
@@ -15,11 +15,13 @@ def scrape_article(url):
     publish_at = publish_at.find("span")
     publish_at = publish_at.find("dateformat")
     timevalue = publish_at['time']
-    dt_object_utc = datetime.datetime.fromtimestamp(int(timevalue), tz=datetime.timezone.utc)
+    dt_object_utc = str(datetime.fromtimestamp(int(timevalue), tz=timezone.utc))
+    publish_date = dt_object_utc.replace('+00:00','Z')
+    publish_date = publish_date.split(' ')[0]+'T'+publish_date.split(' ')[1]
     content = ""
     for p in paragraphs:
         content += p.text.strip()
-    return content, title, dt_object_utc
+    return content, title, publish_date
 
 def get_all_links():
     homepage = "https://tass.com"
@@ -49,7 +51,10 @@ def get_tass_articles(limit = None):
                 if content:
                     id=link
                     category = "Russian news"
-                    article = Article_object(id, "Tass", title, content, "en", publish_at, category)
+                    now_utc = datetime.now(timezone.utc)
+                    iso_format = now_utc.isoformat(timespec='seconds')
+                    retrieved_at = iso_format.replace('+00:00', 'Z')
+                    article = Article_object(id, "Tass", title, content, "en", publish_at,retrieved_at, category)
                     article_json = article.create_json_item()
                 for key,value in article_json.items():
                     if value==None:

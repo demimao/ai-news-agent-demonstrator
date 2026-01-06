@@ -3,6 +3,7 @@ import requests
 from newspaper import Article
 from constants import RSS, Article_object, Categories, Static_values, Utils
 from bs4 import BeautifulSoup
+from datetime import datetime, timezone
 
 def get_rss_feed():
 	homepage = "https://timesofindia.indiatimes.com/rss.cms"
@@ -36,11 +37,19 @@ def get_timesofindia_articles(limit=None):
 			article = Article(url)
 			article.download()
 			article.parse()
+			print(article.pubDate)
 
 			title = article.title
 			body = article.text
 			published_at = article.publish_date.isoformat() + "Z" if article.publish_date else None
-
+			print(published_at)
+			clean_str = published_at.rstrip('Z')
+			dt = datetime.fromisoformat(clean_str)
+			published_date = str(dt.astimezone(timezone.utc))
+			published_date = (published_date.split(' ')[0]+'T'+published_date.split(' ')[1]).replace('+00:00','Z')
+			now_utc = datetime.now(timezone.utc)
+			iso_format = now_utc.isoformat(timespec='seconds')
+			retrieved_at = iso_format.replace('+00:00', 'Z')
 			# find category from url
 			category = Categories.get_category(url)
 			article_json = {
@@ -49,7 +58,8 @@ def get_timesofindia_articles(limit=None):
 				"body": body,
 				"language": "en",
 				"source": "The Times of India",
-				"published_at": published_at,
+				"published_at": published_date,
+				"retrieved_at":retrieved_at,
 				"category": category
 			}
 			parsed_articles.append(article_json)

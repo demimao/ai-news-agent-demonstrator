@@ -1,0 +1,592 @@
+###### Scrape Report for Goal at 2026-01-06 12:59:28.916364 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-06 12:59:37.907165 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-06 13:01:10.344673 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-06 13:01:45.072281 #####
+Incomplete article crawls: 0 
+###### Scrape Report for GuardianSport at 2026-01-06 13:01:56.659321 #####
+Incomplete article crawls: 9 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/06/david-squires-ruben-amorim-enzo-maresca-thrown-overboard-manchester-united-chelsea-power-struggles 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/05/raiders-fire-pete-carroll-nfl 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-breakdown 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/video/2026/jan/05/chelsea-dagger-for-guardiola-as-arsenal-move-six-points-clear-football-weekly 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/03/vaibhav-sooryavanshi-14-year-old-instagram-sensation-cricket-ipl-india 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2025/dec/30/david-squires-on-footballs-notable-people-and-big-moments-from-2025 
+###### Scrape Report for GuardianSport at 2026-01-06 13:03:00.547503 #####
+Incomplete article crawls: 9 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/06/david-squires-ruben-amorim-enzo-maresca-thrown-overboard-manchester-united-chelsea-power-struggles 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/05/raiders-fire-pete-carroll-nfl 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-breakdown 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/video/2026/jan/05/chelsea-dagger-for-guardiola-as-arsenal-move-six-points-clear-football-weekly 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/03/vaibhav-sooryavanshi-14-year-old-instagram-sensation-cricket-ipl-india 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2025/dec/30/david-squires-on-footballs-notable-people-and-big-moments-from-2025 
+###### Scrape Report for GuardianSport at 2026-01-06 13:05:23.779499 #####
+Incomplete article crawls: 9 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/06/david-squires-ruben-amorim-enzo-maresca-thrown-overboard-manchester-united-chelsea-power-struggles 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/05/raiders-fire-pete-carroll-nfl 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-breakdown 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/video/2026/jan/05/chelsea-dagger-for-guardiola-as-arsenal-move-six-points-clear-football-weekly 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/03/vaibhav-sooryavanshi-14-year-old-instagram-sensation-cricket-ipl-india 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2025/dec/30/david-squires-on-footballs-notable-people-and-big-moments-from-2025 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-06 13:17:32.504084 #####
+Incomplete article crawls: 50 
+Failed articles: 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338907/china-bans-exports-military-related-goods-japan-dispute-intensifies?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338894/behind-venezuela-crisis-us-china-tussle-over-critical-minerals?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338880/china-premier-urges-guangdong-ignite-economic-growth-amid-intensified-competition?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338842/teslas-china-sales-hit-monthly-record-ev-buyers-race-beat-tax-increase?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338807/what-assets-does-china-have-venezuela-and-what-could-happen-maduro-gone?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338804/if-us-seizes-control-venezuelas-oil-who-wins-and-who-loses?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338778/china-plans-19-high-speed-rail-expansion-2030-amid-global-dominance-sector?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338726/will-hong-kong-mainland-property-see-recovery-2026-dont-bet-it?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338730/after-trumps-venezuela-takeover-chinas-investors-prep-latin-american-era-anxiety?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338727/us-dollar-gold-rise-after-maduro-seizure-investors-seek-safe-havens?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338517/embrace-moment-china-daniel-kritenbrink-puts-pragmatism-first?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338496/why-china-still-struggling-invest-people?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338670/us-removal-maduro-has-potential-reshape-global-oil-market-analysts?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/banking-finance/article/3338662/property-industry-remains-enemy-within-beijings-economic-targets?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337974/chinas-wealthy-swap-real-estate-insurance-gold-retirement-looms?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-evs/article/3338572/weak-year-end-sales-cloud-chinas-ev-outlook-keeping-price-war-fears-alive?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338523/travellers-hoof-it-china-horseback-tourism-makes-strides?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337290/what-are-chinas-hottest-jobs-ai-reshapes-labour-market?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338522/china-vows-ramp-west-east-power-output-ai-hi-tech-manufacturing-fuel-demand?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/banking-finance/article/3338120/more-issuers-turn-dubai-listings-yuan-bonds-gain-traction-middle-east?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338540/chinas-diplomatic-divide-red-carpet-south-korea-cold-shoulder-japanese-firms?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338537/china-should-intervene-more-decisively-shore-property-market-top-party-journal?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338521/chinas-box-office-22-2025-us74-billion-led-record-breaking-ne-zha-2?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338472/china-must-take-action-avoid-japan-style-deflation-spiral-scholars-warn?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338358/how-worlds-supermarket-rode-out-trumps-tariffs-and-grew-even-stronger?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338368/why-investors-should-remain-bullish-hong-kong-mainland-stocks-2026?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338357/chinas-service-sector-shines-holidaymakers-embrace-pet-travel-and-bespoke-adventures?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338242/small-restaurants-china-starve-consumers-suppress-appetite-spending?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338132/chinas-gen-z-consumers-drive-rise-homestay-bookings-ring-new-year?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338302/chinas-next-decade-cement-status-hi-tech-manufacturing-powerhouse-reports?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338301/chinas-january-1-silver-curbs-deepen-global-crunch-analysts-warn-amid-volatility?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338320/china-imposes-beef-import-quota-slaps-over-quota-tariffs-shield-local-industry?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338307/nexperia-wingtech-set-fresh-face-january-us8-billion-stake?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/banking-finance/article/3338284/china-housing-market-gets-vat-relief-resales-demand-outlook-stays-subdued?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/policy/article/3338298/china-rolls-out-trade-funding-2026-campaign-spur-spending-continues?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338150/how-chinas-home-grown-luxury-labels-took-western-brands?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338281/beijing-renews-trade-subsidy-scheme-amid-domestic-car-markets-gloomy-outlook?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338015/chinas-factory-activity-breaks-8-month-contraction-headwinds-persist?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338237/airbus-scores-major-win-china-orders-145-a320-aircraft?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/policy/article/3338186/xi-renews-call-boost-grain-output-after-trade-war-sharpens-chinas-food-security-push?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338159/how-china-upgrading-its-digital-yuan-stablecoin-era?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338158/chinas-shenzhen-targets-ai-every-household-us-tech-rivalry-heats?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338116/chinas-lagging-basic-research-demands-core-tech-pivot-us-curbs-bite-economic-adviser?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338035/chinas-hainan-hosts-duty-free-shopping-spree-under-new-customs-regime?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338034/china-has-logged-us1-trillion-trade-surplus-where-all-money-going?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-evs/article/3338006/chinas-faw-buys-us534-million-stake-leapmotor-ev-firm-sees-deliveries-jump-2026?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/economic-indicators/article/3337988/china-sets-yuan-fixing-rate-15-month-high-amid-offshore-gains?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337825/chinese-cities-face-subway-delays-beijing-targets-wasteful-spending-high-debt-levels?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337950/consumer-demand-and-public-services-top-chinas-financial-priorities-2026?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337814/why-are-rich-chinese-quietly-moving-private-jets-offshore-slumming-it-budget-seats?utm_source=rss_feed 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-06 13:18:01.827567 #####
+Incomplete article crawls: 50 
+Failed articles: 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338907/china-bans-exports-military-related-goods-japan-dispute-intensifies?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338894/behind-venezuela-crisis-us-china-tussle-over-critical-minerals?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338880/china-premier-urges-guangdong-ignite-economic-growth-amid-intensified-competition?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338842/teslas-china-sales-hit-monthly-record-ev-buyers-race-beat-tax-increase?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338807/what-assets-does-china-have-venezuela-and-what-could-happen-maduro-gone?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338804/if-us-seizes-control-venezuelas-oil-who-wins-and-who-loses?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338778/china-plans-19-high-speed-rail-expansion-2030-amid-global-dominance-sector?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338726/will-hong-kong-mainland-property-see-recovery-2026-dont-bet-it?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338730/after-trumps-venezuela-takeover-chinas-investors-prep-latin-american-era-anxiety?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338727/us-dollar-gold-rise-after-maduro-seizure-investors-seek-safe-havens?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338517/embrace-moment-china-daniel-kritenbrink-puts-pragmatism-first?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338496/why-china-still-struggling-invest-people?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338670/us-removal-maduro-has-potential-reshape-global-oil-market-analysts?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/banking-finance/article/3338662/property-industry-remains-enemy-within-beijings-economic-targets?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337974/chinas-wealthy-swap-real-estate-insurance-gold-retirement-looms?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-evs/article/3338572/weak-year-end-sales-cloud-chinas-ev-outlook-keeping-price-war-fears-alive?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338523/travellers-hoof-it-china-horseback-tourism-makes-strides?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337290/what-are-chinas-hottest-jobs-ai-reshapes-labour-market?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338522/china-vows-ramp-west-east-power-output-ai-hi-tech-manufacturing-fuel-demand?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/banking-finance/article/3338120/more-issuers-turn-dubai-listings-yuan-bonds-gain-traction-middle-east?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338540/chinas-diplomatic-divide-red-carpet-south-korea-cold-shoulder-japanese-firms?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338537/china-should-intervene-more-decisively-shore-property-market-top-party-journal?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338521/chinas-box-office-22-2025-us74-billion-led-record-breaking-ne-zha-2?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338472/china-must-take-action-avoid-japan-style-deflation-spiral-scholars-warn?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338358/how-worlds-supermarket-rode-out-trumps-tariffs-and-grew-even-stronger?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338368/why-investors-should-remain-bullish-hong-kong-mainland-stocks-2026?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338357/chinas-service-sector-shines-holidaymakers-embrace-pet-travel-and-bespoke-adventures?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338242/small-restaurants-china-starve-consumers-suppress-appetite-spending?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338132/chinas-gen-z-consumers-drive-rise-homestay-bookings-ring-new-year?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338302/chinas-next-decade-cement-status-hi-tech-manufacturing-powerhouse-reports?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338301/chinas-january-1-silver-curbs-deepen-global-crunch-analysts-warn-amid-volatility?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338320/china-imposes-beef-import-quota-slaps-over-quota-tariffs-shield-local-industry?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338307/nexperia-wingtech-set-fresh-face-january-us8-billion-stake?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/banking-finance/article/3338284/china-housing-market-gets-vat-relief-resales-demand-outlook-stays-subdued?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/policy/article/3338298/china-rolls-out-trade-funding-2026-campaign-spur-spending-continues?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/opinion/china-opinion/article/3338150/how-chinas-home-grown-luxury-labels-took-western-brands?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-business/article/3338281/beijing-renews-trade-subsidy-scheme-amid-domestic-car-markets-gloomy-outlook?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338015/chinas-factory-activity-breaks-8-month-contraction-headwinds-persist?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338237/airbus-scores-major-win-china-orders-145-a320-aircraft?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/policy/article/3338186/xi-renews-call-boost-grain-output-after-trade-war-sharpens-chinas-food-security-push?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338159/how-china-upgrading-its-digital-yuan-stablecoin-era?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338158/chinas-shenzhen-targets-ai-every-household-us-tech-rivalry-heats?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/global-economy/article/3338116/chinas-lagging-basic-research-demands-core-tech-pivot-us-curbs-bite-economic-adviser?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338035/chinas-hainan-hosts-duty-free-shopping-spree-under-new-customs-regime?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3338034/china-has-logged-us1-trillion-trade-surplus-where-all-money-going?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/business/china-evs/article/3338006/chinas-faw-buys-us534-million-stake-leapmotor-ev-firm-sees-deliveries-jump-2026?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/economic-indicators/article/3337988/china-sets-yuan-fixing-rate-15-month-high-amid-offshore-gains?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337825/chinese-cities-face-subway-delays-beijing-targets-wasteful-spending-high-debt-levels?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337950/consumer-demand-and-public-services-top-chinas-financial-priorities-2026?utm_source=rss_feed 
+Exception: list indices must be integers or slices, not str in:https://www.scmp.com/economy/china-economy/article/3337814/why-are-rich-chinese-quietly-moving-private-jets-offshore-slumming-it-budget-seats?utm_source=rss_feed 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-06 13:19:02.893298 #####
+Incomplete article crawls: 50 
+Failed articles: 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338907/china-bans-exports-military-related-goods-japan-dispute-intensifies?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338894/behind-venezuela-crisis-us-china-tussle-over-critical-minerals?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338880/china-premier-urges-guangdong-ignite-economic-growth-amid-intensified-competition?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338842/teslas-china-sales-hit-monthly-record-ev-buyers-race-beat-tax-increase?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338807/what-assets-does-china-have-venezuela-and-what-could-happen-maduro-gone?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338804/if-us-seizes-control-venezuelas-oil-who-wins-and-who-loses?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338778/china-plans-19-high-speed-rail-expansion-2030-amid-global-dominance-sector?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338726/will-hong-kong-mainland-property-see-recovery-2026-dont-bet-it?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338730/after-trumps-venezuela-takeover-chinas-investors-prep-latin-american-era-anxiety?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338727/us-dollar-gold-rise-after-maduro-seizure-investors-seek-safe-havens?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338517/embrace-moment-china-daniel-kritenbrink-puts-pragmatism-first?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338496/why-china-still-struggling-invest-people?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338670/us-removal-maduro-has-potential-reshape-global-oil-market-analysts?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/banking-finance/article/3338662/property-industry-remains-enemy-within-beijings-economic-targets?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337974/chinas-wealthy-swap-real-estate-insurance-gold-retirement-looms?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-evs/article/3338572/weak-year-end-sales-cloud-chinas-ev-outlook-keeping-price-war-fears-alive?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338523/travellers-hoof-it-china-horseback-tourism-makes-strides?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337290/what-are-chinas-hottest-jobs-ai-reshapes-labour-market?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338522/china-vows-ramp-west-east-power-output-ai-hi-tech-manufacturing-fuel-demand?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/banking-finance/article/3338120/more-issuers-turn-dubai-listings-yuan-bonds-gain-traction-middle-east?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338540/chinas-diplomatic-divide-red-carpet-south-korea-cold-shoulder-japanese-firms?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338537/china-should-intervene-more-decisively-shore-property-market-top-party-journal?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338521/chinas-box-office-22-2025-us74-billion-led-record-breaking-ne-zha-2?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338472/china-must-take-action-avoid-japan-style-deflation-spiral-scholars-warn?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338358/how-worlds-supermarket-rode-out-trumps-tariffs-and-grew-even-stronger?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338368/why-investors-should-remain-bullish-hong-kong-mainland-stocks-2026?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338357/chinas-service-sector-shines-holidaymakers-embrace-pet-travel-and-bespoke-adventures?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338242/small-restaurants-china-starve-consumers-suppress-appetite-spending?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338132/chinas-gen-z-consumers-drive-rise-homestay-bookings-ring-new-year?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338302/chinas-next-decade-cement-status-hi-tech-manufacturing-powerhouse-reports?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338301/chinas-january-1-silver-curbs-deepen-global-crunch-analysts-warn-amid-volatility?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338320/china-imposes-beef-import-quota-slaps-over-quota-tariffs-shield-local-industry?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338307/nexperia-wingtech-set-fresh-face-january-us8-billion-stake?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/banking-finance/article/3338284/china-housing-market-gets-vat-relief-resales-demand-outlook-stays-subdued?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/policy/article/3338298/china-rolls-out-trade-funding-2026-campaign-spur-spending-continues?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338150/how-chinas-home-grown-luxury-labels-took-western-brands?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338281/beijing-renews-trade-subsidy-scheme-amid-domestic-car-markets-gloomy-outlook?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338015/chinas-factory-activity-breaks-8-month-contraction-headwinds-persist?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338237/airbus-scores-major-win-china-orders-145-a320-aircraft?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/policy/article/3338186/xi-renews-call-boost-grain-output-after-trade-war-sharpens-chinas-food-security-push?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338159/how-china-upgrading-its-digital-yuan-stablecoin-era?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338158/chinas-shenzhen-targets-ai-every-household-us-tech-rivalry-heats?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338116/chinas-lagging-basic-research-demands-core-tech-pivot-us-curbs-bite-economic-adviser?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338035/chinas-hainan-hosts-duty-free-shopping-spree-under-new-customs-regime?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338034/china-has-logged-us1-trillion-trade-surplus-where-all-money-going?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-evs/article/3338006/chinas-faw-buys-us534-million-stake-leapmotor-ev-firm-sees-deliveries-jump-2026?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/economic-indicators/article/3337988/china-sets-yuan-fixing-rate-15-month-high-amid-offshore-gains?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337825/chinese-cities-face-subway-delays-beijing-targets-wasteful-spending-high-debt-levels?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337950/consumer-demand-and-public-services-top-chinas-financial-priorities-2026?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337814/why-are-rich-chinese-quietly-moving-private-jets-offshore-slumming-it-budget-seats?utm_source=rss_feed 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-06 13:19:24.877004 #####
+Incomplete article crawls: 50 
+Failed articles: 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338907/china-bans-exports-military-related-goods-japan-dispute-intensifies?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338894/behind-venezuela-crisis-us-china-tussle-over-critical-minerals?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338880/china-premier-urges-guangdong-ignite-economic-growth-amid-intensified-competition?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338842/teslas-china-sales-hit-monthly-record-ev-buyers-race-beat-tax-increase?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338807/what-assets-does-china-have-venezuela-and-what-could-happen-maduro-gone?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338804/if-us-seizes-control-venezuelas-oil-who-wins-and-who-loses?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338778/china-plans-19-high-speed-rail-expansion-2030-amid-global-dominance-sector?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338726/will-hong-kong-mainland-property-see-recovery-2026-dont-bet-it?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338730/after-trumps-venezuela-takeover-chinas-investors-prep-latin-american-era-anxiety?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338727/us-dollar-gold-rise-after-maduro-seizure-investors-seek-safe-havens?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338517/embrace-moment-china-daniel-kritenbrink-puts-pragmatism-first?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338496/why-china-still-struggling-invest-people?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338670/us-removal-maduro-has-potential-reshape-global-oil-market-analysts?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/banking-finance/article/3338662/property-industry-remains-enemy-within-beijings-economic-targets?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337974/chinas-wealthy-swap-real-estate-insurance-gold-retirement-looms?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-evs/article/3338572/weak-year-end-sales-cloud-chinas-ev-outlook-keeping-price-war-fears-alive?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338523/travellers-hoof-it-china-horseback-tourism-makes-strides?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337290/what-are-chinas-hottest-jobs-ai-reshapes-labour-market?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338522/china-vows-ramp-west-east-power-output-ai-hi-tech-manufacturing-fuel-demand?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/banking-finance/article/3338120/more-issuers-turn-dubai-listings-yuan-bonds-gain-traction-middle-east?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338540/chinas-diplomatic-divide-red-carpet-south-korea-cold-shoulder-japanese-firms?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338537/china-should-intervene-more-decisively-shore-property-market-top-party-journal?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338521/chinas-box-office-22-2025-us74-billion-led-record-breaking-ne-zha-2?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338472/china-must-take-action-avoid-japan-style-deflation-spiral-scholars-warn?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338358/how-worlds-supermarket-rode-out-trumps-tariffs-and-grew-even-stronger?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338368/why-investors-should-remain-bullish-hong-kong-mainland-stocks-2026?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338357/chinas-service-sector-shines-holidaymakers-embrace-pet-travel-and-bespoke-adventures?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338242/small-restaurants-china-starve-consumers-suppress-appetite-spending?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338132/chinas-gen-z-consumers-drive-rise-homestay-bookings-ring-new-year?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338302/chinas-next-decade-cement-status-hi-tech-manufacturing-powerhouse-reports?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338301/chinas-january-1-silver-curbs-deepen-global-crunch-analysts-warn-amid-volatility?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338320/china-imposes-beef-import-quota-slaps-over-quota-tariffs-shield-local-industry?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338307/nexperia-wingtech-set-fresh-face-january-us8-billion-stake?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/banking-finance/article/3338284/china-housing-market-gets-vat-relief-resales-demand-outlook-stays-subdued?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/policy/article/3338298/china-rolls-out-trade-funding-2026-campaign-spur-spending-continues?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/opinion/china-opinion/article/3338150/how-chinas-home-grown-luxury-labels-took-western-brands?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-business/article/3338281/beijing-renews-trade-subsidy-scheme-amid-domestic-car-markets-gloomy-outlook?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338015/chinas-factory-activity-breaks-8-month-contraction-headwinds-persist?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338237/airbus-scores-major-win-china-orders-145-a320-aircraft?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/policy/article/3338186/xi-renews-call-boost-grain-output-after-trade-war-sharpens-chinas-food-security-push?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338159/how-china-upgrading-its-digital-yuan-stablecoin-era?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338158/chinas-shenzhen-targets-ai-every-household-us-tech-rivalry-heats?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/global-economy/article/3338116/chinas-lagging-basic-research-demands-core-tech-pivot-us-curbs-bite-economic-adviser?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338035/chinas-hainan-hosts-duty-free-shopping-spree-under-new-customs-regime?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3338034/china-has-logged-us1-trillion-trade-surplus-where-all-money-going?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/business/china-evs/article/3338006/chinas-faw-buys-us534-million-stake-leapmotor-ev-firm-sees-deliveries-jump-2026?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/economic-indicators/article/3337988/china-sets-yuan-fixing-rate-15-month-high-amid-offshore-gains?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337825/chinese-cities-face-subway-delays-beijing-targets-wasteful-spending-high-debt-levels?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337950/consumer-demand-and-public-services-top-chinas-financial-priorities-2026?utm_source=rss_feed 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://www.scmp.com/economy/china-economy/article/3337814/why-are-rich-chinese-quietly-moving-private-jets-offshore-slumming-it-budget-seats?utm_source=rss_feed 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-06 13:20:43.541750 #####
+Incomplete article crawls: 0 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-06 13:21:56.717516 #####
+Incomplete article crawls: 0 
+###### Scrape Report for South CHina Morning Post Politics at 2026-01-06 13:22:19.557262 #####
+Incomplete article crawls: 1 
+Failed articles: 
+https://www.scmp.com/news/china/politics/series/3337466/beijings-recalibration-its-taiwan-policy?utm_source=rss_feed 
+###### Scrape Report for Tass at 2026-01-06 13:23:30.710502 #####
+Incomplete article crawls: 8 
+Failed articles: 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/world/2068835 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/world/2068809 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/politics/2068795 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/economy/2068727 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/world/2068717 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/politics/2068679 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/politics/2068663 
+Exception: Article_object.__init__() missing 1 required positional argument: 'category' in:https://tass.com/world/2068651 
+###### Scrape Report for Tass at 2026-01-06 13:24:09.776941 #####
+Incomplete article crawls: 8 
+Failed articles: 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068835 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068809 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/politics/2068795 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/economy/2068727 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068717 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/politics/2068679 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/politics/2068663 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068651 
+###### Scrape Report for Tass at 2026-01-06 13:24:29.457964 #####
+Incomplete article crawls: 8 
+Failed articles: 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068835 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068809 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/politics/2068795 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/economy/2068727 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068717 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/politics/2068679 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/politics/2068663 
+Exception: type object 'datetime.datetime' has no attribute 'datetime' in:https://tass.com/world/2068651 
+###### Scrape Report for Tass at 2026-01-06 13:24:44.121147 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tass at 2026-01-06 13:26:10.592824 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-06 13:28:34.263554 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-06 13:29:48.554859 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-06 13:30:58.609348 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-06 13:33:41.059152 #####
+Incomplete article crawls: 30 
+Failed articles: 
+https://www.telesurenglish.net/if-u-s-attacks-another-nato-country-everything-stops-danish-pm/ 
+https://www.telesurenglish.net/u-s-lawmakers-slam-trumps-military-strike-on-venezuela/ 
+https://www.telesurenglish.net/delcy-rodriguez-tribute-chavez-1st-day/ 
+https://www.telesurenglish.net/peru-jeri-hosts-chile-kast-meeting/ 
+https://www.telesurenglish.net/venezuelan-military-loyalty-rodriguez/ 
+https://www.telesurenglish.net/trump-makes-childhood-vaccines-optional/ 
+https://www.telesurenglish.net/china-south-korea-summit-beijing/ 
+https://www.telesurenglish.net/israel-airstrikes-lebanon-ceasefire/ 
+https://www.telesurenglish.net/nam-condemns-us-act-of-war-venezuela/ 
+https://www.telesurenglish.net/argentina-protest-us-intervention/ 
+https://www.telesurenglish.net/vietnam-projected-to-grow-gdp-by-8-02-percent/ 
+https://www.telesurenglish.net/republican-breaks-with-trump-after-criticism-of-pro-corporate-policies-and-attack-on-venezuela/ 
+https://www.telesurenglish.net/lawyer-who-represented-julian-assange-takes-on-president-maduros-defense/ 
+https://www.telesurenglish.net/the-workers-party-pt-calls-for-demonstrations-three-years-after-the-attempted-coup-in-brazil/ 
+https://www.telesurenglish.net/china-denounces-the-flagrant-violation-of-venezuelan-sovereignty-by-the-us-at-the-un/ 
+https://www.telesurenglish.net/maduro-guerra-backs-delcy-rodriguez-and-denounces-presidents-kidnapping/ 
+https://www.telesurenglish.net/cilia-flores-shows-visible-injuries-after-us-bombing-and-kidnapping/ 
+https://www.telesurenglish.net/global-mobilizations-reject-us-aggression-against-venezuela/ 
+https://www.telesurenglish.net/delcy-rodriguez-focuses-the-countrys-path-on-unity-and-work/ 
+https://www.telesurenglish.net/cta-autonoma-calls-for-marches-across-argentina-for-venezuela/ 
+https://www.telesurenglish.net/delcy-rodriguez-assumes-the-role-of-interim-president-following-the-kidnapping-of-president-maduro/ 
+https://www.telesurenglish.net/colombia-denounces-u-s-attacks-on-venezuela-before-the-un-security-council/ 
+https://www.telesurenglish.net/brazil-medical-aid-venezuela-us-attack/ 
+https://www.telesurenglish.net/bolivian-workers-central-announces-national-blockade-in-response-to-state-repression/ 
+https://www.telesurenglish.net/venezuelan-president-maduro-i-consider-myself-a-prisoner-of-war/ 
+https://www.telesurenglish.net/kidnapping-of-venezuelan-president-maduro-is-a-dangerous-precedent-brazil/ 
+https://www.telesurenglish.net/us-military-interventions-cubans-crush-an-invasion-at-playa-giron-1961/ 
+https://www.telesurenglish.net/spain-criticizes-eus-stance-on-venezuela-as-insufficient/ 
+https://www.telesurenglish.net/un-secretary-voices-deep-concern-over-u-s-military-action-in-venezuela/ 
+https://www.telesurenglish.net/mexican-authorities-arrest-157-officers-accused-of-ties-to-drug-trafficking/ 
+###### Scrape Report for TeleSur at 2026-01-06 13:37:12.035629 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-06 13:37:14.030565 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TheNews at 2026-01-06 13:38:54.158216 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-06 13:39:04.427425 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TheNews at 2026-01-06 13:41:55.806319 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TheNews at 2026-01-06 13:43:49.121705 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TheNews at 2026-01-06 13:45:08.543994 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TheNews at 2026-01-06 13:47:13.283601 #####
+Incomplete article crawls: 50 
+Failed articles: 
+https://www.thenews.com.pk/latest/1387445-ashley-tisdale-french-clarifies-comments-about-toxic-mom-group 
+https://www.thenews.com.pk/latest/1387440-jennifer-aniston-set-to-introduce-new-beau-to-ex-husband-brad-pitt 
+https://www.thenews.com.pk/latest/1387433-sadie-sink-gets-honest-about-elevens-fate-in-stranger-things-finale 
+https://www.thenews.com.pk/latest/1387425-idris-elba-expresses-excitement-for-his-past-roles-as-he-talks-about-hijack-season-2 
+https://www.thenews.com.pk/latest/1387426-fans-erupt-as-bruno-mars-finally-announces-album-no-4 
+https://www.thenews.com.pk/latest/1387423-zayn-malik-makes-surprising-one-direction-confessions-ahead-of-vegas-shows 
+https://www.thenews.com.pk/latest/1387407-bradley-cooper-makes-rare-comment-about-a-star-is-born-costar-lady-gaga 
+https://www.thenews.com.pk/latest/1387408-nicole-kidman-reportedly-encouraged-to-date-aussie-actor-longtime-friend-after-keith-urban-split 
+https://www.thenews.com.pk/latest/1387280-alix-earles-dad-appears-to-approve-of-tom-brady-dating-buzz 
+https://www.thenews.com.pk/latest/1387405-cher-explains-why-burlesque-didnt-become-major-hit 
+https://www.thenews.com.pk/latest/1387401-miley-cyrus-reveals-what-would-convince-her-to-return-to-acting 
+https://www.thenews.com.pk/latest/1387399-kristen-stewart-eyes-directing-big-budget-twilight-remake-im-doing-it 
+https://www.thenews.com.pk/latest/1387398-derek-hough-hayley-erbert-announce-birth-of-their-first-child 
+https://www.thenews.com.pk/latest/1387404-cardi-b-denies-viral-claim-about-her-father 
+https://www.thenews.com.pk/latest/1387403-jelly-roll-on-how-he-explained-his-face-tattoos-to-his-daughters-friends 
+https://www.thenews.com.pk/latest/1387397-jack-black-reflects-on-the-one-movie-role-he-regrets-turning-down 
+https://www.thenews.com.pk/latest/1387395-paul-mescal-jokes-break-will-give-fans-a-welcome-pause 
+https://www.thenews.com.pk/latest/1387394-cline-dion-says-shes-learning-the-tiktok-world 
+https://www.thenews.com.pk/latest/1387396-lily-allen-on-how-her-daughters-coping-with-changes-at-home-as-she-returns-to-work 
+https://www.thenews.com.pk/latest/1387390-kristen-stewart 
+https://www.thenews.com.pk/latest/1387391-paris-jackson-opens-up-about-the-reality-of-6-years-of-sobriety 
+https://www.thenews.com.pk/latest/1387387-hailey-bieber-celebrates-son-jack-with-sentimental-jewelry 
+https://www.thenews.com.pk/latest/1387388-jennifer-aniston-starts-2026-in-a-strong-place-with-boyfriend-jim-curtis 
+https://www.thenews.com.pk/latest/1387379-sophie-turner-weighs-in-on-preparing-for-iconic-character-lara-croft 
+https://www.thenews.com.pk/latest/1387383-janet-jackson-calls-son-eissa-her-heart-and-soul 
+https://www.thenews.com.pk/latest/1387370-stranger-things-creators-on-redeeming-vecna-not-possible 
+https://www.thenews.com.pk/latest/1387376-jimmy-kimmel-predicts-late-night-tv-may-no-longer-be-late 
+https://www.thenews.com.pk/latest/1387369-50-cent 
+https://www.thenews.com.pk/latest/1387364-2026-critics-choice-awards-george-clooney-emma-stone-and-other-a-list-stars-skip-ceremony 
+https://www.thenews.com.pk/latest/1387366-miley-cyrus-reveals-hannah-montana-return-sign 
+https://www.thenews.com.pk/latest/1387362-michael-pena-had-sentimental-reason-for-joining-all-her-fault 
+https://www.thenews.com.pk/latest/1387359-charlie-hunam-reveals-wife-morgana-mcnelis-objection-to-ed-gein-voice 
+https://www.thenews.com.pk/latest/1387354-chelsea-handler-remembers-rob-reiner-at-critics-choice-awards 
+https://www.thenews.com.pk/latest/1387356-cher-rejects-dax-shepard-as-kristen-bells-partner 
+https://www.thenews.com.pk/latest/1387353-heated-rivalry-star-gives-unfiltered-response-to-miley-cyrus-music-offer 
+https://www.thenews.com.pk/latest/1387339-sophie-turner-gives-mixed-response-to-playing-sansa-stark-in-game-of-thrones-sequel 
+https://www.thenews.com.pk/latest/1387351-paige-desorbo-reveals-one-habit-that-transformed-her-skin-its-so-good 
+https://www.thenews.com.pk/latest/1387340-timothee-chalamet-hints-at-tacit-understanding-with-kylie-jenner 
+https://www.thenews.com.pk/latest/1387343-nicole-kidman-takes-russell-crowes-this-advice-to-heart-after-her-divorce-from-keith-urban 
+https://www.thenews.com.pk/latest/1387320-james-gunn-on-superman-the-hardest-movie-i-made 
+https://www.thenews.com.pk/latest/1387336-sister-wives-kody-brown-wife-robyn-open-up-about-their-toxic-patterns 
+https://www.thenews.com.pk/latest/1387335-marisa-abela-recalls-cancer-battle-and-gives-major-health-update 
+https://www.thenews.com.pk/latest/1387331-timothee-chalamets-oscars-campaign-earns-major-boost-heres-is-how 
+https://www.thenews.com.pk/latest/1387321-jennifer-aniston-urges-hypnotist-beau-to-dream-bigger 
+https://www.thenews.com.pk/latest/1387328-sophie-turner-reveals-personal-life-focus-after-chris-martin-romance 
+https://www.thenews.com.pk/latest/1387327-kathy-griffin-reveals-she-eyed-this-actor-to-date-as-she-seeks-true-love-cannot-trust 
+https://www.thenews.com.pk/latest/1387319-jimmy-kimmel-breaks-silence-on-past-years-challenges-after-critics-choice-award-win 
+https://www.thenews.com.pk/latest/1387315-jessie-buckley-makes-costar-paul-mescal-tear-up-with-loving-message 
+https://www.thenews.com.pk/latest/1387313-paris-jackson-drops-bombshell-claims-about-late-dad-michael-jacksons-estate 
+https://www.thenews.com.pk/latest/1387307-jacob-elordi-reacts-to-first-major-critics-choice-award-win 
+###### Scrape Report for TheNews at 2026-01-06 13:48:18.399242 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Times of India at 2026-01-06 13:49:25.516340 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+https://timesofindia.indiatimes.com/india/up-sir-2-89-cr-voters-removed-from-draft-electoral-roll-46-23-lakh-declared-dead/articleshow/126371776.cms 
+https://timesofindia.indiatimes.com/india/failing-to-do-its-duty-sc-raps-air-quality-body-over-delhi-pollution-orders-to-submit-expert-report-in-2-weeks/articleshow/126371595.cms 
+https://timesofindia.indiatimes.com/india/sonia-gandhi-admitted-with-respiratory-discomfort-condition-stable/articleshow/126369807.cms 
+https://timesofindia.indiatimes.com/india/sir-verification-ec-summons-mohammad-shami-in-kolkata-cricketer-seeks-fresh-dates/articleshow/126368241.cms 
+https://timesofindia.indiatimes.com/india/government-sleeping-people-grabbing-forest-land-supreme-court/articleshow/126368248.cms 
+https://timesofindia.indiatimes.com/india/voter-list-row-sonia-gandhi-seeks-time-to-reply-calls-records-decades-old/articleshow/126367217.cms 
+https://timesofindia.indiatimes.com/india/regular-check-ups-due-to-pollution-sonia-gandhi-admitted-to-delhi-hospital-kept-under-observation/articleshow/126367297.cms 
+https://timesofindia.indiatimes.com/india/civic-wars-2026-thackerays-reunite-alliances-shift-maharashtras-bmc-power-game-explained/articleshow/126366384.cms 
+https://timesofindia.indiatimes.com/india/can-happen-to-india-chavan-slams-centre-for-not-taking-stance-on-venezuela-claims-govt-scared-of-americans/articleshow/126365565.cms 
+https://timesofindia.indiatimes.com/india/fell-into-trap-of-pakistan-15-year-old-shares-security-info-with-isi-terror-networks-arrested-in-pathankot/articleshow/126365159.cms 
+https://timesofindia.indiatimes.com/india/india-inaugurates-worlds-only-2nd-such-lab-for-testing-calibration-of-air-pollution-equipment-will-curb-dependence-on-imported-machines/articleshow/126364543.cms 
+###### Scrape Report for Times of India at 2026-01-06 13:50:01.244057 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+https://timesofindia.indiatimes.com/india/up-sir-2-89-cr-voters-removed-from-draft-electoral-roll-46-23-lakh-declared-dead/articleshow/126371776.cms 
+https://timesofindia.indiatimes.com/india/failing-to-do-its-duty-sc-raps-air-quality-body-over-delhi-pollution-orders-to-submit-expert-report-in-2-weeks/articleshow/126371595.cms 
+https://timesofindia.indiatimes.com/india/sonia-gandhi-admitted-with-respiratory-discomfort-condition-stable/articleshow/126369807.cms 
+https://timesofindia.indiatimes.com/india/sir-verification-ec-summons-mohammad-shami-in-kolkata-cricketer-seeks-fresh-dates/articleshow/126368241.cms 
+https://timesofindia.indiatimes.com/india/government-sleeping-people-grabbing-forest-land-supreme-court/articleshow/126368248.cms 
+https://timesofindia.indiatimes.com/india/voter-list-row-sonia-gandhi-seeks-time-to-reply-calls-records-decades-old/articleshow/126367217.cms 
+https://timesofindia.indiatimes.com/india/regular-check-ups-due-to-pollution-sonia-gandhi-admitted-to-delhi-hospital-kept-under-observation/articleshow/126367297.cms 
+https://timesofindia.indiatimes.com/india/civic-wars-2026-thackerays-reunite-alliances-shift-maharashtras-bmc-power-game-explained/articleshow/126366384.cms 
+https://timesofindia.indiatimes.com/india/can-happen-to-india-chavan-slams-centre-for-not-taking-stance-on-venezuela-claims-govt-scared-of-americans/articleshow/126365565.cms 
+https://timesofindia.indiatimes.com/india/fell-into-trap-of-pakistan-15-year-old-shares-security-info-with-isi-terror-networks-arrested-in-pathankot/articleshow/126365159.cms 
+https://timesofindia.indiatimes.com/india/india-inaugurates-worlds-only-2nd-such-lab-for-testing-calibration-of-air-pollution-equipment-will-curb-dependence-on-imported-machines/articleshow/126364543.cms 
+###### Scrape Report for Times of India at 2026-01-06 13:50:40.364827 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+https://timesofindia.indiatimes.com/india/up-sir-2-89-cr-voters-removed-from-draft-electoral-roll-46-23-lakh-declared-dead/articleshow/126371776.cms 
+https://timesofindia.indiatimes.com/india/failing-to-do-its-duty-sc-raps-air-quality-body-over-delhi-pollution-orders-to-submit-expert-report-in-2-weeks/articleshow/126371595.cms 
+https://timesofindia.indiatimes.com/india/sonia-gandhi-admitted-with-respiratory-discomfort-condition-stable/articleshow/126369807.cms 
+https://timesofindia.indiatimes.com/india/sir-verification-ec-summons-mohammad-shami-in-kolkata-cricketer-seeks-fresh-dates/articleshow/126368241.cms 
+https://timesofindia.indiatimes.com/india/government-sleeping-people-grabbing-forest-land-supreme-court/articleshow/126368248.cms 
+https://timesofindia.indiatimes.com/india/voter-list-row-sonia-gandhi-seeks-time-to-reply-calls-records-decades-old/articleshow/126367217.cms 
+https://timesofindia.indiatimes.com/india/regular-check-ups-due-to-pollution-sonia-gandhi-admitted-to-delhi-hospital-kept-under-observation/articleshow/126367297.cms 
+https://timesofindia.indiatimes.com/india/civic-wars-2026-thackerays-reunite-alliances-shift-maharashtras-bmc-power-game-explained/articleshow/126366384.cms 
+https://timesofindia.indiatimes.com/india/can-happen-to-india-chavan-slams-centre-for-not-taking-stance-on-venezuela-claims-govt-scared-of-americans/articleshow/126365565.cms 
+https://timesofindia.indiatimes.com/india/fell-into-trap-of-pakistan-15-year-old-shares-security-info-with-isi-terror-networks-arrested-in-pathankot/articleshow/126365159.cms 
+https://timesofindia.indiatimes.com/india/india-inaugurates-worlds-only-2nd-such-lab-for-testing-calibration-of-air-pollution-equipment-will-curb-dependence-on-imported-machines/articleshow/126364543.cms 
+###### Scrape Report for Times of India at 2026-01-06 13:51:09.949368 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+https://timesofindia.indiatimes.com/india/up-sir-2-89-cr-voters-removed-from-draft-electoral-roll-46-23-lakh-declared-dead/articleshow/126371776.cms 
+https://timesofindia.indiatimes.com/india/failing-to-do-its-duty-sc-raps-air-quality-body-over-delhi-pollution-orders-to-submit-expert-report-in-2-weeks/articleshow/126371595.cms 
+https://timesofindia.indiatimes.com/india/sonia-gandhi-admitted-with-respiratory-discomfort-condition-stable/articleshow/126369807.cms 
+https://timesofindia.indiatimes.com/india/sir-verification-ec-summons-mohammad-shami-in-kolkata-cricketer-seeks-fresh-dates/articleshow/126368241.cms 
+https://timesofindia.indiatimes.com/india/government-sleeping-people-grabbing-forest-land-supreme-court/articleshow/126368248.cms 
+https://timesofindia.indiatimes.com/india/voter-list-row-sonia-gandhi-seeks-time-to-reply-calls-records-decades-old/articleshow/126367217.cms 
+https://timesofindia.indiatimes.com/india/regular-check-ups-due-to-pollution-sonia-gandhi-admitted-to-delhi-hospital-kept-under-observation/articleshow/126367297.cms 
+https://timesofindia.indiatimes.com/india/civic-wars-2026-thackerays-reunite-alliances-shift-maharashtras-bmc-power-game-explained/articleshow/126366384.cms 
+https://timesofindia.indiatimes.com/india/can-happen-to-india-chavan-slams-centre-for-not-taking-stance-on-venezuela-claims-govt-scared-of-americans/articleshow/126365565.cms 
+https://timesofindia.indiatimes.com/india/fell-into-trap-of-pakistan-15-year-old-shares-security-info-with-isi-terror-networks-arrested-in-pathankot/articleshow/126365159.cms 
+https://timesofindia.indiatimes.com/india/india-inaugurates-worlds-only-2nd-such-lab-for-testing-calibration-of-air-pollution-equipment-will-curb-dependence-on-imported-machines/articleshow/126364543.cms 
+###### Scrape Report for Times of India at 2026-01-06 13:53:24.454460 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+https://timesofindia.indiatimes.com/india/up-sir-2-89-cr-voters-removed-from-draft-electoral-roll-46-23-lakh-declared-dead/articleshow/126371776.cms 
+https://timesofindia.indiatimes.com/india/failing-to-do-its-duty-sc-raps-air-quality-body-over-delhi-pollution-orders-to-submit-expert-report-in-2-weeks/articleshow/126371595.cms 
+https://timesofindia.indiatimes.com/india/sonia-gandhi-admitted-with-respiratory-discomfort-condition-stable/articleshow/126369807.cms 
+https://timesofindia.indiatimes.com/india/sir-verification-ec-summons-mohammad-shami-in-kolkata-cricketer-seeks-fresh-dates/articleshow/126368241.cms 
+https://timesofindia.indiatimes.com/india/government-sleeping-people-grabbing-forest-land-supreme-court/articleshow/126368248.cms 
+https://timesofindia.indiatimes.com/india/voter-list-row-sonia-gandhi-seeks-time-to-reply-calls-records-decades-old/articleshow/126367217.cms 
+https://timesofindia.indiatimes.com/india/regular-check-ups-due-to-pollution-sonia-gandhi-admitted-to-delhi-hospital-kept-under-observation/articleshow/126367297.cms 
+https://timesofindia.indiatimes.com/india/civic-wars-2026-thackerays-reunite-alliances-shift-maharashtras-bmc-power-game-explained/articleshow/126366384.cms 
+https://timesofindia.indiatimes.com/india/can-happen-to-india-chavan-slams-centre-for-not-taking-stance-on-venezuela-claims-govt-scared-of-americans/articleshow/126365565.cms 
+https://timesofindia.indiatimes.com/india/fell-into-trap-of-pakistan-15-year-old-shares-security-info-with-isi-terror-networks-arrested-in-pathankot/articleshow/126365159.cms 
+https://timesofindia.indiatimes.com/india/india-inaugurates-worlds-only-2nd-such-lab-for-testing-calibration-of-air-pollution-equipment-will-curb-dependence-on-imported-machines/articleshow/126364543.cms 
+###### Scrape Report for Times of India at 2026-01-06 13:54:32.561658 #####
+Incomplete article crawls: 20 
+Failed articles: 
+https://timesofindia.indiatimes.com/india/good-luck-siddaramaiah-confident-of-full-5-year-term-shivakumar-extends-wishes/articleshow/126374653.cms 
+https://timesofindia.indiatimes.com/india/ankita-bhandari-murder-case-uttarakhand-cm-dhami-to-meet-victims-parents-fresh-protests-in-state/articleshow/126373672.cms 
+https://timesofindia.indiatimes.com/india/evening-news-wrap-sc-raps-air-quality-body-over-delhi-pollution-jnu-seeks-fir-on-students-over-anti-modi-slogans-and-more/articleshow/126373758.cms 
+https://timesofindia.indiatimes.com/india/chopper-clearance-row-abhishek-banerjee-borrows-cm-hemant-sorens-aircraft-slams-bjp-tricks/articleshow/126372625.cms 
+https://timesofindia.indiatimes.com/india/not-even-in-human-cases-sc-observes-surge-in-pleas-over-stray-dogs-case-hearing-on-wednesday/articleshow/126372792.cms 
+https://timesofindia.indiatimes.com/india/worried-that-their-past-misdeeds-will-be-exposed-cm-yogi-on-india-blocs-opposition-to-vb-g-ram-g-act/articleshow/126372840.cms 
+https://timesofindia.indiatimes.com/india/jnu-seeks-fir-against-students-over-anti-govt-slogans-during-protest/articleshow/126371999.cms 
+https://timesofindia.indiatimes.com/india/will-trump-kidnap-our-pm-prithviraj-chavans-bizarre-remark-amid-venezuela-crisis-watch/articleshow/126371544.cms 
+https://timesofindia.indiatimes.com/india/snow-kangris-and-pherans-how-kashmir-adapts-to-the-rhythm-of-chillai-kalan-inside-the-40-day-spell/articleshow/126369356.cms 
+https://timesofindia.indiatimes.com/india/up-sir-2-89-cr-voters-removed-from-draft-electoral-roll-46-23-lakh-declared-dead/articleshow/126371776.cms 
+https://timesofindia.indiatimes.com/india/failing-to-do-its-duty-sc-raps-air-quality-body-over-delhi-pollution-orders-to-submit-expert-report-in-2-weeks/articleshow/126371595.cms 
+https://timesofindia.indiatimes.com/india/sonia-gandhi-admitted-with-respiratory-discomfort-condition-stable/articleshow/126369807.cms 
+https://timesofindia.indiatimes.com/india/sir-verification-ec-summons-mohammad-shami-in-kolkata-cricketer-seeks-fresh-dates/articleshow/126368241.cms 
+https://timesofindia.indiatimes.com/india/government-sleeping-people-grabbing-forest-land-supreme-court/articleshow/126368248.cms 
+https://timesofindia.indiatimes.com/india/voter-list-row-sonia-gandhi-seeks-time-to-reply-calls-records-decades-old/articleshow/126367217.cms 
+https://timesofindia.indiatimes.com/india/regular-check-ups-due-to-pollution-sonia-gandhi-admitted-to-delhi-hospital-kept-under-observation/articleshow/126367297.cms 
+https://timesofindia.indiatimes.com/india/civic-wars-2026-thackerays-reunite-alliances-shift-maharashtras-bmc-power-game-explained/articleshow/126366384.cms 
+https://timesofindia.indiatimes.com/india/can-happen-to-india-chavan-slams-centre-for-not-taking-stance-on-venezuela-claims-govt-scared-of-americans/articleshow/126365565.cms 
+https://timesofindia.indiatimes.com/india/fell-into-trap-of-pakistan-15-year-old-shares-security-info-with-isi-terror-networks-arrested-in-pathankot/articleshow/126365159.cms 
+https://timesofindia.indiatimes.com/india/india-inaugurates-worlds-only-2nd-such-lab-for-testing-calibration-of-air-pollution-equipment-will-curb-dependence-on-imported-machines/articleshow/126364543.cms 
+###### Scrape Report for YahooFinance at 2026-01-06 13:55:59.607328 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooFinance at 2026-01-06 13:57:04.152215 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooFinance at 2026-01-06 13:57:55.911468 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooNews at 2026-01-06 13:58:03.017015 #####
+Incomplete article crawls: 36 
+Failed articles: 
+ published_at missing in https://www.yahoo.com/news/articles/ukraine-targets-moscow-daily-drones-233100369.html 
+https://www.barrons.com/articles/asml-stock-price-upgrade-top-pick-chips-fd6dcd34?siteid=yhoof2&yptr=yahoo 
+ published_at missing in https://www.yahoo.com/news/articles/teacher-had-sex-two-pupils-180812130.html 
+ published_at missing in https://www.yahoo.com/news/articles/father-brutally-beaten-fight-over-202130176.html 
+ published_at missing in https://www.yahoo.com/news/articles/experts-sound-alarm-unprecedented-phenomenon-024500039.html 
+ published_at missing in https://www.yahoo.com/news/articles/pakistan-china-call-visible-verifiable-090616497.html 
+ published_at missing in https://www.yahoo.com/entertainment/celebrity/articles/onlyfans-creator-shades-peers-says-094118284.html 
+ published_at missing in https://www.yahoo.com/news/articles/aocs-tweet-capturing-nicol-maduro-165028907.html 
+ published_at missing in https://www.yahoo.com/news/articles/hegseth-censures-sen-kelly-warning-150257307.html 
+ published_at missing in https://www.yahoo.com/news/articles/volodymyr-zelensky-reaction-us-capturing-193505435.html 
+ published_at missing in https://www.yahoo.com/news/articles/us-allies-adversaries-un-meeting-172950744.html 
+ published_at missing in https://www.yahoo.com/news/articles/well-known-portland-chef-arrested-010047151.html 
+ published_at missing in https://www.yahoo.com/news/articles/trump-79-freaks-losing-supreme-163919555.html 
+ published_at missing in https://www.yahoo.com/news/articles/coroner-called-crash-80-165426587.html 
+ published_at missing in https://www.yahoo.com/news/articles/surprise-contender-familiar-name-could-172733554.html 
+ published_at missing in https://www.yahoo.com/news/articles/experts-sound-alarm-iconic-natural-031500707.html 
+ published_at missing in https://www.yahoo.com/news/articles/maduro-capture-trumps-tough-talk-010333604.html 
+ published_at missing in https://www.yahoo.com/news/articles/long-takes-recover-super-flu-171212994.html 
+ published_at missing in https://www.yahoo.com/lifestyle/article/the-biggest-misconceptions-people-have-about-dying-according-to-a-hospice-nurse-153706693.html 
+ published_at missing in https://www.yahoo.com/news/articles/night-stalkers-mh-60m-direct-230225696.html 
+ published_at missing in https://www.yahoo.com/news/articles/officials-seize-multiple-cars-illegal-003000139.html 
+ published_at missing in https://www.yahoo.com/news/articles/trump-says-ukraine-didnt-target-013008709.html 
+ published_at missing in https://www.yahoo.com/lifestyle/articles/woman-shares-super-easy-way-011500528.html 
+ published_at missing in https://www.yahoo.com/news/articles/haven-police-chief-abruptly-retires-010459154.html 
+ published_at missing in https://www.yahoo.com/news/articles/scotus-justice-blistering-dissent-vindicated-171647024.html 
+ published_at missing in https://www.yahoo.com/news/articles/farmers-devastated-staggering-decline-key-183000160.html 
+ published_at missing in https://www.yahoo.com/news/articles/german-minister-protection-greenland-discussed-112127806.html 
+ published_at missing in https://www.yahoo.com/news/articles/jd-vance-asks-media-refrain-162607916.html 
+ published_at missing in https://www.yahoo.com/news/us/article/wegovy-weight-loss-pill-now-available-how-to-get-it-and-the-cost-172310229.html 
+ published_at missing in https://www.yahoo.com/news/articles/denmark-irritated-wife-trump-aide-130735420.html 
+ published_at missing in https://www.yahoo.com/news/articles/cuba-says-32-cuban-officers-022009273.html 
+ published_at missing in https://www.yahoo.com/news/articles/russian-shahed-136-kamikaze-drones-002433855.html 
+ published_at missing in https://www.yahoo.com/entertainment/celebrity/articles/jelly-roll-shocked-weight-impacted-172248979.html 
+ published_at missing in https://www.yahoo.com/news/articles/fatal-las-vegas-street-takeover-194452345.html 
+ published_at missing in https://www.yahoo.com/news/articles/analysis-us-strike-venezuela-embolden-093057666.html 
+ published_at missing in https://www.yahoo.com/news/articles/researcher-stunned-unprecedented-footage-extremely-220000896.html 

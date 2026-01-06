@@ -2,7 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from Bild.bild_scraping import fetch_article_links
 from constants import Article_object, Static_values, RSS, Utils
-from datetime import date
+from datetime import datetime,timezone
 
 def scrape_article(url):
     dom = requests.get(url, headers=Static_values.headers)
@@ -15,7 +15,7 @@ def scrape_article(url):
         return None, None, None
     publish_at = soup.find("time")
     if publish_at and 'datetime' in publish_at.attrs:
-        publish_at = publish_at['datetime'].split('T')[0]
+        publish_at = publish_at['datetime'].replace(".000","")
     else:
         publish_at=None
     content=""
@@ -35,7 +35,9 @@ def get_yahoofinance_articles(limit = None):
                 return articles
             content, title, publish_at = scrape_article(link)
             if content and title and publish_at:
-
+                now_utc = datetime.now(timezone.utc)
+                iso_format = now_utc.isoformat(timespec='seconds')
+                retrieved_at = iso_format.replace('+00:00', 'Z')
                 article_json = {
                     "id": link,
                     "title": title,
@@ -43,6 +45,7 @@ def get_yahoofinance_articles(limit = None):
                     "language": "en",
                     "source": "YahooFinance",
                     "published_at": publish_at,
+                    "retrieved_at":retrieved_at,
                     "category": "business"
                 }
             for key,value in article_json.items():
