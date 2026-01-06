@@ -21,6 +21,18 @@
 - [x] Yahoo Finance
 - [ ] Yahoo News
 
+## Current Format
+
+| Field			| Type										| Required		| Description			|
+|---------------|-------------------------------------------|---------------|-----------------------|
+| `url`			| `string`									| yes			| URL					|
+| `title`		| `string`									| yes			| Headline				|
+| `body`		| `string`									| yes			| Full article text		|
+| `language`	| `string`									| yes			| `en` or `de`			|
+| `source`		| `string`									| yes			| Publisher				|
+| `published_at`| `string` (ISO8601 Date and time in UTC)	| yes			| 2026-01-06T12:23:33Z	|
+| `category`	| `string`									| optional		| Category				|
+
 ## Dependencies
 - requests
 - bs4
