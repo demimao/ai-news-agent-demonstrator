@@ -5,7 +5,7 @@ from fastapi import FastAPI
 # from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
-from ESPN.espn_scraper import get_espn_articles
+# from ESPN.espn_scraper import get_espn_articles
 from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
 from Goal.goal_scraper import get_goal_articles
 from RSS.rss_fetching import fetch_rss_articles
@@ -14,7 +14,7 @@ from NBC.nbc_scraper import get_nbc_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from CNN.cnn_scraper import get_cnn_articles
 from ChinaDaily.chinadaily_scraper import get_chinadaily_articles
-from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
+# from SouthChinaMorningPost.scmp_china_politics_scraper import get_scmp_pol_articles
 from SouthChinaMorningPost.scmp_china_economics_scraper import get_scmp_econ_articles
 from TeleSur.telesur_scraper import get_telesur_articles
 from ABC.abc_scraper import get_abc_articles

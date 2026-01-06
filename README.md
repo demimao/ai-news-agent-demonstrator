@@ -30,7 +30,7 @@
 | `body`		| `string`									| yes			| Full article text		|
 | `language`	| `string`									| yes			| `en` or `de`			|
 | `source`		| `string`									| yes			| Publisher				|
-| `published_at`| `string` (ISO8601 Date and time in UTC)	| yes			| 2026-01-06T12:23:33Z	|
+| `published_at`| `string` (ISO8601 date and time in UTC)	| yes			| 2026-01-06T12:23:33Z	|
 | `category`	| `string`									| optional		| Category				|
 
 ## Dependencies
