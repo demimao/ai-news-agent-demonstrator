@@ -4,22 +4,22 @@
 - [ ] ABC
 - [ ] China Daily
 - [x] CNN
-- [ ] ESPN
-- [ ] Fox News
-- [ ] Goal
+- [x] ESPN
+- [x] Fox News
+- [x] Goal
 - [x] Guardian
-- [ ] Guradian (Sport)
+- [x] Guradian (Sport)
 - [ ] The Jakarta Post
 - [x] The Japan Times
 - [x] NBC
 - [ ] News24
-- [ ] South China Morning Post (economics)
-- [ ] South China Morning Post (politics)
-- [ ] Tass
-- [ ] TeleSur
+- [x] South China Morning Post (economics)
+- [x] South China Morning Post (politics)
+- [x] Tass
+- [x] TeleSur
 - [ ] The News International
 - [x] The Times of India
-- [ ] Yahoo Finance
+- [x] Yahoo Finance
 - [ ] Yahoo News
 
 ## Current Format
