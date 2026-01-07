@@ -743,3 +743,160 @@ Incomplete article crawls: 0
 Incomplete article crawls: 0 
 ###### Scrape Report for TheNews at 2026-01-06 19:57:35.347345 #####
 Incomplete article crawls: 0 
+###### Scrape Report for ESPN at 2026-01-07 14:13:34.558501 #####
+Incomplete article crawls: 7 
+Failed articles: 
+published_at missing in https://www.espn.com/college-football/story/_/id/47535905/ole-miss-chambliss-little-frustrated-ncaa-yet-rule 
+published_at missing in https://www.espn.com/mens-college-basketball/story/_/id/47536162/top-prospect-darryn-peterson-forces-ot-kansas-rallies-vs-tcu 
+published_at missing in https://www.espn.com/nhl/story/_/id/47535825/new-jersey-devils-lose-9-0-flat-embarrassing-effort 
+published_at missing in https://www.espn.com/nfl/story/_/id/47517128/las-vegas-raiders-2025-collapse-mark-davis-tom-brady-pete-carroll-geno-smith-dysfunction 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.espn.com/espn/feature/story/_/page/bracketology/ncaa-bracketology-2026-march-madness-men-field-predictions 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.espn.com/espn/feature/story/_/id/30423107/ncaa-women-bracketology-2026-women-college-basketball-projections 
+published_at missing in https://www.espn.com/womens-college-basketball/story/_/id/47434095/ap-women-college-basketball-2025-2026-top-25-poll-reaction-week-8 
+###### Scrape Report for FoxNews at 2026-01-07 14:14:34.627712 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-07 14:15:21.789309 #####
+Incomplete article crawls: 0 
+###### Scrape Report for GuardianSport at 2026-01-07 14:15:45.212830 #####
+Incomplete article crawls: 9 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/2026/jan/07/spurs-head-coach-martin-ho-wsl-interview 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-breakdown 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/video/2026/jan/06/ruben-amorim-axed-what-now-for-manchester-united-football-weekly 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/03/vaibhav-sooryavanshi-14-year-old-instagram-sensation-cricket-ipl-india 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/06/david-squires-ruben-amorim-enzo-maresca-thrown-overboard-manchester-united-chelsea-power-struggles 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/audio/2026/jan/06/ruben-amorim-axed-what-now-for-manchester-united-football-weekly-podcast 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-07 14:16:53.468776 #####
+Incomplete article crawls: 0 
+###### Scrape Report for South CHina Morning Post Politics at 2026-01-07 14:17:32.472661 #####
+Incomplete article crawls: 1 
+Failed articles: 
+https://www.scmp.com/news/china/politics/series/3337466/beijings-recalibration-its-taiwan-policy?utm_source=rss_feed 
+###### Scrape Report for Tass at 2026-01-07 14:18:07.805692 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-07 14:19:25.092695 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooFinance at 2026-01-07 14:21:39.856063 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooNews at 2026-01-07 14:47:23.991840 #####
+Incomplete article crawls: 36 
+Failed articles: 
+https://www.yahoo.com/news/articles/teacher-had-sex-two-pupils-180812130.html 
+https://www.yahoo.com/news/articles/father-brutally-beaten-fight-over-202130176.html 
+https://www.yahoo.com/news/articles/americans-think-situation-venezuela-according-121427918.html 
+https://www.yahoo.com/news/articles/church-jesus-christ-latter-day-033929645.html 
+https://www.yahoo.com/news/articles/mystery-georgia-winner-983m-mega-161339916.html 
+https://www.yahoo.com/lifestyle/articles/doctors-warn-highly-infectious-disease-123000557.html 
+https://www.yahoo.com/news/articles/landmark-san-francisco-restaurant-abruptly-023542329.html 
+https://www.yahoo.com/news/articles/china-bans-exports-japan-dual-095821773.html 
+https://www.yahoo.com/news/articles/aocs-tweet-capturing-nicol-maduro-165028907.html 
+https://www.yahoo.com/news/articles/ski-area-received-foot-snow-145709306.html 
+https://www.yahoo.com/news/articles/92-judge-defied-trump-brings-220413417.html 
+https://www.yahoo.com/news/articles/universe-may-lopsided-research-says-170000111.html 
+https://www.yahoo.com/news/articles/russia-loses-ally-venezuela-hopes-134755312.html 
+https://www.yahoo.com/news/articles/daylight-saving-time-ready-spring-151353451.html 
+https://www.yahoo.com/news/articles/maduro-capture-trumps-tough-talk-010333604.html 
+https://www.yahoo.com/news/articles/trump-79-immediately-throws-maga-142452626.html 
+https://www.yahoo.com/news/articles/trump-79-freaks-losing-supreme-163919555.html 
+https://www.yahoo.com/lifestyle/article/the-biggest-misconceptions-people-have-about-dying-according-to-a-hospice-nurse-153706693.html 
+https://www.yahoo.com/news/articles/3-arrested-guns-drawn-chandler-193538680.html 
+https://www.yahoo.com/news/articles/trump-says-voters-loved-venezuela-203719872.html 
+https://www.yahoo.com/lifestyle/articles/glaciers-across-globe-melting-except-130000155.html 
+https://www.yahoo.com/news/articles/maduro-motorcycle-thugs-door-door-105658412.html 
+https://www.yahoo.com/news/articles/us-expands-list-countries-whose-163556476.html 
+https://www.yahoo.com/entertainment/articles/elon-musks-mom-77-says-130108812.html 
+https://www.yahoo.com/lifestyle/articles/dave-ramsey-caller-wants-wife-020117278.html 
+https://www.yahoo.com/news/articles/trump-house-republicans-dont-win-163958688.html 
+https://www.yahoo.com/entertainment/celebrity/articles/sergio-jimenez-dead-influencer-reportedly-175110668.html 
+https://www.yahoo.com/news/articles/compelling-evidence-someone-connected-trump-191728398.html 
+https://www.yahoo.com/news/articles/apd-faces-federal-lawsuit-over-100000102.html 
+https://www.yahoo.com/news/articles/fundamental-breakthrough-mysterious-dark-matter-190000486.html 
+https://www.yahoo.com/news/articles/japan-says-chinas-dual-export-025952542.html 
+https://www.yahoo.com/news/articles/doctors-nurses-confessing-dark-secrets-163101758.html 
+https://www.yahoo.com/news/articles/national-parks-id-rule-us-180000394.html 
+https://www.yahoo.com/news/articles/professor-fired-charlie-kirk-post-030440449.html 
+https://www.yahoo.com/news/articles/scientists-discover-impossible-object-deep-180950650.html 
+https://www.yahoo.com/news/articles/hilton-drops-minneapolis-hotel-over-175710060.html 
+###### Scrape Report for ESPN at 2026-01-07 14:53:39.196496 #####
+Incomplete article crawls: 7 
+Failed articles: 
+published_at missing in https://www.espn.com/nhl/story/_/id/47535825/new-jersey-devils-lose-9-0-flat-embarrassing-effort 
+published_at missing in https://www.espn.com/college-football/story/_/id/47535905/ole-miss-chambliss-little-frustrated-ncaa-yet-rule 
+published_at missing in https://www.espn.com/mens-college-basketball/story/_/id/47536162/top-prospect-darryn-peterson-forces-ot-kansas-rallies-vs-tcu 
+published_at missing in https://www.espn.com/nfl/story/_/id/47517128/las-vegas-raiders-2025-collapse-mark-davis-tom-brady-pete-carroll-geno-smith-dysfunction 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.espn.com/espn/feature/story/_/page/bracketology/ncaa-bracketology-2026-march-madness-men-field-predictions 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.espn.com/espn/feature/story/_/id/30423107/ncaa-women-bracketology-2026-women-college-basketball-projections 
+published_at missing in https://www.espn.com/womens-college-basketball/story/_/id/47434095/ap-women-college-basketball-2025-2026-top-25-poll-reaction-week-8 
+###### Scrape Report for FoxNews at 2026-01-07 14:53:44.700118 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-07 14:53:47.178074 #####
+Incomplete article crawls: 0 
+###### Scrape Report for GuardianSport at 2026-01-07 14:53:59.479824 #####
+Incomplete article crawls: 9 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/2026/jan/07/spurs-head-coach-martin-ho-wsl-interview 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-breakdown 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/video/2026/jan/07/the-west-ham-crisis-deepens-and-an-efl-roundup-football-weekly 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/03/vaibhav-sooryavanshi-14-year-old-instagram-sensation-cricket-ipl-india 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/06/david-squires-ruben-amorim-enzo-maresca-thrown-overboard-manchester-united-chelsea-power-struggles 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/audio/2026/jan/06/ruben-amorim-axed-what-now-for-manchester-united-football-weekly-podcast 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-07 14:54:18.905558 #####
+Incomplete article crawls: 0 
+###### Scrape Report for South CHina Morning Post Politics at 2026-01-07 14:54:25.840246 #####
+Incomplete article crawls: 1 
+Failed articles: 
+https://www.scmp.com/news/china/politics/series/3337466/beijings-recalibration-its-taiwan-policy?utm_source=rss_feed 
+###### Scrape Report for Tass at 2026-01-07 14:54:29.178656 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-07 14:55:27.285758 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Times of India at 2026-01-07 14:55:44.335119 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooFinance at 2026-01-07 14:56:27.965920 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TheNews at 2026-01-07 15:05:01.873303 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooNews at 2026-01-07 15:06:20.162762 #####
+Incomplete article crawls: 35 
+Failed articles: 
+https://www.yahoo.com/news/articles/us-expands-list-countries-whose-163556476.html 
+https://www.yahoo.com/news/articles/teacher-had-sex-two-pupils-180812130.html 
+https://www.yahoo.com/news/articles/father-brutally-beaten-fight-over-202130176.html 
+https://www.yahoo.com/news/articles/americans-think-situation-venezuela-according-121427918.html 
+https://www.yahoo.com/news/articles/church-jesus-christ-latter-day-033929645.html 
+https://www.yahoo.com/news/articles/mystery-georgia-winner-983m-mega-161339916.html 
+https://www.yahoo.com/lifestyle/articles/doctors-warn-highly-infectious-disease-123000557.html 
+https://www.yahoo.com/news/articles/dances-wolves-actor-nathan-chasing-220159443.html 
+https://www.yahoo.com/news/articles/landmark-san-francisco-restaurant-abruptly-023542329.html 
+https://www.yahoo.com/news/articles/aocs-tweet-capturing-nicol-maduro-165028907.html 
+https://www.yahoo.com/news/articles/china-bans-exports-japan-dual-095821773.html 
+https://www.yahoo.com/news/articles/ski-area-received-foot-snow-145709306.html 
+https://www.yahoo.com/news/articles/universe-may-lopsided-research-says-170000111.html 
+https://www.yahoo.com/news/articles/daylight-saving-time-ready-spring-151353451.html 
+https://www.yahoo.com/news/articles/92-judge-defied-trump-brings-220413417.html 
+https://www.yahoo.com/news/articles/trump-79-immediately-throws-maga-142452626.html 
+https://www.yahoo.com/news/articles/maduro-capture-trumps-tough-talk-010333604.html 
+https://www.yahoo.com/news/articles/3-arrested-guns-drawn-chandler-193538680.html 
+https://www.yahoo.com/lifestyle/article/the-biggest-misconceptions-people-have-about-dying-according-to-a-hospice-nurse-153706693.html 
+https://www.yahoo.com/news/articles/trump-79-freaks-losing-supreme-163919555.html 
+https://www.yahoo.com/lifestyle/articles/glaciers-across-globe-melting-except-130000155.html 
+https://www.yahoo.com/news/articles/trump-says-voters-loved-venezuela-203719872.html 
+https://www.yahoo.com/news/articles/maduro-motorcycle-thugs-door-door-105658412.html 
+https://www.yahoo.com/news/articles/canadian-pharmacy-platform-offer-india-132135130.html 
+https://www.yahoo.com/news/articles/compelling-evidence-someone-connected-trump-191728398.html 
+https://www.yahoo.com/news/articles/hilton-drops-minneapolis-hotel-over-175710060.html 
+https://www.yahoo.com/news/articles/farmers-devastated-staggering-decline-key-183000160.html 
+https://www.yahoo.com/news/articles/apd-faces-federal-lawsuit-over-100000102.html 
+https://www.yahoo.com/news/articles/trump-house-republicans-dont-win-163958688.html 
+https://www.yahoo.com/news/articles/fundamental-breakthrough-mysterious-dark-matter-190000486.html 
+https://www.yahoo.com/lifestyle/articles/dave-ramsey-caller-wants-wife-020117278.html 
+https://www.yahoo.com/news/articles/doctors-nurses-confessing-dark-secrets-163101758.html 
+https://www.yahoo.com/news/articles/national-parks-id-rule-us-180000394.html 
+https://www.yahoo.com/news/articles/iran-army-chief-threatens-preemptive-103420703.html 
+https://www.yahoo.com/news/articles/officials-seize-multiple-cars-illegal-003000139.html 

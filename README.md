@@ -17,10 +17,10 @@
 - [x] South China Morning Post (politics)
 - [x] Tass
 - [x] TeleSur
-- [ ] The News International
+- [x] The News International
 - [x] The Times of India
 - [x] Yahoo Finance
-- [ ] Yahoo News
+- [x] Yahoo News
 
 ## Current Format
 
