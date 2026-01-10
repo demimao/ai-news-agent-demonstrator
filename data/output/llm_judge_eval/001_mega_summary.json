@@ -1,0 +1,89 @@
+{
+  "article_batch_id": "001",
+  "total_articles": 384,
+  "cluster_count": 11,
+  "clustering_quality": "good",
+  "cluster_summaries": {
+    "cluster_1": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "A settlement has been reached in the defamation lawsuit filed by Dominion Voting Systems against Fox News. The agreement, valued at over $787 million, includes a payment from Fox News and a statement acknowledging that its coverage of the 2020 presidential election was false. Justin Nelson, lead counsel for Dominion, hailed the outcome as a \"strong message of accountability\" and an important victory for his client's employees. The settlement comes after court filings revealed private messages from prominent Fox News figures ridiculing claims of election fraud in 2020, despite allowing such lies to be promoted on air. While the agreement does not require Fox anchors to acknowledge the falsehoods on-air, Nelson said it sends a strong message to other right-wing outlets with ongoing disputes against Dominion.",
+      "article_count": 2,
+      "status": "success"
+    },
+    "cluster_2": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster summary generation failed for cluster 4 - 5 articles, content may be too large for processing]",
+      "article_count": 5,
+      "status": "failed"
+    },
+    "cluster_3": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster summary generation failed for cluster 7 - 20 articles, content may be too large for processing]",
+      "article_count": 20,
+      "status": "failed"
+    },
+    "cluster_4": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster skipped: 84 articles exceeds limit of 50 articles]",
+      "article_count": 84,
+      "status": "success"
+    },
+    "cluster_5": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "The United States has seized a Russian-flagged oil tanker, Marinera, in the North Atlantic Sea on January 7, 2026. The tanker was tracked by US Coast Guard vessels for weeks and had been flagged as a \"dark fleet\" vessel, which is suspected of being used to evade sanctions. The crew, consisting of Russian nationals, remains unknown due to the lack of clarity surrounding their status. This incident has raised concerns among NATO and Nordic-Baltic governments about the use of unauthorized armed guards on ships transiting international waters. The tanker had previously been flagged as a Venezuelan vessel but had reflagged to Russia in an apparent bid to evade US naval interception. The seizure is part of a growing trend of Western-sanctioned tankers switching to Russian registration, with over a dozen vessels having made the switch in recent months. The incident has sparked diplomatic tensions between the US and Russia, with Moscow calling for humane treatment of the crew and the US asserting its right to intercept the vessel under international law.",
+      "article_count": 6,
+      "status": "success"
+    },
+    "cluster_6": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "Protests in Iran have entered their 11th day, with demonstrators demanding regime change and economic reform. The protests began in response to a sudden decline in the value of the Iranian rial and have since expanded to address grievances against the government. The government has responded with force, including tear gas and live ammunition, and has warned that it will take pre-emptive action if international powers threaten to strike Iran in support of protesters.\n\nPresident Donald Trump's warning to the Iranian regime that the US would come to the rescue of protesters if they were killed has emboldened demonstrators. The Islamic Republic considers this rhetoric a threat and will not leave its continuation without a response, according to Maj Gen Amir Hatami.\n\nThe protests have been marked by violence, with at least 36 people killed, including four children and two members of Iran's security forces. Over 2,100 people have been arrested, and many more are feared to be detained.\n\nThe economic conditions that triggered the protests continue to worsen, with the nation's currency losing two-thirds of its value in the last three years and prices of basic goods increasing by 72% over the last year.\n\nDespite the escalating violence, protesters say they intend to stay on the streets and respond to calls for further action",
+      "article_count": 7,
+      "status": "success"
+    },
+    "cluster_7": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster summary generation failed for cluster 8 - 37 articles, content may be too large for processing]",
+      "article_count": 37,
+      "status": "failed"
+    },
+    "cluster_8": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster summary generation failed for cluster 2 - 7 articles, content may be too large for processing]",
+      "article_count": 7,
+      "status": "failed"
+    },
+    "cluster_9": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster summary generation failed for cluster 0 - 14 articles, content may be too large for processing]",
+      "article_count": 14,
+      "status": "failed"
+    },
+    "cluster_10": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster summary generation failed for cluster 6 - 5 articles, content may be too large for processing]",
+      "article_count": 5,
+      "status": "failed"
+    },
+    "cluster_11": {
+      "category": "General News",
+      "topic_label": "",
+      "summary": "[Cluster skipped: 197 articles exceeds limit of 50 articles]",
+      "article_count": 197,
+      "status": "success"
+    }
+  },
+  "mega_summary": {
+    "summary": "In a significant development in the ongoing defamation lawsuit between Dominion Voting Systems and Fox News, a settlement has been reached valued at over $787 million. The agreement includes a payment from Fox News and a statement acknowledging that its coverage of the 2020 presidential election was false. This outcome is being hailed as a \"strong message of accountability\" by Justin Nelson, lead counsel for Dominion, and is seen as an important victory for his client's employees.\n\nThe settlement comes after court filings revealed private messages from prominent Fox News figures ridiculing claims of election fraud in 2020, despite allowing such lies to be promoted on air. While the agreement does not require Fox anchors to acknowledge the falsehoods on-air, Nelson said it sends a strong message to other right-wing outlets with ongoing disputes against Dominion.\n\nMeanwhile, tensions between the US and Russia have escalated following the seizure of a Russian-flagged oil tanker, Marinera, in the North Atlantic Sea on January 7, 2026. The tanker was tracked by US Coast Guard vessels for weeks and had been flagged as a \"dark fleet\" vessel, suspected of being used to evade sanctions. The crew's status remains unknown due to lack of clarity surrounding their nationality.\n\nThe incident has raised concerns among NATO and Nordic-Baltic governments about the use of unauthorized armed guards on ships transiting international waters. The tanker had previously been flagged as a Venezuelan vessel but had reflagged to Russia in an apparent bid to evade US naval interception. This seizure is part of a growing trend of Western-sanctioned tankers switching to Russian registration, with over a dozen vessels having made the switch in recent months.\n\nDiplomatic tensions between the two nations have increased, with Moscow calling for humane treatment of the crew and the US asserting its right to intercept the vessel under international law. The incident has sparked concerns about the use of private security forces on ships and the potential for escalation.\n\nIn other global news, protests in Iran have entered their 11th day, with demonstrators demanding regime change and economic reform. The protests began in response to a sudden decline in the value of the Iranian rial and have since expanded to address grievances against the government. The government has responded with force, including tear gas and live ammunition, and has warned that it will take pre-emptive action if international powers threaten to strike Iran in support of protesters.\n\nPresident Donald Trump's warning to the Iranian regime that the US would come to the rescue of protesters if they were killed has emboldened demonstrators. The Islamic Republic considers this rhetoric a threat and will not leave its continuation without a response, according to Maj Gen Amir Hatami.\n\nThe protests have been marked by violence, with at least 36 people killed, including four children and two members of Iran's security forces. Over 2,100 people have been arrested, and many more are feared to be detained. Despite the escalating violence, protesters say they intend to stay on the streets and respond to calls for further action.\n\nThe economic conditions that triggered the protests continue to worsen, with the nation's currency losing two-thirds of its value in the last three years and prices of basic goods increasing by 72% over the last year. The situation remains dire, with many Iranians struggling to access basic necessities due to the government's economic policies.\n\nAs the world watches these developments unfold, it is clear that global tensions are on the rise. The US-Russia standoff over the seized oil tanker and the ongoing protests in Iran highlight the need for diplomacy and cooperation to address pressing global issues. In the midst of this uncertainty, one thing is certain: the world will be watching with bated breath as these stories continue to unfold.",
+    "status": "complete"
+  }
+}

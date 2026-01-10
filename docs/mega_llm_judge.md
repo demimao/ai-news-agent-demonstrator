@@ -53,6 +53,11 @@ python -m evaluation.mega_llm_judge \
 | `--batch_range` | Process batches from START to END | Yes (batch mode) |
 | `--output_dir` | Output directory (default: `data/output/llm_judge_eval`) | Optional |
 | `--parallel` | Process multiple batches in parallel (limited to 2 concurrent) | Optional |
+| `--skip_topic_labels` | Skip topic label generation (faster processing) | Optional |
+| `--skip_category_labels` | Skip category label generation (saves 1 LLaMA call per cluster) | Optional |
+| `--max_workers` | Maximum clusters to process in parallel (default: 5) | Optional |
+| `--max_cluster_articles` | Skip clusters with more than this many articles (default: 50, set to 0 to disable) | Optional |
+| `--skip_mega` | Skip mega summary generation (faster, only cluster summaries) | Optional |
 
 ## Input Format
 
@@ -128,12 +133,13 @@ The output includes all cluster summaries and a mega summary:
    - For batches with < 10 articles: uses `min_cluster_size=1` (adjusted to 2 due to HDBSCAN requirement)
    - For larger batches: uses `min_cluster_size=2`
 3. **Cluster Processing** (Parallel): For each cluster:
+   - Checks cluster size and skips if too large (configurable via `--max_cluster_articles`)
    - Combines article texts
    - Generates cluster summary using LLaMA
-   - Assigns category label using LLaMA-based classification (parallel with topic label)
-   - Generates topic label (parallel with category label)
+   - Optionally assigns category label using LLaMA-based classification (can be skipped with `--skip_category_labels`)
+   - Optionally generates topic label (can be skipped with `--skip_topic_labels`)
 4. **Mega Summary Generation**: 
-   - Combines all cluster summaries
+   - Combines all cluster summaries (can be skipped with `--skip_mega`)
    - Generates a high-level mega summary using LLaMA that synthesizes all cluster summaries
 5. **Output**: Formats and saves all cluster summaries and the mega summary
 
@@ -141,13 +147,21 @@ The output includes all cluster summaries and a mega summary:
 
 - **Clustering Method**: HDBSCAN with SBERT embeddings (`all-MiniLM-L6-v2`)
 - **Minimum Cluster Size**: 2 articles (HDBSCAN requirement)
+- **Large Cluster Handling**: 
+  - Clusters with more than 50 articles (configurable) are automatically skipped to avoid timeouts
+  - Clusters with >500K characters are also skipped
+  - Skipped clusters receive placeholder summaries indicating why they were skipped
 - **Parallel Processing**: 
-  - Uses `ThreadPoolExecutor` for concurrent cluster processing (up to 5 clusters)
+  - Uses `ThreadPoolExecutor` for concurrent cluster processing (default: 5 clusters, configurable via `--max_workers`)
   - Supports parallel batch processing (up to 2 batches concurrently)
+- **Performance Optimizations**:
+  - `--skip_topic_labels`: Skips topic label generation (saves time per cluster)
+  - `--skip_category_labels`: Skips category label generation (saves 1 LLaMA call per cluster)
+  - `--max_cluster_articles`: Automatically skips very large clusters that would likely timeout
 - **LLM Engine**: Uses Ollama with LLaMA models for summarization and categorization
 - **Two-Stage Summarization**:
   1. **Cluster summaries**: Individual summaries for each topic cluster
-  2. **Mega summary**: High-level synthesis of all cluster summaries
+  2. **Mega summary**: High-level synthesis of all cluster summaries (can be skipped with `--skip_mega`)
 
 ## Use Cases
 
@@ -170,12 +184,17 @@ The output includes all cluster summaries and a mega summary:
 ## Notes
 
 - The script processes **all clusters** in a batch, not just one
-- The mega summary synthesizes **all cluster summaries** into a single comprehensive overview
+- Very large clusters (>50 articles or >500K chars) are automatically skipped to prevent timeouts
+- The mega summary synthesizes **all cluster summaries** into a single comprehensive overview (can be skipped with `--skip_mega`)
 - Articles not assigned to any cluster are logged as warnings
 - Output files are saved to `data/output/llm_judge_eval/` by default
 - Requires Ollama to be running for LLaMA-based summarization and categorization
 - Parallel batch processing is limited to 2 concurrent batches to avoid overwhelming Ollama
-- The `--skip_mega` argument is defined but not currently implemented in the code
+- **Performance Tips**:
+  - Use `--skip_topic_labels` and `--skip_category_labels` for faster processing when labels aren't needed
+  - Use `--max_cluster_articles 30` to skip very large clusters that would likely timeout
+  - Increase `--max_workers` (e.g., 8-10) only if Ollama can handle the load
+  - For very large batches, consider using `--skip_mega` to generate only cluster summaries
 
 ## Example Workflow
 

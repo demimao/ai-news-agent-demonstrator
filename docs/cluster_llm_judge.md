@@ -103,6 +103,9 @@ When a category is specified, the output is a single cluster with its summary an
   "article_batch_id": "batch_001",
   "cluster_id": "cluster_2",
   "category": "Global Politics",
+  "topic_label": "Debt Ceiling Crisis Looms",
+  "article_count": 5,
+  "clustering_quality": "good",
   "cluster_summary": {
     "summary": "A comprehensive summary of all articles in this cluster..."
   },
@@ -161,9 +164,22 @@ When a category is specified, the output is a single cluster with its summary an
 - `mega_llm_judge.py`: Generates mega summaries from all clusters (comprehensive overview)
 - `cluster_llm_judge.py`: Extracts single representative clusters by category (focused analysis)
 
+## Output Fields
+
+- **`article_batch_id`**: Identifier for the batch being processed
+- **`cluster_id`**: Identifier for the selected cluster
+- **`category`**: News category assigned to the cluster (e.g., "Global Politics", "Economics")
+- **`topic_label`**: Specific topic label for the cluster (e.g., "Debt Ceiling Crisis Looms")
+- **`article_count`**: Number of articles in the selected cluster
+- **`clustering_quality`**: Indicates clustering quality - "good" if expected number of clusters found, "limited" otherwise
+- **`cluster_summary`**: Object containing the summary text
+- **`source_articles`**: Array of source articles with `article_id`, `title`, and `text` fields
+
 ## Notes
 
 - The script selects the **largest cluster** when multiple clusters match the specified category
+- **`clustering_quality`** field indicates whether clustering found the expected number of clusters based on article count (at least 3, or ~1 cluster per 50 articles)
 - Articles not assigned to any cluster are logged as warnings
 - Output files are saved to `data/output/llm_judge_eval/` by default
 - Requires Ollama to be running for LLaMA-based summarization and categorization
+- Topic and category labels are generated in parallel for efficiency

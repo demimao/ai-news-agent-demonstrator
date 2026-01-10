@@ -200,7 +200,7 @@ async def process_articles(
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
     max_workers: int = 5,
-    max_cluster_articles: Optional[int] = 50,  # Skip clusters with more than this many articles
+    max_cluster_articles: Optional[int] = None,  # Skip clusters with more than this many articles (None = no limit)
 ) -> Dict[str, Any]:
     """
     Process articles to generate cluster summaries and mega summary.
@@ -523,7 +523,7 @@ async def process_single_file(
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
     max_workers: int = 5,
-    max_cluster_articles: Optional[int] = 50,
+    max_cluster_articles: Optional[int] = None,
 ):
     """Process a single input file."""
     output_filename = f"{batch_id}_mega_summary.json"
@@ -583,7 +583,7 @@ async def process_batch_range(
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
     max_workers: int = 5,
-    max_cluster_articles: Optional[int] = 50,
+    max_cluster_articles: Optional[int] = None,
 ):
     """
     Process multiple batches.
