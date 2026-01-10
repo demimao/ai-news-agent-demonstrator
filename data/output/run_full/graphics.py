@@ -16,6 +16,27 @@ PRED_PATH = BASE_PATH / "m2_predictions_full.csv"
 PAIRS_PATH = BASE_PATH / "m2_top_confusion_pairs.csv"
 
 # --------------------------------------------------
+# Helpers
+# --------------------------------------------------
+
+def add_bar_labels(ax, *, fmt="{:.0f}", padding=3, fontsize=9):
+    """
+    Add value labels to bars of a bar chart.
+    Works for both vertical and horizontal bars.
+    """
+    for container in ax.containers:
+        labels = []
+        for v in container.datavalues:
+            if v is None:
+                labels.append("")
+                continue
+            try:
+                labels.append(fmt.format(v))
+            except (ValueError, TypeError):
+                labels.append(str(v))
+        ax.bar_label(container, labels=labels, padding=padding, fontsize=fontsize)
+
+# --------------------------------------------------
 # Load data
 # --------------------------------------------------
 
@@ -78,18 +99,27 @@ pred_vals = [pred_counts.get(l, 0) for l in labels]
 x = range(len(labels))
 
 plt.figure()
-plt.bar(x, true_vals)
-plt.bar(x, pred_vals, bottom=true_vals)
-plt.xticks(x, labels, rotation=45)
-plt.xlabel("Category")
-plt.ylabel("Count")
-plt.title("True vs Predicted Label Distribution")
+ax = plt.gca()
+
+b1 = ax.bar(x, true_vals, label="True")
+b2 = ax.bar(x, pred_vals, bottom=true_vals, label="Predicted")
+
+# labels on bars
+add_bar_labels(ax, fmt="{:.0f}", padding=2)
+
+ax.set_xticks(list(x))
+ax.set_xticklabels(labels, rotation=45)
+ax.set_xlabel("Category")
+ax.set_ylabel("Count")
+ax.set_title("True vs Predicted Label Distribution")
+ax.legend()
+
 plt.tight_layout()
 plt.savefig(BASE_PATH / "m2_label_distribution.png", dpi=300)
 plt.close()
 
 # ==================================================
-# 4) Precision, Recall, F1 per Class 
+# 4) Precision, Recall, F1 per Class
 # ==================================================
 
 y_true = df["true_category"].tolist()
@@ -111,32 +141,38 @@ x = range(len(CATEGORIES))
 width = 0.25
 
 plt.figure(figsize=(8, 6))
+ax = plt.gca()
 
-plt.bar(
+ax.bar(
     [i - width for i in x],
     precision,
     width=width,
     label="Precision"
 )
 
-plt.bar(
-    x,
+ax.bar(
+    list(x),
     recall,
     width=width,
     label="Recall"
 )
 
-plt.bar(
+ax.bar(
     [i + width for i in x],
     f1,
     width=width,
     label="F1"
 )
 
-plt.xticks(x, CATEGORIES, rotation=45)
-plt.ylabel("Score")
-plt.title("Precision, Recall, and F1 per Class")
-plt.legend()
+# labels on bars (3 decimals is usually readable for metrics)
+add_bar_labels(ax, fmt="{:.3f}", padding=2)
+
+ax.set_xticks(list(x))
+ax.set_xticklabels(CATEGORIES, rotation=45)
+ax.set_ylabel("Score")
+ax.set_title("Precision, Recall, and F1 per Class")
+ax.legend()
+
 plt.tight_layout()
 plt.savefig(BASE_PATH / "m2_metrics_per_class.png", dpi=300)
 plt.close()
@@ -157,14 +193,20 @@ pair_labels = (
 )
 
 plt.figure()
-plt.barh(pair_labels, pairs["count"].astype(int))
-plt.xlabel("Count")
-plt.title("Top Confusion Pairs")
-plt.gca().invert_yaxis()
+ax = plt.gca()
+
+ax.barh(pair_labels, pairs["count"].astype(int))
+
+# labels on bars (horizontal)
+add_bar_labels(ax, fmt="{:.0f}", padding=3)
+
+ax.set_xlabel("Count")
+ax.set_title("Top Confusion Pairs")
+ax.invert_yaxis()
+
 plt.tight_layout()
 plt.savefig(BASE_PATH / "m2_top_confusion_pairs.png", dpi=300)
 plt.close()
-
 
 # ==================================================
 # 6) Unknown Rate per True Class
@@ -177,11 +219,18 @@ unknown_rate = (
 )
 
 plt.figure()
-plt.bar(unknown_rate.index, unknown_rate.values)
-plt.xlabel("True category")
-plt.ylabel("Share of unknown predictions")
-plt.title("Unknown Prediction Rate per Class")
+ax = plt.gca()
+
+ax.bar(unknown_rate.index, unknown_rate.values)
+
+# labels on bars (percent format)
+add_bar_labels(ax, fmt="{:.1%}", padding=2)
+
+ax.set_xlabel("True category")
+ax.set_ylabel("Share of unknown predictions")
+ax.set_title("Unknown Prediction Rate per Class")
 plt.xticks(rotation=45)
+
 plt.tight_layout()
 plt.savefig(BASE_PATH / "m2_unknown_rate_per_class.png", dpi=300)
 plt.close()
