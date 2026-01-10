@@ -38,7 +38,7 @@ def _process_single_cluster(
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
     max_cluster_articles: Optional[int] = None,
-) -> dict:
+) -> Optional[dict]:
     """Process a single cluster synchronously (for use in thread pool)."""
     import time
     start_time = time.time()
@@ -49,16 +49,10 @@ def _process_single_cluster(
     progress_str = f"[{cluster_index}/{total_clusters}]" if cluster_index is not None else ""
     print(f"📦 {progress_str} CLUSTER_{cluster_id}: Starting ({len(article_urls)} articles)")
 
-    # Skip very large clusters to avoid timeouts
+    # Skip clusters that exceed the article limit (don't process or include in output)
     if max_cluster_articles and len(article_urls) > max_cluster_articles:
         print(f"   └─ ⚠️ Skipping cluster (too large: {len(article_urls)} articles > {max_cluster_articles} limit)")
-        return {
-            "cluster_id": cluster_id,
-            "category": "General News",
-            "summary": f"[Cluster skipped: {len(article_urls)} articles exceeds limit of {max_cluster_articles} articles]",
-            "topic_label": "",
-            "article_count": len(article_urls),
-        }
+        return None  # Return None to indicate this cluster should be excluded
 
     # Combine article texts for this cluster
     print(f"   └─ Combining texts from {len(article_urls)} articles...")
@@ -70,17 +64,6 @@ def _process_single_cluster(
     combined_text = " ".join(cluster_texts)
     text_length = len(combined_text)
     print(f"   └─ Combined text length: {text_length:,} characters")
-    
-    # Skip if text is extremely large (>500K chars) even if article count is OK
-    if text_length > 500000:  # 500K chars threshold
-        print(f"   └─ ⚠️ Skipping cluster (text too large: {text_length:,} chars > 500K limit)")
-        return {
-            "cluster_id": cluster_id,
-            "category": "General News",
-            "summary": f"[Cluster skipped: text too large ({text_length:,} chars) - likely to timeout]",
-            "topic_label": "",
-            "article_count": len(article_urls),
-        }
 
     # Generate cluster summary (must complete first)
     print(f"   └─ Generating cluster summary with LLaMA...")
@@ -200,7 +183,7 @@ async def process_articles(
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
     max_workers: int = 5,
-    max_cluster_articles: Optional[int] = None,  # Skip clusters with more than this many articles (None = no limit)
+    max_cluster_articles: Optional[int] = 50,  # Skip clusters with more than this many articles (default: 50)
 ) -> Dict[str, Any]:
     """
     Process articles to generate cluster summaries and mega summary.
@@ -359,13 +342,27 @@ async def process_articles(
     all_cluster_summaries_text = []
     total_articles_in_clusters = 0
     failed_clusters = 0
+    skipped_clusters = 0
     
-    for i, result in enumerate(cluster_results, start=1):
+    # Filter out None results (skipped clusters) and track cluster numbering
+    valid_results = []
+    cluster_number = 1
+    for result in cluster_results:
+        if result is None:
+            skipped_clusters += 1
+            continue  # Skip None results (clusters that exceeded article limit)
+        valid_results.append((cluster_number, result))
+        cluster_number += 1
+    
+    if skipped_clusters > 0:
+        print(f"   └─ ⚠️ Skipped {skipped_clusters} cluster(s) that exceeded article limit")
+    
+    for cluster_num, result in valid_results:
         # Handle exceptions from async gather
         if isinstance(result, Exception):
-            print(f"   └─ ⚠️ Cluster {i} raised exception: {result}")
+            print(f"   └─ ⚠️ Cluster {cluster_num} raised exception: {result}")
             failed_clusters += 1
-            cluster_key = f"cluster_{i}"
+            cluster_key = f"cluster_{cluster_num}"
             cluster_summaries[cluster_key] = {
                 "category": "General News",
                 "topic_label": "",
@@ -377,7 +374,7 @@ async def process_articles(
         
         # Type assertion: after exception check, result is guaranteed to be a dict
         cluster_data = cast(Dict[str, Any], result)
-        cluster_key = f"cluster_{i}"
+        cluster_key = f"cluster_{cluster_num}"
         summary = cluster_data["summary"]
         
         # Skip clusters with failed summaries for mega summary (but keep them in output)
@@ -405,6 +402,10 @@ async def process_articles(
     if failed_clusters > 0:
         print(f"\n   ⚠️ Warning: {failed_clusters} cluster(s) failed to generate summaries (likely due to timeout)")
         print(f"   └─ These clusters will be excluded from mega summary but included in output")
+    
+    if skipped_clusters > 0:
+        print(f"\n   ⚠️ Info: {skipped_clusters} cluster(s) skipped (exceeded {max_cluster_articles if max_cluster_articles else 'N/A'} article limit)")
+        print(f"   └─ Skipped clusters are excluded from output and mega summary")
     
     print(f"\n📊 Summary: {len(articles)} input articles → {len(cluster_summaries)} clusters ({total_articles_in_clusters} articles in clusters)")
     if total_articles_in_clusters != len(articles):
@@ -523,7 +524,7 @@ async def process_single_file(
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
     max_workers: int = 5,
-    max_cluster_articles: Optional[int] = None,
+    max_cluster_articles: Optional[int] = 50,
 ):
     """Process a single input file."""
     output_filename = f"{batch_id}_mega_summary.json"
@@ -541,7 +542,6 @@ async def process_single_file(
             skip_topic_labels=skip_topic_labels,
             skip_category_labels=skip_category_labels,
             max_workers=max_workers,
-            max_cluster_articles=max_cluster_articles,
         )
         
         # Save results
@@ -583,7 +583,7 @@ async def process_batch_range(
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
     max_workers: int = 5,
-    max_cluster_articles: Optional[int] = None,
+    max_cluster_articles: Optional[int] = 50,
 ):
     """
     Process multiple batches.
@@ -594,7 +594,6 @@ async def process_batch_range(
         skip_topic_labels: If True, skip topic label generation (faster processing).
         skip_category_labels: If True, skip category label generation (faster processing).
         max_workers: Maximum number of clusters to process in parallel (default: 5).
-        max_cluster_articles: Skip clusters with more than this many articles (default: 50).
     """
     import time
     
@@ -733,7 +732,7 @@ def main():
         "--max_cluster_articles",
         type=int,
         default=50,
-        help="Skip clusters with more than this many articles to avoid timeouts (default: 50, set to 0 to disable limit)",
+        help="Skip clusters with more than this many articles (default: 50, set to 0 to disable limit)",
     )
     
     args = parser.parse_args()
