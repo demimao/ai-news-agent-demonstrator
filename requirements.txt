@@ -32,6 +32,7 @@ scipy
 bert-score
 rouge-score
 spacy>=3.8.0
+matplotlib>=3.7.0
 
 # Dotenv for secrets/config
 python-dotenv==1.0.0

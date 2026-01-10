@@ -61,9 +61,11 @@ def cluster_articles(
     for article in filtered_articles:
         if article.get("url") is None:
             continue
+        # Support both "body" and "text" keys for article content
+        article_body = article.get("body") or article.get("text", "")
+        article_title = article.get("title", "")
         texts.append(
-            (article.get("title", "") + ". ") * 2 +
-            article.get("body", "")
+            (article_title + ". ") * 2 + article_body if article_title else article_body
         )
         article_urls.append(str(article["url"]))
 
@@ -93,9 +95,15 @@ def cluster_articles(
         # HDBSCAN requires min_samples < number of points for k-nearest neighbors
         num_points = len(embeddings)
         
-        # Ensure min_samples is less than number of points
-        # min_samples should be at least 1, but strictly less than num_points
-        adjusted_min_samples = min(1, num_points - 1) if num_points > 1 else 1
+        # Use more reasonable min_samples for better clustering granularity
+        # For larger datasets, use a higher min_samples to encourage more clusters
+        if num_points > 100:
+            adjusted_min_samples = min(5, num_points - 1)
+        elif num_points > 50:
+            adjusted_min_samples = min(3, num_points - 1)
+        else:
+            adjusted_min_samples = min(1, num_points - 1) if num_points > 1 else 1
+        
         # min_cluster_size can be at most num_points, but we want at least 2 when possible
         adjusted_min_cluster_size = min(min_cluster_size, num_points)
         
@@ -103,6 +111,7 @@ def cluster_articles(
             min_cluster_size=adjusted_min_cluster_size,
             min_samples=adjusted_min_samples,
             metric="euclidean",
+            cluster_selection_method="eom",  # "eom" (Excess of Mass) tends to produce more clusters than "leaf"
         )
         cluster_labels = clusterer.fit_predict(embeddings)
     

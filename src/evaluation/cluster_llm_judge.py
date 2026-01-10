@@ -49,28 +49,38 @@ def _process_single_cluster_with_articles(
     cluster: dict,
     article_list_for_clustering: List[dict],
     article_map: dict,
+    cluster_index: Optional[int] = None,
+    total_clusters: Optional[int] = None,
 ) -> Optional[Dict[str, Any]]:
     """Process a single cluster synchronously (for use in thread pool)."""
+    import time
+    start_time = time.time()
+    
     cluster_id = cluster["cluster_id"]
     article_urls = cluster.get("article_urls", [])
     
-    print(f"[CLUSTER_{cluster_id}] Processing {len(article_urls)} articles...")
+    progress_str = f"[{cluster_index}/{total_clusters}]" if cluster_index is not None else ""
+    print(f"📦 {progress_str} CLUSTER_{cluster_id}: Starting ({len(article_urls)} articles)")
 
     if not article_urls:
         return None
 
     # Combine article texts for this cluster
+    print(f"   └─ Combining texts from {len(article_urls)} articles...")
     cluster_texts = [
         a["text"]
         for a in article_list_for_clustering
         if a["url"] in article_urls
     ]
     combined_text = " ".join(cluster_texts).strip()
+    text_length = len(combined_text)
+    print(f"   └─ Combined text length: {text_length:,} characters")
 
     if not combined_text:
         return None
 
     # Get articles for this cluster
+    print(f"   └─ Extracting article objects...")
     articles_in_cluster = [
         article_map[url]
         for url in article_urls 
@@ -81,12 +91,18 @@ def _process_single_cluster_with_articles(
         return None
 
     # Generate cluster summary
+    print(f"   └─ Generating cluster summary with LLaMA...")
+    summary_start = time.time()
     cluster_summary = summarize_cluster_with_llama(
         text=str(combined_text),
         language="en",
     )
+    summary_time = time.time() - summary_start
+    print(f"   └─ ✓ Summary generated ({summary_time:.1f}s, {len(cluster_summary):,} chars)")
 
     # Run topic label and category label in parallel
+    print(f"   └─ Generating topic and category labels in parallel...")
+    label_start = time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
         topic_future = executor.submit(
             lambda: generate_cluster_topic_label(cluster_summary=cluster_summary)
@@ -109,6 +125,11 @@ def _process_single_cluster_with_articles(
             category_label = category_future.result()
         except Exception:
             category_label = "General News"
+    
+    label_time = time.time() - label_start
+    total_time = time.time() - start_time
+    print(f"   └─ ✓ Labels generated ({label_time:.1f}s) - Category: {category_label}")
+    print(f"   └─ ✓ CLUSTER_{cluster_id} completed in {total_time:.1f}s\n")
 
     return {
         "cluster_id": cluster_id,
@@ -136,29 +157,41 @@ async def process_articles(
     Returns:
         Dictionary with cluster information including articles
     """
+    import time
+    pipeline_start = time.time()
+    
     print(f"\n{'='*60}")
-    print(f"Processing batch: {article_batch_id}")
-    print(f"Articles: {len(articles)}")
+    print(f"🚀 Processing batch: {article_batch_id}")
+    print(f"📄 Total articles: {len(articles)}")
     if target_category:
-        print(f"Target category: {target_category}")
+        print(f"🎯 Target category: {target_category}")
     print(f"{'='*60}\n")
 
-    # Prepare articles for clustering
+    # Stage 1: Prepare articles for clustering
+    print(f"📋 Stage 1/3: Preparing articles for clustering...")
+    prep_start = time.time()
     article_map = {}
     article_list_for_clustering = []
 
-    for art in articles:
+    for i, art in enumerate(articles, 1):
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
         article_map[art.url] = art
         article_list_for_clustering.append({
             "url": art.url,
             "text": text,
         })
+        if i % 50 == 0 or i == len(articles):
+            print(f"   └─ Prepared {i}/{len(articles)} articles...")
+    
+    prep_time = time.time() - prep_start
+    print(f"   └─ ✓ Preparation complete ({prep_time:.1f}s)\n")
 
-    # Cluster articles
-    print(f"Clustering {len(article_list_for_clustering)} articles...")
-    # HDBSCAN requires min_cluster_size >= 2
-    # For small batches, use 2 (will create fewer clusters but still work)
+    # Stage 2: Cluster articles
+    print(f"🔗 Stage 2/3: Clustering articles...")
+    cluster_start = time.time()
+    print(f"   └─ Generating embeddings and clustering {len(article_list_for_clustering)} articles...")
+    
+    # Try HDBSCAN first
     min_cluster_size = 2
     clusters = cluster_articles(
         article_list_for_clustering,
@@ -166,8 +199,45 @@ async def process_articles(
         min_cluster_size=min_cluster_size
     )
     
+    cluster_time = time.time() - cluster_start
     total_clustered = sum(len(c.get("article_urls", [])) for c in clusters)
-    print(f"Found {len(clusters)} clusters ({total_clustered}/{len(article_list_for_clustering)} articles clustered)\n")
+    
+    # If HDBSCAN produces too few clusters (1 or 2), fallback to KMeans
+    num_articles = len(article_list_for_clustering)
+    min_expected_clusters = max(3, int(num_articles / 50))  # At least 3, or ~1 cluster per 50 articles
+    
+    if len(clusters) < min_expected_clusters and num_articles >= 10:
+        print(f"   └─ ⚠️  HDBSCAN found only {len(clusters)} cluster(s), expected at least {min_expected_clusters}")
+        print(f"   └─ Switching to KMeans for better cluster granularity...")
+        
+        # Use KMeans with a reasonable number of clusters
+        # Heuristic: sqrt of article count, but between 5 and 20
+        import math
+        n_clusters = max(5, min(20, int(math.sqrt(num_articles))))
+        print(f"   └─ Using KMeans with {n_clusters} clusters...")
+        
+        clusters = cluster_articles(
+            article_list_for_clustering,
+            method="kmeans",
+            n_clusters=n_clusters
+        )
+        
+        cluster_time = time.time() - cluster_start
+        total_clustered = sum(len(c.get("article_urls", [])) for c in clusters)
+        
+        # If KMeans also produces too few clusters, document it for evaluation
+        if len(clusters) < min_expected_clusters:
+            print(f"   └─ ⚠️  KMeans also found only {len(clusters)} cluster(s)")
+            print(f"   └─ ⚠️  Articles appear to be semantically very similar or duplicate")
+            print(f"   └─ ⚠️  This is valuable evaluation data - clustering quality may be limited")
+            print(f"   └─ ✓ Using {len(clusters)} cluster(s) as found by clustering algorithms")
+            print(f"   └─ Found {len(clusters)} clusters ({total_clustered}/{len(article_list_for_clustering)} articles clustered)\n")
+        else:
+            print(f"   └─ ✓ KMeans clustering complete ({cluster_time:.1f}s)")
+            print(f"   └─ Found {len(clusters)} clusters ({total_clustered}/{len(article_list_for_clustering)} articles clustered)\n")
+    else:
+        print(f"   └─ ✓ Clustering complete ({cluster_time:.1f}s)")
+        print(f"   └─ Found {len(clusters)} clusters ({total_clustered}/{len(article_list_for_clustering)} articles clustered)\n")
     
     if total_clustered != len(article_list_for_clustering):
         print(f"⚠️  Warning: {len(article_list_for_clustering) - total_clustered} articles not assigned to clusters!\n")
@@ -179,7 +249,9 @@ async def process_articles(
             "available_categories": [],
         }
 
-    # Process clusters in parallel
+    # Stage 3: Process clusters in parallel
+    print(f"📝 Stage 3/3: Processing {len(clusters)} clusters...")
+    process_start = time.time()
     loop = asyncio.get_event_loop()
     
     with ThreadPoolExecutor(max_workers=min(5, len(clusters))) as executor:
@@ -190,19 +262,37 @@ async def process_articles(
                 cluster,
                 article_list_for_clustering,
                 article_map,
+                i + 1,  # cluster_index
+                len(clusters),  # total_clusters
             )
-            for cluster in clusters
+            for i, cluster in enumerate(clusters)
         ]
         
-        print(f"Processing {len(tasks)} clusters in parallel...")
+        print(f"   └─ Processing {len(tasks)} clusters in parallel (max 5 concurrent)...")
         cluster_results = await asyncio.gather(*tasks)
-        print("All clusters processed\n")
+    
+    process_time = time.time() - process_start
+    print(f"   └─ ✓ All clusters processed ({process_time:.1f}s)\n")
 
     # Filter out None results
+    print(f"📊 Formatting results...")
     valid_clusters = [r for r in cluster_results if r is not None]
     
     # Collect available categories
     available_categories = list(set(c["category"] for c in valid_clusters))
+    print(f"   └─ Found {len(valid_clusters)} valid clusters")
+    print(f"   └─ Available categories: {', '.join(available_categories)}\n")
+    
+    # Add metadata about clustering quality
+    # Calculate expected clusters based on article count
+    num_articles = len(article_list_for_clustering)
+    min_expected_clusters = max(3, int(num_articles / 50))
+    clustering_quality = "good" if len(valid_clusters) >= min_expected_clusters else "limited"
+    
+    total_time = time.time() - pipeline_start
+    print(f"{'='*60}")
+    print(f"✅ Pipeline complete in {total_time:.1f}s ({total_time/60:.1f} minutes)")
+    print(f"{'='*60}\n")
     
     # Filter by target category if specified
     if target_category:
@@ -246,6 +336,9 @@ async def process_articles(
             "article_batch_id": article_batch_id,
             "cluster_id": cluster_key,
             "category": selected_cluster["category"],
+            "topic_label": selected_cluster.get("topic_label", ""),
+            "article_count": len(source_articles),
+            "clustering_quality": clustering_quality,  # "good" or "limited" - indicates if clustering found expected number of clusters
             "cluster_summary": {
                 "summary": selected_cluster["summary"],
             },
@@ -255,6 +348,7 @@ async def process_articles(
     # If no target category, return all clusters with their info
     return {
         "article_batch_id": article_batch_id,
+        "clustering_quality": clustering_quality,  # "good" or "limited" - indicates if clustering found expected number of clusters
         "clusters": valid_clusters,
         "available_categories": available_categories,
     }
