@@ -1,6 +1,8 @@
 import json
 from collections import Counter
 import plotly.express as px
+import kaleido
+kaleido.get_chrome_sync()
 
 json_file = "articles.json"
 with open(json_file, "r") as f:
@@ -50,8 +52,8 @@ fig = px.scatter_geo(
 # ===== CHOOSE EITHER BROWSER OR PDF =====
 
 # ==== BROWSER ====
-# fig.show()
+fig.show()
 
 # ==== PDF ====
-fig.write_image("articles_heatmap.pdf", format="pdf")
-print("PDF saved as articles_heatmap.pdf")
+# fig.write_image("articles_heatmap.pdf", format="pdf")
+# print("PDF saved as articles_heatmap.pdf")

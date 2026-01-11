@@ -55,7 +55,8 @@
 - newspaper3k
 - json
 - fastapi
-- plotly (only for local heatmap)
-- numpy (only for local heatmap)
-- pandas (only for local heatmap)
-- (only for testing) uvicorn[standard]
+- plotly			(only for local heatmap)
+- plotly kaleido	(only for local heatmap)
+- numpy				(only for local heatmap)
+- pandas			(only for local heatmap)
+- uvicorn[standard]	(only for testing) 
