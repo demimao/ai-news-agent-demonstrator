@@ -21,7 +21,7 @@ source_to_country = {
     "SBS": "Australia",
     "The Times of India": "India",
     "Tass": "Russia",
-    "TeleSur": "Venezuela",
+    "Telesur": "Venezuela",
     "YahooFinance": "USA",
     "YahooNews": "USA",
 }

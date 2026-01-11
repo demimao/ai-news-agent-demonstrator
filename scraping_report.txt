@@ -980,3 +980,82 @@ https://www.yahoo.com/news/articles/judge-again-rules-trump-era-191002764.html
 https://www.yahoo.com/entertainment/celebrity/articles/jesse-venturas-personal-message-donald-182828558.html 
 https://www.yahoo.com/news/articles/analysis-denmarks-greenland-dilemma-defending-060142299.html 
 https://www.yahoo.com/news/articles/people-sharing-one-teacher-got-023104061.html 
+###### Scrape Report for ESPN at 2026-01-11 14:57:13.598571 #####
+Incomplete article crawls: 6 
+Failed articles: 
+published_at missing in https://www.espn.com/nfl/story/_/id/47577556/caleb-williams-orchestrates-comeback-bears-outlast-packers 
+published_at missing in https://www.espn.com/nba/story/_/id/47577711/celtics-jaylen-brown-rips-officiating-loss-spurs 
+published_at missing in https://www.espn.com/nfl/story/_/id/47571772/nfl-playoffs-wildcard-round-nfc-afc-big-questions-overreactions-2026 
+published_at missing in https://www.espn.com/mlb/story/_/id/46994593/2025-26-mlb-offseason-grades-free-agency-trade-analysis 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.espn.com/espn/feature/story/_/page/bracketology/ncaa-bracketology-2026-march-madness-men-field-predictions 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.espn.com/espn/feature/story/_/id/30423107/ncaa-women-bracketology-2026-women-college-basketball-projections 
+###### Scrape Report for FoxNews at 2026-01-11 14:57:18.994353 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-11 14:57:23.995556 #####
+Incomplete article crawls: 0 
+###### Scrape Report for GuardianSport at 2026-01-11 14:57:36.767959 #####
+Incomplete article crawls: 10 
+Failed articles: 
+Exception: list index out of range in:https://www.theguardian.com/football/live/2026/jan/11/derby-v-leeds-united-fa-cup-third-round-live 
+Exception: list index out of range in:https://www.theguardian.com/football/live/2026/jan/11/portsmouth-v-arsenal-fa-cup-third-round-live 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/11/ashes-calamity-has-trashed-mccullums-credibility-its-time-to-call-on-alec-stewart 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/10/naseem-hamed-big-interview-boxing-brendan-ingle-film-giant 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-breakdown 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/06/david-squires-ruben-amorim-enzo-maresca-thrown-overboard-manchester-united-chelsea-power-struggles 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/football/audio/2026/jan/08/premier-league-thrills-dr-tottenham-leaves-it-late-football-weekly-extra-podcast 
+###### Scrape Report for South CHina Morning Post Economics at 2026-01-11 14:57:57.262420 #####
+Incomplete article crawls: 0 
+###### Scrape Report for South CHina Morning Post Politics at 2026-01-11 14:58:05.997915 #####
+Incomplete article crawls: 1 
+Failed articles: 
+https://www.scmp.com/news/china/politics/series/3337466/beijings-recalibration-its-taiwan-policy?utm_source=rss_feed 
+###### Scrape Report for Tass at 2026-01-11 14:58:23.388272 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-11 14:59:24.553476 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TheNews at 2026-01-11 14:59:56.540001 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Times of India at 2026-01-11 15:00:06.558686 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooFinance at 2026-01-11 15:00:54.411212 #####
+Incomplete article crawls: 0 
+###### Scrape Report for YahooNews at 2026-01-11 15:01:41.650667 #####
+Incomplete article crawls: 34 
+Failed articles: 
+https://www.yahoo.com/news/articles/ukrainian-drones-set-fire-russian-121055839.html 
+https://www.yahoo.com/news/articles/nightmare-oakland-couple-whose-home-041717238.html 
+https://www.yahoo.com/news/articles/illinois-man-arrested-murder-ex-193225116.html 
+https://www.yahoo.com/news/articles/mom-stepdad-arrested-allegedly-moving-234455531.html 
+https://www.yahoo.com/news/articles/husband-charged-double-homicide-having-131835847.html 
+https://www.yahoo.com/news/articles/bill-gates-warns-world-going-140000809.html 
+https://www.yahoo.com/news/articles/marco-rubio-slides-private-note-230443426.html 
+https://www.yahoo.com/news/articles/white-house-says-reviewing-protocols-193323563.html 
+https://www.yahoo.com/news/articles/fractures-starting-show-trumps-gop-212724210.html 
+https://www.yahoo.com/news/articles/fox-news-host-laura-ingraham-210152913.html 
+https://www.yahoo.com/news/articles/opinion-us-must-greenland-whatever-180000249.html 
+https://www.yahoo.com/news/articles/scientists-raise-concern-findings-surface-030000056.html 
+https://www.yahoo.com/news/articles/newsom-faces-another-multibillion-dollar-181327070.html 
+https://www.yahoo.com/news/articles/trump-79-explodes-gop-senator-174805657.html 
+https://www.yahoo.com/news/articles/deepseek-launch-ai-model-focused-143333146.html 
+https://www.yahoo.com/news/articles/mountain-lion-spotted-palm-springs-221519214.html 
+https://www.yahoo.com/news/articles/russia-dandelion-tank-armour-might-100000559.html 
+https://www.yahoo.com/news/articles/supreme-court-set-issue-rulings-110313829.html 
+https://www.yahoo.com/news/articles/doctors-remove-massive-meter-long-185540938.html 
+https://www.yahoo.com/news/articles/north-koreas-kim-yo-jong-221100947.html 
+https://www.yahoo.com/news/articles/presidential-doomsday-plane-seen-landing-195900261.html 
+https://www.yahoo.com/news/articles/governor-russias-belgorod-region-says-100735659.html 
+https://www.yahoo.com/news/articles/crocodile-vs-python-survival-tactic-142219056.html 
+https://www.yahoo.com/news/articles/vivek-ramaswamys-family-bodyguard-arrested-173810544.html 
+https://www.yahoo.com/entertainment/celebrity/articles/bowen-yang-matt-rogers-urge-173715921.html 
+https://www.yahoo.com/news/articles/filed-permit-addition-home-then-110000776.html 
+https://www.yahoo.com/news/articles/israel-high-alert-possibility-us-060801536.html 
+https://www.yahoo.com/news/articles/experts-sound-alarm-dangerous-pest-040000771.html 
+https://www.yahoo.com/news/articles/analysis-venezuela-style-strike-taiwans-074230392.html 
+https://www.yahoo.com/news/articles/scientists-think-may-evolutionary-timeline-143000373.html 
+https://www.yahoo.com/news/articles/analysis-putin-sends-warning-ukraine-141748596.html 
+https://www.yahoo.com/news/articles/alabama-daycare-workers-sentenced-torture-193652735.html 
+https://www.yahoo.com/news/articles/cousin-died-placing-600-bets-080014533.html 
+https://www.yahoo.com/news/articles/judge-temporarily-block-effort-end-202921525.html 
