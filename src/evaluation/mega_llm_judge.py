@@ -110,9 +110,14 @@ def _process_single_cluster(
         print(f"   └─ Generating topic label only (category labels skipped)...")
         try:
             topic_label = generate_cluster_topic_label(cluster_summary=cluster_summary)
+            if not topic_label:
+                raise ValueError("Topic label generation returned empty result")
         except Exception as e:
-            print(f"   └─ ⚠️ Topic label generation failed: {e}")
-            topic_label = ""
+            error_msg = str(e) if e else "Unknown error"
+            error_type = type(e).__name__
+            print(f"   └─ ⚠️ Topic label generation failed ({error_type}): {error_msg}")
+            # Re-raise to ensure the error is visible and not silently ignored
+            raise RuntimeError(f"Failed to generate topic label: {error_msg}") from e
         label_time = time.time() - label_start
     elif skip_topic_labels:
         # Skip topic labels, only generate category label
@@ -147,9 +152,15 @@ def _process_single_cluster(
                 )
                 
                 try:
-                    topic_label = topic_future.result(timeout=60)  # 1 min timeout (reduced from 5 min)
+                    # Timeout accounts for retries: 30s per attempt * 3 attempts + buffer = 120s
+                    topic_label = topic_future.result(timeout=120)
+                    if not topic_label or topic_label == "Miscellaneous":
+                        print(f"   └─ ⚠️ Topic label generation returned empty/invalid result")
+                        topic_label = ""
                 except Exception as e:
-                    print(f"   └─ ⚠️ Topic label generation failed: {e}")
+                    error_msg = str(e) if e else "Unknown error"
+                    error_type = type(e).__name__
+                    print(f"   └─ ⚠️ Topic label generation failed ({error_type}): {error_msg}")
                     topic_label = ""
                 
                 try:
@@ -416,6 +427,7 @@ async def process_articles(
     mega_start = time.time()
     mega_summary_text = ""
     mega_summary_error = None
+    mega_time = 0  # Initialize in case mega summary is skipped
     
     if all_cluster_summaries_text:
         combined_length = sum(len(s) for s in all_cluster_summaries_text)
@@ -458,6 +470,14 @@ async def process_articles(
     # Add metadata about clustering quality
     clustering_quality = "good" if len(cluster_summaries) >= min_expected_clusters else "limited"
     
+    # Calculate stage times
+    stage_times = {
+        "preparation": prep_time,
+        "clustering": cluster_time,
+        "cluster_processing": process_time,
+        "mega_summary": mega_time,
+    }
+    
     result = {
         "article_batch_id": article_batch_id,
         "total_articles": len(articles),  # Total articles in the batch
@@ -467,6 +487,7 @@ async def process_articles(
         "mega_summary": {
             "summary": mega_summary_text,
         },
+        "stage_times": stage_times,  # Add stage timing information
     }
     
     # Add error information if mega summary failed
