@@ -36,6 +36,7 @@ class RSS():
 	cnn_rss = "http://rss.cnn.com/rss/cnn_topstories.rss"
 	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
 	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
+	sbs_rss = "https://www.sbs.com.au/news/feed"
 
 	rss_feeds = [("BBC", bbc_rss)]
 

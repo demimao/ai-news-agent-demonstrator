@@ -27,6 +27,7 @@ from Tass.tass_scraper import get_tass_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
 from TheNews.thenews_scraper import get_thenews_articles
+from SBS.sbs_scraper import get_sbs_articles
 from constants import RSS, Static_values
 
 
@@ -117,6 +118,11 @@ def nbc():
 # def news24():
 # 	articles = get_news24_articles()
 # 	return articles
+
+@app.get("/sbs")
+def sbs():
+	articles = get_sbs_articles()
+	return articles
 
 @app.get("/southchinamorningpost/economics")
 def scmp_politics():
@@ -232,6 +238,10 @@ def generate_json():
 	print("SCMP Politics")
 	scmp_pol_articles = get_scmp_pol_articles(limit = limit_amount)
 	articles += scmp_pol_articles
+
+	print("SBS")
+	sbs_articles = get_sbs_articles(limit = limit_amount)
+	articles += sbs_articles
 
 	# date format is of type datetime, not of type string, thus cant be put in a json, TODO
 	print("Tass")
