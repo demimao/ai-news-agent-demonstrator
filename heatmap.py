@@ -18,6 +18,7 @@ source_to_country = {
     "Guardian": "UK",
     "The Japan Times": "Japan",
     "NBC": "Australia",
+    "SBS": "Australia",
     "The Times of India": "India",
     "Tass": "Russia",
     "TeleSur": "Venezuela",
