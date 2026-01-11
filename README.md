@@ -13,6 +13,7 @@
 - [x] The Japan Times
 - [x] NBC
 - [ ] News24
+- [x] SBS
 - [x] South China Morning Post (economics)
 - [x] South China Morning Post (politics)
 - [x] Tass

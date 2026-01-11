@@ -97,6 +97,14 @@ Country: South Africa
 - [x] uses ISO-time
 - [x] has categories
 
+### SBS
+Language: English  
+Country: Australia
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [ ] has categories
+
 ### South China Morning Post (economics)
 Language: English  
 Country: China
