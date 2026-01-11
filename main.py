@@ -242,9 +242,9 @@ def generate_json():
 	telesur_articles = get_telesur_articles(limit = limit_amount)
 	articles += telesur_articles
 	
-	# print("The News")
-	# thenews_articles = get_thenews_articles()
-	# articles += thenews_articles
+	print("The News")
+	thenews_articles = get_thenews_articles()
+	articles += thenews_articles
 
 	print("Times of India")
 	timesofindia_articles = get_timesofindia_articles(limit = limit_amount)
@@ -254,9 +254,9 @@ def generate_json():
 	yahoofinance_articles = get_yahoofinance_articles(limit = limit_amount)
 	articles += yahoofinance_articles
 
-	# print("Yahoo News")
-	# yahoonews_articles = get_yahoonews_articles(limit = limit_amount)
-	# articles += yahoonews_articles
+	print("Yahoo News")
+	yahoonews_articles = get_yahoonews_articles(limit = limit_amount)
+	articles += yahoonews_articles
 
 	with open('articles.json','w') as f:
 		json.dump(articles, f, ensure_ascii=False, indent=4)

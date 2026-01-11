@@ -52,8 +52,8 @@ fig = px.scatter_geo(
 # ===== CHOOSE EITHER BROWSER OR PDF =====
 
 # ==== BROWSER ====
-fig.show()
+# fig.show()
 
 # ==== PDF ====
-# fig.write_image("articles_heatmap.pdf", format="pdf")
-# print("PDF saved as articles_heatmap.pdf")
+fig.write_image("articles_heatmap.pdf", format="pdf")
+print("PDF saved as articles_heatmap.pdf")
