@@ -55,6 +55,8 @@
 - newspaper3k
 - json
 - fastapi
+
+## Dependencies for heatmap and testing (not N8N)
 - plotly			(only for local heatmap)
 - plotly kaleido	(only for local heatmap)
 - numpy				(only for local heatmap)
