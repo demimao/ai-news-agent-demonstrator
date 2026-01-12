@@ -62,4 +62,20 @@
 - plotly kaleido	(only for local heatmap)
 - numpy				(only for local heatmap)
 - pandas			(only for local heatmap)
-- uvicorn[standard]	(only for testing) 
+- uvicorn[standard]	(only for testing)
+
+## Amount of scrapers
+
+Working: 17
+
+Total: 21
+
+Per country (working):
+- USA: 7
+- UK: 2
+- Japan: 1
+- Australia: 1
+- China: 2
+- Venezuela: 1
+- Russia: 1
+- India: 1
