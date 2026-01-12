@@ -30,7 +30,7 @@ only when topic separation is not required.
 """
 
 from llm_engine.model_loader import get_summarizer_backend
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import BaseModel
 from typing import List
 from datetime import datetime
@@ -58,7 +58,7 @@ router = APIRouter(tags=["summarization", "batch"])
 
 
 @router.post("/summarize_batch", response_model=SummarizeBatchResponse)
-def summarize_batch(payload: SummarizeBatchRequest):
+def summarize_batch(payload: SummarizeBatchRequest, response: Response):
     """
     Generate a single summary from multiple articles without clustering.
 
@@ -93,6 +93,11 @@ def summarize_batch(payload: SummarizeBatchRequest):
     SummarizeBatchResponse
         Final summary and metadata.
     """
+    
+    # Send immediate acknowledgment headers to keep connection alive
+    response.headers["X-Request-Id"] = payload.request_id
+    response.headers["X-Status"] = "processing"
+    response.headers["Connection"] = "keep-alive"
 
     # ---- Collect & merge article texts ----
     article_texts: List[str] = []

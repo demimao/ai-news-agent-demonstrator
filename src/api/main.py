@@ -34,11 +34,13 @@ to minimize changes and keep behavior stable while LLaMA integration
 is being developed.
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional, Literal
 from datetime import datetime
 import re
+import time
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -46,6 +48,44 @@ app = FastAPI(
     # Increased timeout for large batch processing
     # Note: uvicorn timeout should also be increased when starting the server
 )
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Middleware to add keep-alive headers and handle long-running requests
+@app.middleware("http")
+async def timeout_middleware(request: Request, call_next):
+    """Add headers to prevent connection timeouts for long-running requests."""
+    start_time = time.time()
+    
+    # Add headers to keep connection alive
+    response = await call_next(request)
+    
+    # Add keep-alive and timeout headers
+    response.headers["Connection"] = "keep-alive"
+    response.headers["Keep-Alive"] = "timeout=600, max=1000"
+    response.headers["X-Request-Id"] = getattr(request.state, "request_id", "unknown")
+    
+    process_time = time.time() - start_time
+    response.headers["X-Process-Time"] = str(process_time)
+    
+    return response
+
+# Health check endpoint - responds immediately
+@app.get("/health")
+async def health_check():
+    """Health check endpoint that responds immediately."""
+    return {
+        "status": "healthy",
+        "timestamp": datetime.utcnow().isoformat(),
+        "service": "LLM Processing Pipeline API"
+    }
 
 # ------------------------------
 # Imports from internal modules
@@ -110,11 +150,16 @@ class BatchRequest(BaseModel):
 # ------------------------------
 
 @app.post("/summarize_batch")
-def summarize_batch(payload: BatchRequest):
+def summarize_batch(payload: BatchRequest, response: Response):
     """
     Endpoint called by n8n every ~5 minutes.
     Processes multiple articles → merged mega-summary.
     """
+    
+    # Send immediate acknowledgment headers to keep connection alive
+    response.headers["X-Request-Id"] = payload.request_id
+    response.headers["X-Status"] = "processing"
+    response.headers["Connection"] = "keep-alive"
 
     article_texts: List[str] = []
 

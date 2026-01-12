@@ -23,7 +23,7 @@ It is primarily intended for:
 
 from datetime import datetime
 from typing import List
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -141,7 +141,7 @@ def _process_single_cluster(
 
 
 @router.post("/summarize_clustered", response_model=SummarizeClusteredResponse)
-async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
+async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest, response: Response):
     """
     Cluster articles and generate one summary per cluster, plus a global mega summary.
 
@@ -181,7 +181,7 @@ async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
         Cluster summaries with category labels and article references.
     """
     
-    # Validate request size
+    # Validate request size immediately
     if len(payload.articles) > MAX_ARTICLES_PER_REQUEST:
         raise HTTPException(
             status_code=400,
@@ -189,6 +189,11 @@ async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest):
                    f"Received {len(payload.articles)} articles. "
                    f"Please split into smaller batches."
         )
+    
+    # Send immediate acknowledgment headers to keep connection alive
+    response.headers["X-Request-Id"] = payload.request_id
+    response.headers["X-Status"] = "processing"
+    response.headers["Connection"] = "keep-alive"
     
     logger.info(f"Processing {len(payload.articles)} articles for request {payload.request_id}")
 
