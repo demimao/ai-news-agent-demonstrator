@@ -1,0 +1,313 @@
+{
+  "comparison_metadata": {
+    "batch_id": "002",
+    "timestamp": "2026-01-12T11:19:02.074584",
+    "m1_method": "BART Hierarchical Summarization",
+    "m2_method": "LLaMA + Clustering + Mega Summary"
+  },
+  "m1_results": {
+    "method": "M1_BART",
+    "batch_id": "002",
+    "mega_summary": " Dominion Voting Systems had two goals in its defamation case against Fox News — accountability and “trying to make Dominion whole,’ said Justin Nelson, the lead counsel election technology company. Fox has denied wrongdoing and said the case is a meritless assault on press freedoms. The wild allegations in the statements fell into four broad categories: that Dominion conducted election fraud, that it used algorithms to flip votes and that it had ties to Venezuela. The judge overseeing the defamation trial has already ruled that these allegations were false. At trial, it will be a jury’s job to determine if the statements were made with “actual malice” – a high bar based on knowing falseness or having a reckless disregard for the truth – and potentially award damages. Fox says Dominion has asked for $1.6 billion in damages and additional punitive damages, a number Fox says is wildly overblown. By settling with Dominion, influential Fox News executives and prominent on-air personalities will be spared from testifying about their 2020 election coverage, which was filled with lies about voter fraud.",
+    "processing_time": 1009.1767868995667,
+    "summary_length": 1113,
+    "summary_words": 179,
+    "input_articles": 50,
+    "input_text_length": 343435
+  },
+  "m2_results": {
+    "method": "M2_LLaMA_Clustering",
+    "batch_id": "002",
+    "mega_summary": "The US Senate is grappling with several pressing issues, including the Supreme Court ethics controversy surrounding Justice Clarence Thomas's wife, the replacement of Senator Dianne Feinstein on the Judiciary Committee, and the investigation into fake Trump electors in Georgia. The ongoing challenges facing the Senate are further complicated by Democrats' struggles to confirm judicial nominees due to Feinstein's absence.\n\nMeanwhile, gun violence remains a pressing concern, with President Joe Biden speaking with a mother whose son was shot in a school shooting. Oklahoma has seen a sheriff's office scandal, while Maine is investigating a series of highway shootings that left three drivers injured. The Kansas City Chiefs have acknowledged domestic violence allegations made by the ex-girlfriend of wide receiver Rashee Rice.\n\nIn other news, actor Jamie Foxx remains hospitalized in Georgia after experiencing a medical complication, and Buffalo Bills safety Damar Hamlin has been cleared to resume football activities after suffering a cardiac arrest during an NFL game. The US Department of Energy has warned Russia not to touch sensitive nuclear technology at the Zaporizhzhia Nuclear Power Plant in Ukraine.\n\nThe article also touches on the development of high-speed rail networks in the United States, with China and Japan leading the way. California High Speed Rail is another major project underway, aiming to connect six of the state's largest cities with speeds of up to 220 mph. Industry experts point out that high-speed rail is not a pipe dream, but rather a viable alternative to traditional transportation methods.\n\nIn sports news, the Atlanta Hawks have traded four-time All-Star Trae Young to the Washington Wizards for CJ McCollum and Corey Kispert. The defensive strategies and philosophies of three top-ranked defenses in the NFL are also discussed, with the Seattle Seahawks' defense being praised as a masterclass in run defense and scheme.\n\nTax Day is a stressful day for many taxpayers, but it's also an opportunity to reflect on the tax code and its impact on society. The ultra-rich exist in an entirely separate world when it comes to taxes, with loopholes and lower rates that allow them to keep more of their wealth. Three changes to the tax code are proposed: taxing all types of income equally, taxing wealth or unrealized capital gains, and taxing the highest earners more.\n\nWomen in the workforce face unique challenges, including spending more time on housework and child care even when wives earn about the same as their husbands. Black women are more likely than other women to be the primary or sole breadwinner. Women want a partner who earns equally, not more, and who prioritizes family responsibilities.\n\nIn conclusion, the US Senate is grappling with several pressing issues, while gun violence, domestic violence, and high-speed rail development continue to shape the national conversation. The sports world has seen significant trades and developments, including the Atlanta Hawks' trade of Trae Young and the discussion of defensive strategies in the NFL. Tax reform and women's rights are also gaining attention, highlighting the need for a more equitable society.",
+    "cluster_summaries": {
+      "cluster_1": {
+        "category": "General News",
+        "topic_label": "US Senate Controversies",
+        "summary": "The article discusses several ongoing issues in the US Senate, including:\n\n1. **Supreme Court Ethics Controversy**: Justice Clarence Thomas is facing scrutiny over his wife's involvement in conservative activism and potential conflicts of interest on the court.\n2. **Feinstein Replacement on Judiciary Committee**: Democrats are trying to temporarily replace Senator Dianne Feinstein on the powerful Judiciary Committee due to her absence recovering from shingles, but Republicans have blocked the effort.\n3. **Fake Trump Electors Investigation**: The Fulton County District Attorney's office is seeking to disqualify a lawyer representing 10 fake electors for former President Donald Trump in Georgia, alleging conflicts of interest and potential crimes.\n4. **Supreme Court Confirmation Process**: Democrats are struggling to confirm judicial nominees due to Feinstein's absence, which has slowed down the process.\n\nAdditionally, the article mentions several other ongoing issues, including:\n\n1. **Georgia Election Probe**: A special grand jury is investigating efforts by Trump and his allies to overturn the 2020 election in Georgia.\n2. **Trump Electors Investigation**: Several people, including Giuliani, have been informed they are potential targets of the investigation into fake electors for Trump.\n\nOverall, the article highlights the ongoing challenges facing the US Senate, particularly with regards to Supreme",
+        "article_count": 8,
+        "status": "success"
+      },
+      "cluster_2": {
+        "category": "General News",
+        "topic_label": "Gun Violence Unfolds Nationally",
+        "summary": "The article appears to be a collection of news stories from various sources, including CNN, the New York Times, and other outlets. Here are some of the main topics covered:\n\n1. **Gun violence**: President Joe Biden spoke with a mother whose son was shot in a school shooting, and he also discussed his efforts to combat gun violence.\n2. **Oklahoma sheriff's office scandal**: The governor of Oklahoma called for the immediate resignation of four county officials who were caught on tape making racist and threatening remarks about lynching Black people and killing journalists.\n3. **Maine highway shootings**: A 34-year-old man was arrested in connection with a series of highway shootings that left three drivers injured, including one critically. The victims found dead at a home in Bowdoin, Maine, are also connected to the shootings.\n4. **Kansas City Chiefs domestic violence allegations**: The Kansas City Chiefs acknowledged that they are aware of domestic violence allegations made by a woman who is the ex-girlfriend of wide receiver Rashee Rice.\n5. **NFL player suspended for domestic violence**: In July, Rice was sentenced to 30 days in jail and five years' probation for his role in a multicar crash in Dallas that left multiple people injured.\n\nThere are also several",
+        "article_count": 4,
+        "status": "success"
+      },
+      "cluster_3": {
+        "category": "General News",
+        "topic_label": "Jamie Foxx Hospitalized Condition",
+        "summary": "Actor Jamie Foxx remains hospitalized in Georgia nearly a week after experiencing a \"medical complication,\" according to his daughter Corinne Foxx, who shared the news on Instagram. The incident occurred last Tuesday, and due to \"quick action and great care,\" her father is expected to make a full recovery. Foxx was filming the Netflix movie \"Back in Action\" with Cameron Diaz in Atlanta when the incident happened, but it did not occur on set. In unrelated news, Buffalo Bills safety Damar Hamlin has been cleared to resume football activities after suffering a cardiac arrest during an NFL game in January. Hamlin's cardiac arrest was caused by commotio cordis, and he has undergone extensive testing before being cleared to return to training. The 25-year-old has expressed his gratitude for the medical staff who treated him with care and has announced his comeback to the NFL, stating that fear is a choice and that he wants to show people that they can overcome adversity.",
+        "article_count": 2,
+        "status": "success"
+      },
+      "cluster_4": {
+        "category": "General News",
+        "topic_label": "TikTok Challenge Deaths",
+        "summary": "A 13-year-old boy, Jacob Stevens, died in Ohio after participating in a dangerous TikTok challenge that involved taking excessive amounts of Benadryl. The challenge has been circulating online and has resulted in several deaths, with the US Food and Drug Administration (FDA) warning about its dangers. The FDA has also issued warnings about the misuse of ADHD medications among middle and high school students, with 1 in 4 teens reporting they've abused prescription stimulants in the past year. The agency has amended its emergency use authorizations for bivalent COVID-19 vaccines to allow certain individuals, including adults aged 65 and older and those with weakened immunity, to receive additional doses before this fall's vaccination campaigns.",
+        "article_count": 3,
+        "status": "success"
+      },
+      "cluster_5": {
+        "category": "General News",
+        "topic_label": "Artificial Intelligence Fraud Concerns",
+        "summary": "The US Federal Trade Commission (FTC) has warned that artificial intelligence tools like ChatGPT could \"turbocharge\" fraud and scams, citing concerns about their potential to deceive consumers. FTC Chair Lina Khan stated that the agency has substantial authority to crack down on AI-driven consumer harms under existing law. Meanwhile, a German artist, Boris Eldagsen, rejected an award from the Sony World Photography Awards after revealing that his submission was generated by AI. The competition organizers had been aware of some AI involvement but claimed they were misled by Eldagsen's deliberate attempts to conceal this information. In related news, shares of Google-parent Alphabet fell over 3% after a report sparked concerns that its core search engine could lose market share to AI-powered rivals like Microsoft's Bing. Google is reportedly developing a new AI-powered search engine called Project \"Magi\" in an effort to address the competition. The company has been using AI for years to improve search results, but the viral success of ChatGPT appears to put Google on defense for the first time in years.",
+        "article_count": 3,
+        "status": "success"
+      },
+      "cluster_6": {
+        "category": "Global Politics",
+        "topic_label": "US Warns Russia Ukraine",
+        "summary": "Here is a summary of the article in approximately 150 words:\n\nThe US Department of Energy has warned Russia not to touch sensitive nuclear technology at the Zaporizhzhia Nuclear Power Plant in Ukraine, which is controlled by Russian forces. The warning was sent in a letter to Rosatom, Russia's state-owned nuclear energy firm, on March 17, 2023. The plant, located in occupied territory, contains US-origin nuclear technical data that is export-controlled by the US government. The Energy Department has expressed concerns that if Russian citizens or entities handle the technology, it could undermine US national security interests. Meanwhile, two former Wagner Group commanders have confessed to killing children and civilians during their time in Ukraine, sparking outrage from Ukrainian officials and Western governments. The US Treasury Department has designated the Wagner Group as a significant transnational criminal organization, and imposed sanctions on its key infrastructure.",
+        "article_count": 3,
+        "status": "success"
+      },
+      "cluster_7": {
+        "category": "General News",
+        "topic_label": "US High Speed Rail",
+        "summary": "The United States is lagging behind other countries in developing a high-speed rail network, despite having an increasingly urbanized population of over 300 million people. China and Japan have led the way with extensive high-speed train networks, while Europe has also made significant investments in this area. In contrast, the US has only 375 route-miles of track cleared for operation at more than 100 mph, with most Americans relying on congested highways or air travel.\n\nHowever, there are signs of change. The US government's $1.2 trillion infrastructure bill includes an unprecedented $170 billion for improving railroads, with plans to introduce new generation Avelia Liberty trains and expand passenger rail services across the nation. Private companies like Brightline are also investing heavily in high-speed rail projects, such as a proposed link between Los Angeles and Las Vegas.\n\nCalifornia High Speed Rail (CHSR) is another major project underway, aiming to connect six of the state's largest cities with speeds of up to 220 mph. The project has faced controversy over its route, management issues, and cost over-runs, but proponents argue that it will deliver significant economic benefits and reduce pollution.\n\nIndustry experts point out that high-speed rail is not a pipe dream, but rather a viable alternative",
+        "article_count": 2,
+        "status": "success"
+      },
+      "cluster_8": {
+        "category": "General News",
+        "topic_label": "Tax Day Stress Relief",
+        "summary": "Here are some key points from the article:\n\n**Tax Day**\n\n* Tax Day is a stressful day for many taxpayers, but it's also an opportunity to reflect on the tax code and its impact on society.\n* The ultra-rich exist in an entirely separate world when it comes to taxes, with loopholes and lower rates that allow them to keep more of their wealth.\n\n**Three changes to the tax code**\n\n1. **Tax all types of income equally**: Currently, wealthy investors pay significantly lower tax rates than working-class families who earn a salary.\n2. **Tax wealth or unrealized capital gains**: Many billionaires use their assets as collateral to borrow money at low interest rates, declaring little or no \"income\" on their tax forms.\n3. **Tax the highest earners more**: The current top tax rate is 37%, but it's not enough to reflect the real differences between the rich and the ultra-rich.\n\n**Women in the workforce**\n\n* Even when wives earn about the same as their husbands, women still spend more time on housework and child care.\n* Black women are more likely than other women to be the primary or sole breadwinner.\n* Women want a partner who earns equally, not more, and who prioritizes family responsibilities.\n\n**S",
+        "article_count": 4,
+        "status": "success"
+      },
+      "cluster_9": {
+        "category": "Events",
+        "topic_label": "Atlanta Hawks Trade Shake",
+        "summary": "The Atlanta Hawks have traded four-time All-Star Trae Young to the Washington Wizards for CJ McCollum and Corey Kispert. The trade occurred just one month before the NBA's trade deadline on February 5, with sources confirming the deal to ESPN's Shams Charania. Young, who has been the face of the franchise since his arrival in 2018, will join the Wizards, where he will reunite with former executive Travis Schlenk. The Hawks are looking to build around their young core of Jalen Johnson, Nickeil Alexander-Walker, Dyson Daniels, Onyeka Okongwu, and Zaccharie Risacher. In exchange for Young, the Hawks receive McCollum, a veteran leader with an expiring contract, and Kispert, who adds depth to the team's wing. The trade gives Atlanta financial flexibility to pursue other players, including Dallas Mavericks star Anthony Davis, ahead of their valuable first-round pick in June. The Wizards are looking to rebuild after a 10-26 start to the season, with Young providing a boost to their young talent, including starters Bilal Coulibaly, Kyshawn George, and Alex Sarr.",
+        "article_count": 2,
+        "status": "success"
+      },
+      "cluster_10": {
+        "category": "Events",
+        "topic_label": "NFL Defensive Strategies",
+        "summary": "The article discusses the defensive strategies and philosophies of three top-ranked defenses in the NFL: the Seattle Seahawks, Denver Broncos, and Houston Texans. The author praises the Seahawks' defense, led by head coach Pete Macdonald, as a masterclass in run defense and scheme. They highlight the team's ability to create wins through personnel and scheme, even when injuries or key players are lost.\n\nThe article notes that the Seahawks' defense is nearly immune to failure due to their exceptional talent, coaching, and execution. The team excels in various areas, including third-down conversion rate allowed, fourth-down conversion rate, and short-yardage defense.\n\nIn contrast, the Broncos and Texans have impressive defensive statistics but are not as dominant as the Seahawks. The article suggests that the defensive path to the Super Bowl is thinner than the offensive path due to the rules' favoring the offense in modern NFL.\n\nThe author concludes by stating that if a defense can win a Super Bowl in today's NFL, one of these three teams (Seahawks, Broncos, or Texans) fits the bill. The article ends with a note that the Seahawks have to hold their water for four games, while the 1-seeds Denver and Houston only need to hold it for three.\n\nKey",
+        "article_count": 3,
+        "status": "success"
+      },
+      "cluster_11": {
+        "category": "Sports",
+        "topic_label": "Sports World Update",
+        "summary": "The article is a collection of sports news stories from various leagues and teams. Here are some summaries:\n\n1. **Scottie Scheffler commits to American Express and WM Phoenix Open**: World No. 1 Scottie Scheffler will make his 2026 debut at the American Express Championship in January, followed by the WM Phoenix Open on February 5-8.\n2. **Colorado Rockies sign Michael Lorenzen**: The Rockies have agreed to a one-year, $8 million contract with right-hander Michael Lorenzen, who can start or relieve.\n3. **Glenn Hall, NHL goaltending legend, dies at 94**: Glenn Hall, a Hockey Hall of Famer and ironman streak record holder, died on Wednesday at the age of 94. He played in 906 regular-season games and won two Vezina Trophies with the Chicago Blackhawks.\n\nOther sports news stories mentioned in the article include:\n\n* Iowa State basketball's win over Baylor\n* Scott Drew's comments on his team's performance\n* The Rockies' pitching staff, which is looking to improve after a poor 2025 season\n* The Blackhawks paying tribute to Glenn Hall and former coach Bob Pulford with a moment of silence before their game against St. Louis.\n\n",
+        "article_count": 16,
+        "status": "success"
+      }
+    },
+    "cluster_count": 11,
+    "total_articles": 50,
+    "clustering_quality": "good",
+    "input_articles": 50,
+    "processing_time": 133.38790202140808,
+    "stage_times": {
+      "preparation": 0.00011014938354492188,
+      "clustering": 4.835068941116333,
+      "cluster_processing": 114.49057722091675,
+      "mega_summary": 14.061931133270264
+    }
+  },
+  "metrics": {
+    "coverage_ratio": {
+      "m1": 0.88,
+      "m2": 0.98,
+      "m2_mega_only": 0.8,
+      "m2_cluster_level": 0.98,
+      "improvement": 0.09999999999999998
+    },
+    "entity_retention": {
+      "m1": 0.0,
+      "m2": 0.0,
+      "improvement": 0.0,
+      "input_entities_count": 6370,
+      "m1_entities_count": 16,
+      "m2_entities_count": 55
+    },
+    "topic_distribution": {
+      "m1": {
+        "single_block": {
+          "words": 179,
+          "articles": 50,
+          "category": "All Topics Combined"
+        }
+      },
+      "m2": {
+        "cluster_1": {
+          "words": 198,
+          "articles": 8,
+          "category": "General News",
+          "topic_label": "US Senate Controversies"
+        },
+        "cluster_2": {
+          "words": 206,
+          "articles": 4,
+          "category": "General News",
+          "topic_label": "Gun Violence Unfolds Nationally"
+        },
+        "cluster_3": {
+          "words": 162,
+          "articles": 2,
+          "category": "General News",
+          "topic_label": "Jamie Foxx Hospitalized Condition"
+        },
+        "cluster_4": {
+          "words": 114,
+          "articles": 3,
+          "category": "General News",
+          "topic_label": "TikTok Challenge Deaths"
+        },
+        "cluster_5": {
+          "words": 174,
+          "articles": 3,
+          "category": "General News",
+          "topic_label": "Artificial Intelligence Fraud Concerns"
+        },
+        "cluster_6": {
+          "words": 145,
+          "articles": 3,
+          "category": "Global Politics",
+          "topic_label": "US Warns Russia Ukraine"
+        },
+        "cluster_7": {
+          "words": 205,
+          "articles": 2,
+          "category": "General News",
+          "topic_label": "US High Speed Rail"
+        },
+        "cluster_8": {
+          "words": 207,
+          "articles": 4,
+          "category": "General News",
+          "topic_label": "Tax Day Stress Relief"
+        },
+        "cluster_9": {
+          "words": 170,
+          "articles": 2,
+          "category": "Events",
+          "topic_label": "Atlanta Hawks Trade Shake"
+        },
+        "cluster_10": {
+          "words": 205,
+          "articles": 3,
+          "category": "Events",
+          "topic_label": "NFL Defensive Strategies"
+        },
+        "cluster_11": {
+          "words": 187,
+          "articles": 16,
+          "category": "Sports",
+          "topic_label": "Sports World Update"
+        }
+      }
+    },
+    "topic_diversity": {
+      "m1": {
+        "num_topics": 1,
+        "avg_articles_per_topic": 50,
+        "topic_distribution_entropy": 0.0,
+        "note": "Single monolithic summary - no topic separation"
+      },
+      "m2": {
+        "num_topics": 11,
+        "avg_articles_per_topic": 4.545454545454546,
+        "topic_distribution_entropy": 3.063465189601647,
+        "max_cluster_size": 16,
+        "min_cluster_size": 2
+      }
+    },
+    "readability": {
+      "m1": {
+        "avg_sentence_length": 22.5,
+        "sentence_count": 8
+      },
+      "m2": {
+        "avg_sentence_length": 23.904761904761905,
+        "sentence_count": 21
+      }
+    },
+    "summary_stats": {
+      "m1": {
+        "words": 179,
+        "chars": 1113,
+        "sentences": 8
+      },
+      "m2": {
+        "words": 502,
+        "chars": 3215,
+        "sentences": 21,
+        "cluster_summaries_total_words": 1973,
+        "cluster_count": 11
+      }
+    },
+    "performance": {
+      "m1": {
+        "processing_time": 1009.1767868995667,
+        "articles_per_second": 0.04954533303685274
+      },
+      "m2": {
+        "processing_time": 133.38790202140808,
+        "articles_per_second": 0.374846588350833,
+        "stage_times": {
+          "preparation": 0.00011014938354492188,
+          "clustering": 4.835068941116333,
+          "cluster_processing": 114.49057722091675,
+          "mega_summary": 14.061931133270264
+        }
+      }
+    },
+    "topic_coverage": {
+      "m1": {
+        "General News": 0.88
+      },
+      "m2": {
+        "General News": 0.98
+      },
+      "topics_found": [
+        "General News"
+      ]
+    },
+    "cluster_coverage_by_m1": {
+      "clusters_covered": 11,
+      "total_clusters": 11,
+      "coverage_ratio": 1.0,
+      "covered_cluster_ids": [
+        "cluster_1",
+        "cluster_2",
+        "cluster_3",
+        "cluster_4",
+        "cluster_5",
+        "cluster_6",
+        "cluster_7",
+        "cluster_8",
+        "cluster_9",
+        "cluster_10",
+        "cluster_11"
+      ],
+      "not_covered_cluster_ids": []
+    }
+  },
+  "summary": {
+    "coverage_improvement": "10.0%",
+    "coverage_m2_cluster_level": "98.0%",
+    "coverage_m1": "88.0%",
+    "entity_retention_improvement": "0.0%",
+    "m2_cluster_count": 11,
+    "m2_total_articles": 50,
+    "m2_topic_diversity": {
+      "num_topics": 11,
+      "avg_articles_per_topic": "4.5",
+      "entropy": "3.06"
+    },
+    "m2_advantages": [
+      "✅ Better Coverage: 98.0% vs M1's 88.0% (+10.0%)",
+      "✅ Topic Organization: 11 distinct topics vs M1's single monolithic block",
+      "✅ Granularity: 4.5 articles per topic (vs 50 in M1) - more focused summaries",
+      "✅ Content Depth: 1973 words total vs M1's 179 words (11.0x more)",
+      "✅ User Experience: Navigate by topic instead of reading one long summary"
+    ],
+    "key_message": "M2 provides +10.0% better coverage with 11 topic-specific summaries, offering 11.0x more detailed content than M1's single monolithic summary."
+  }
+}
