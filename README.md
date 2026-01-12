@@ -71,11 +71,13 @@ Working: 17
 Total: 21
 
 Per country (working):
-- USA: 7
-- UK: 2
-- Japan: 1
-- Australia: 1
-- China: 2
-- Venezuela: 1
-- Russia: 1
-- India: 1
+| Country	| Amount	|
+|-----------|-----------|
+| USA		| 7			|
+| UK		| 2			|
+| Japan		| 1			|
+| Australia	| 1			|
+| China		| 2			|
+| Venezuela	| 1			|
+| Russia	| 1			|
+| India		| 1			|
