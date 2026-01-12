@@ -447,6 +447,7 @@ async def compare_batch(
     generate_visualizations: bool = True,
     skip_topic_labels: bool = False,
     skip_category_labels: bool = False,
+    limit: Optional[int] = None,
 ):
     """Run full comparison for a single batch."""
     # Load articles
@@ -471,6 +472,11 @@ async def compare_batch(
         if 'body' not in art and 'text' in art:
             art['body'] = art['text']
         normalized_articles.append(art)
+    
+    # Apply limit if specified
+    if limit is not None:
+        normalized_articles = normalized_articles[:limit]
+        print(f"⚠️  Limiting to first {limit} articles")
     
     articles = [Article(**art) for art in normalized_articles]
     print(f"✓ Loaded {len(articles)} articles\n")
@@ -685,6 +691,12 @@ def main():
         action="store_true",
         help="Skip category label generation in M2 pipeline (faster, avoids Ollama label generation failures)",
     )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Limit processing to first N articles (e.g., --limit 100)",
+    )
     
     args = parser.parse_args()
     
@@ -703,6 +715,7 @@ def main():
         generate_visualizations=not args.no_visualizations,
         skip_topic_labels=args.skip_topic_labels,
         skip_category_labels=args.skip_category_labels,
+        limit=args.limit,
     ))
 
 
