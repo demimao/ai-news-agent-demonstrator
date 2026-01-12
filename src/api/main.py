@@ -69,7 +69,7 @@ async def timeout_middleware(request: Request, call_next):
     
     # Add keep-alive and timeout headers
     response.headers["Connection"] = "keep-alive"
-    response.headers["Keep-Alive"] = "timeout=600, max=1000"
+    response.headers["Keep-Alive"] = "timeout=1800, max=1000"
     response.headers["X-Request-Id"] = getattr(request.state, "request_id", "unknown")
     
     process_time = time.time() - start_time

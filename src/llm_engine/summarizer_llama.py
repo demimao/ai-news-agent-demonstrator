@@ -216,7 +216,7 @@ def _hierarchical_summarize(
                 partial = llama_client.generate_raw(
                     prompt=prompt,
                     max_tokens=_words_to_tokens(intermediate_words),
-                    timeout=600,  # 10 minutes per chunk
+                    timeout=1800,  # 30 minutes per chunk
                 )
                 partials.append(partial)
                 print(f"[SUMMARIZER] ✓ Chunk {i}/{len(chunks)} completed ({len(partial.split()):,} words)")
@@ -266,7 +266,7 @@ def _hierarchical_summarize(
         final = llama_client.generate_raw(
             prompt=final_prompt,
             max_tokens=max_tokens,
-            timeout=300,  # 5 minutes for final summary (reduced from 15 min)
+            timeout=900,  # 15 minutes for final summary (increased for large batches)
         )
         print(f"[SUMMARIZER] ✓ Hierarchical summarization complete")
         return final
@@ -343,7 +343,7 @@ def summarize_cluster_with_llama(
             summary = llama_client.generate_raw(
                 prompt=prompt,
                 max_tokens=max_tokens,
-                timeout=900,  # 15 minutes for very long prompts
+                timeout=1800,  # 30 minutes for very long prompts
             )
 
     return summary
@@ -451,7 +451,7 @@ def summarize_mega_with_llama(
             summary = llama_client.generate_raw(
                 prompt=prompt,
                 max_tokens=max_tokens,
-                timeout=300,  # 5 minutes (reduced from 15 min to fail faster)
+                timeout=900,  # 15 minutes (increased for large batches)
             )
 
     # soft truncate to target words
