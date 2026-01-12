@@ -10,4 +10,4 @@ echo "Working directory: $(pwd)"
 echo "PYTHONPATH: $PYTHONPATH"
 echo ""
 
-../.venv/bin/uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+../.venv/bin/uvicorn api.main:app --reload --host 127.0.0.1 --port 8000 --timeout-keep-alive 600 --timeout-graceful-shutdown 30
