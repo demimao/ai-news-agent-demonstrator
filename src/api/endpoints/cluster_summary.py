@@ -36,7 +36,7 @@ This endpoint is primarily used for:
 
 from datetime import datetime
 from typing import List, Optional, Dict
-from fastapi import APIRouter
+from fastapi import APIRouter, Response, HTTPException
 from pydantic import BaseModel
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
@@ -136,13 +136,14 @@ def _process_single_cluster_with_keywords(
         language="en",
     )
 
-    # Run independent operations in parallel: LDA, TF-IDF, topic label, category label
-    # Topic and category labels depend on summary, but can run in parallel with each other
-    # LDA and TF-IDF are completely independent
+    # Run independent operations in parallel: LDA, TF-IDF, topic label
+    # Category label depends on LDA keywords, so we wait for LDA first
     import concurrent.futures
     
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-        # Submit all independent tasks
+        # Submit independent tasks (LDA, TF-IDF, topic label)
+        print(f"[CLUSTER_{cluster_id}] Preparing LDA input: {len(articles_as_dicts)} articles")
+        print(f"[CLUSTER_{cluster_id}] Sample article: {articles_as_dicts[0] if articles_as_dicts else 'None'}")
         lda_future = executor.submit(
             lambda: generate_lda_labels_for_cluster(
                 cluster={
@@ -164,35 +165,54 @@ def _process_single_cluster_with_keywords(
                 max_words=4,
             )
         )
+        
+        # Wait for LDA keywords first (needed for category labeling)
+        try:
+            lda_result = lda_future.result(timeout=60)  # 60s timeout for LDA
+            if lda_result:
+                lda_keywords = lda_result.get("lda_labels", [])
+                print(f"[CLUSTER_{cluster_id}] LDA result keys: {list(lda_result.keys())}")
+                print(f"[CLUSTER_{cluster_id}] LDA keywords ({len(lda_keywords)}): {lda_keywords}")
+                if not lda_keywords:
+                    print(f"[CLUSTER_{cluster_id}] ⚠️  WARNING: LDA returned empty labels!")
+                    print(f"[CLUSTER_{cluster_id}] Full LDA result: {lda_result}")
+            else:
+                print(f"[CLUSTER_{cluster_id}] ⚠️  WARNING: LDA returned None!")
+                lda_keywords = []
+        except Exception as e:
+            print(f"[CLUSTER_{cluster_id}] ❌ LDA generation failed: {e}")
+            import traceback
+            traceback.print_exc()
+            lda_keywords = []
+        
+        # Now submit category labeling with LDA keywords
         category_future = executor.submit(
             lambda: generate_cluster_label_with_llama(
                 cluster_summary=cluster_summary,
                 article_count=len(articles_in_cluster),
+                lda_keywords=lda_keywords,  # Pass LDA keywords here
                 use_lda=True, 
                 is_noise_cluster=cluster_id == -1,
             )
         )
         
-        # Wait for all to complete
-        try:
-            lda_result = lda_future.result()
-            lda_keywords = lda_result.get("lda_labels", []) if lda_result else []
-        except Exception:
-            lda_keywords = []
-        
+        # Wait for remaining tasks
         try:
             tfidf_keywords = tfidf_future.result()
-        except Exception:
+        except Exception as e:
+            print(f"[CLUSTER_{cluster_id}] TF-IDF extraction failed: {e}")
             tfidf_keywords = []
         
         try:
             subcategory = topic_future.result()
-        except Exception:
+        except Exception as e:
+            print(f"[CLUSTER_{cluster_id}] Topic labeling failed: {e}")
             subcategory = ""
         
         try:
             category = category_future.result()
-        except Exception:
+        except Exception as e:
+            print(f"[CLUSTER_{cluster_id}] Category labeling failed: {e}")
             category = "General News"
     
     print(f"[CLUSTER_{cluster_id}] Completed: category={category}, subcategory={subcategory}, lda_keywords={len(lda_keywords)}, tfidf_keywords={len(tfidf_keywords)}")
@@ -212,7 +232,7 @@ def _process_single_cluster_with_keywords(
 
 
 @router.post("/cluster_summary", response_model=ClusterSummaryResponse)
-async def cluster_summary_endpoint(payload: ClusterSummaryRequest):
+async def cluster_summary_endpoint(payload: ClusterSummaryRequest, response: Response):
     """
     Cluster articles and generate one summary per cluster.
 
@@ -250,6 +270,19 @@ async def cluster_summary_endpoint(payload: ClusterSummaryRequest):
     ClusterSummaryResponse
         Cluster summaries with category labels and associated articles.
     """
+    
+    # Validate input
+    if not payload.articles:
+        raise HTTPException(
+            status_code=400,
+            detail="No articles provided in request"
+        )
+    
+    if len(payload.articles) > 100:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Too many articles ({len(payload.articles)}). Maximum is 100."
+        )
 
     # ---- Prepare articles for clustering ----
     article_map = {}
@@ -257,18 +290,33 @@ async def cluster_summary_endpoint(payload: ClusterSummaryRequest):
 
     for art in payload.articles:
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
+        if not text:
+            continue  # Skip empty articles
         article_map[art.url] = art
         article_list_for_clustering.append({
             "url": art.url,
             "text": text,
         })
+    
+    if not article_list_for_clustering:
+        raise HTTPException(
+            status_code=400,
+            detail="No valid articles found after processing (all articles are empty)"
+        )
 
     # ---- Cluster articles ----
-    print(f"[CLUSTER_SUMMARY] Clustering {len(article_list_for_clustering)} articles...")
-    logger.info(f"Clustering {len(article_list_for_clustering)} articles...")
-    clusters = cluster_articles(article_list_for_clustering, method="hdbscan")
-    print(f"[CLUSTER_SUMMARY] Found {len(clusters)} clusters")
-    logger.info(f"Found {len(clusters)} clusters")
+    try:
+        print(f"[CLUSTER_SUMMARY] Clustering {len(article_list_for_clustering)} articles...")
+        logger.info(f"Clustering {len(article_list_for_clustering)} articles...")
+        clusters = cluster_articles(article_list_for_clustering, method="hdbscan")
+        print(f"[CLUSTER_SUMMARY] Found {len(clusters)} clusters")
+        logger.info(f"Found {len(clusters)} clusters")
+    except Exception as e:
+        logger.error(f"Clustering failed: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Clustering failed: {str(e)}"
+        )
 
     # Handle empty clusters
     if not clusters:
@@ -299,12 +347,33 @@ async def cluster_summary_endpoint(payload: ClusterSummaryRequest):
         # Wait for all clusters to be processed
         print(f"[CLUSTER_SUMMARY] Processing {len(tasks)} clusters in parallel...")
         logger.info(f"Processing {len(tasks)} clusters in parallel...")
-        cluster_results = await asyncio.gather(*tasks)
-        print(f"[CLUSTER_SUMMARY] All clusters processed. Returning {len([r for r in cluster_results if r is not None])} results")
-        logger.info("All clusters processed")
+        try:
+            cluster_results = await asyncio.gather(*tasks, return_exceptions=True)
+        except Exception as e:
+            logger.error(f"Cluster processing failed: {e}", exc_info=True)
+            raise HTTPException(
+                status_code=500,
+                detail=f"Cluster processing failed: {str(e)}"
+            )
+        
+        # Filter out exceptions and None results
+        valid_results = []
+        for i, result in enumerate(cluster_results):
+            if isinstance(result, Exception):
+                logger.error(f"Cluster {i} processing failed: {result}", exc_info=True)
+                continue
+            if result is not None:
+                valid_results.append(result)
+        
+        print(f"[CLUSTER_SUMMARY] All clusters processed. Returning {len(valid_results)} results")
+        logger.info(f"All clusters processed. {len(valid_results)}/{len(cluster_results)} succeeded")
     
-    # Filter out None results (skipped clusters)
-    results = [r for r in cluster_results if r is not None]
+    # Use valid results (already filtered above)
+    results = valid_results
+    
+    # Add keep-alive headers for long-running requests
+    response.headers["Connection"] = "keep-alive"
+    response.headers["Keep-Alive"] = "timeout=1800, max=1000"
 
     return ClusterSummaryResponse(
         request_id=payload.request_id,

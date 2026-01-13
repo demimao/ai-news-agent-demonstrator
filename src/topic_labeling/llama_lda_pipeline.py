@@ -59,6 +59,7 @@ def _is_weak_cluster(
     article_count: int,
     min_articles: int = 2,
     min_summary_words: int = 60,
+    
 ) -> bool:
     """
     Determine whether a cluster is too weak or incoherent
