@@ -47,7 +47,23 @@ fig = px.scatter_geo(
     size="count",
     projection="natural earth",
     title="Article Counts by Country",
-    size_max=50
+    size_max=50,
+    text="count"
+)
+
+fig.update_traces(
+    mode="markers+text",
+    texttemplate="%{text}",
+    textposition="middle center",
+    textfont=dict(
+        size=16,           # larger font
+        color="black",     # text color
+        family="Arial Black"  # heavy/bold font
+    ),
+    hovertemplate=(
+        "<b>%{location}</b><br>"
+        "Articles: %{text}<extra></extra>"
+    )
 )
 
 # ===== CHOOSE EITHER BROWSER OR PDF =====
