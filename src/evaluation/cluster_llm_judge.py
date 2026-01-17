@@ -57,20 +57,21 @@ def _process_single_cluster_with_articles(
     start_time = time.time()
     
     cluster_id = cluster["cluster_id"]
-    article_urls = cluster.get("article_urls", [])
+    # Support both 'article_ids' and 'article_urls' for backward compatibility
+    article_ids = cluster.get("article_ids") or cluster.get("article_urls", [])
     
     progress_str = f"[{cluster_index}/{total_clusters}]" if cluster_index is not None else ""
-    print(f"📦 {progress_str} CLUSTER_{cluster_id}: Starting ({len(article_urls)} articles)")
+    print(f"📦 {progress_str} CLUSTER_{cluster_id}: Starting ({len(article_ids)} articles)")
 
-    if not article_urls:
+    if not article_ids:
         return None
 
     # Combine article texts for this cluster
-    print(f"   └─ Combining texts from {len(article_urls)} articles...")
+    print(f"   └─ Combining texts from {len(article_ids)} articles...")
     cluster_texts = [
         a["text"]
         for a in article_list_for_clustering
-        if a["url"] in article_urls
+        if (a.get("id") or a.get("url")) in article_ids
     ]
     combined_text = " ".join(cluster_texts).strip()
     text_length = len(combined_text)
@@ -82,9 +83,9 @@ def _process_single_cluster_with_articles(
     # Get articles for this cluster
     print(f"   └─ Extracting article objects...")
     articles_in_cluster = [
-        article_map[url]
-        for url in article_urls 
-        if url in article_map
+        article_map[aid]
+        for aid in article_ids 
+        if aid in article_map
     ]
 
     if not articles_in_cluster:
@@ -175,9 +176,9 @@ async def process_articles(
 
     for i, art in enumerate(articles, 1):
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
-        article_map[art.url] = art
+        article_map[art.id] = art
         article_list_for_clustering.append({
-            "url": art.url,
+            "id": art.id,
             "text": text,
         })
         if i % 50 == 0 or i == len(articles):
@@ -200,7 +201,7 @@ async def process_articles(
     )
     
     cluster_time = time.time() - cluster_start
-    total_clustered = sum(len(c.get("article_urls", [])) for c in clusters)
+    total_clustered = sum(len(c.get("article_ids") or c.get("article_urls", [])) for c in clusters)
     
     # If HDBSCAN produces too few clusters (1 or 2), fallback to KMeans
     num_articles = len(article_list_for_clustering)
@@ -223,7 +224,7 @@ async def process_articles(
         )
         
         cluster_time = time.time() - cluster_start
-        total_clustered = sum(len(c.get("article_urls", [])) for c in clusters)
+        total_clustered = sum(len(c.get("article_ids") or c.get("article_urls", [])) for c in clusters)
         
         # If KMeans also produces too few clusters, document it for evaluation
         if len(clusters) < min_expected_clusters:

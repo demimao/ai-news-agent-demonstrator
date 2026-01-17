@@ -84,6 +84,8 @@ class SummarizeWithStyleResponse(BaseModel):
     """
     Response model containing the base summary and its style/format variations.
     """
+    article_ids: List[str]  # List of article IDs that were summarized
+    article_count: int
     initial_summary: str
     style_format_versions: List[StyleFormatVersion]
 
@@ -218,6 +220,8 @@ def summarize_with_style_endpoint(payload: SummarizeWithStyleRequest):
         )
 
     return SummarizeWithStyleResponse(
+        article_ids=[art.id for art in payload.articles],  # Explicit article_ids list
+        article_count=len(payload.articles),
         initial_summary=initial_summary,
         style_format_versions=style_format_versions,
     )

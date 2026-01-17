@@ -1,0 +1,105 @@
+
+================================================================================
+                       COMPREHENSIVE ENDPOINT TEST SUITE                        
+================================================================================
+
+API Base URL: http://localhost:8000
+Test Data: /Users/ajocard/AbbyDevelopments/cswspws25/data/input/m2_articles_1_test.json
+Timestamp: 2026-01-17T18:39:15.235050
+
+================================================================================
+                                API HEALTH CHECK                                
+================================================================================
+
+✅ API server is running
+
+================================================================================
+                               LOADING TEST DATA                                
+================================================================================
+
+✅ Loaded 2 articles
+  1. What we know about the National Guard members who were victi...
+  2. The campaign to make Richard Nixon great again...
+
+================================================================================
+                           INDIVIDUAL ENDPOINT TESTS                            
+================================================================================
+
+ℹ️  Testing /cluster_stats endpoint...
+✅ Total clusters: 0, Active: 0, Archived: 0 (0.00s)
+   Total articles: 0
+   Average cluster size: 0.00
+   Size distribution:
+      1-5: 0 clusters (0 articles)
+      6-10: 0 clusters (0 articles)
+      11-20: 0 clusters (0 articles)
+      21+: 0 clusters (0 articles)
+ℹ️  Testing /cluster_maintenance endpoint...
+✅ Merges: 0, Archived: 0 (0.00s)
+
+================================================================================
+                               FULL WORKFLOW TEST                               
+================================================================================
+
+ℹ️  Step 1: Running incremental clustering...
+ℹ️  Testing /cluster_incremental endpoint...
+✅ Clusters: 1, Matched: 0, New: 0 (105.96s)
+   Total existing clusters: 0
+   Total articles processed: 2
+   Cluster details:
+      Cluster 1: ID=0, Articles=2, New=False
+         Article IDs: https://www.nbcnews.com/news/us-news/know-national-guard-members-victims-dc-shooting-rcna246243, https://www.nbcnews.com/politics/politics-news/campaign-make-richard-nixon-great-rcna240000
+ℹ️  Using cluster 0 with 2 articles for labeling tests
+ℹ️  Generating cluster summary from articles...
+✅ Generated summary (803 chars)
+ℹ️  
+Step 2: Testing topic labeling...
+ℹ️  Testing /topic_label endpoint...
+✅ Topic label: 'Victims Identified In D.C. Shooting Ambush Attack' (10.12s)
+   Summary length: 803 chars
+   Max words: 10
+   Article IDs: 2 articles
+ℹ️  
+Step 3: Testing keyword extraction...
+ℹ️  Testing /keywords endpoint...
+✅ LDA keywords: 3, TF-IDF keywords: 5 (0.03s)
+   LDA Keywords: said beckstrom national, watergate nixon president, said national beckstrom
+   LDA Topics: 2 topics found
+      Topic 1: None
+      Topic 2: None
+   TF-IDF Keywords: watergate, nixon, beckstrom, national, guard
+   Article count: 2
+ℹ️  
+Step 4: Testing category labeling...
+ℹ️  Testing /category_label endpoint...
+✅ Category: 'General News' (11.15s)
+   Article count: 2
+   Summary length: 803 chars
+   Used LDA: False
+   Is noise cluster: False
+   Article IDs: 2 articles
+
+================================================================================
+                             WORKFLOW TEST SUMMARY                              
+================================================================================
+
+Clusters created: 1
+Topic label: ✅
+   → Topic: 'Victims Identified In D.C. Shooting Ambush Attack'
+Keywords: ✅
+   → LDA: said beckstrom national, watergate nixon president, said national beckstrom
+   → TF-IDF: watergate, nixon, beckstrom, national, guard
+Category label: ✅
+   → Category: 'General News'
+
+================================================================================
+                                 FINAL SUMMARY                                  
+================================================================================
+
+Test completed at: 2026-01-17T18:41:22.517640
+Articles tested: 2
+Stats endpoint: ✅
+Maintenance endpoint: ✅
+
+All tests completed!
+⚠️  Review the output above for any failures.

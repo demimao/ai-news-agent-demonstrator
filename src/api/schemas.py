@@ -10,7 +10,7 @@ from typing import Optional
 
 class Article(BaseModel):
     """Article model used across multiple endpoints."""
-    url: str
+    id: str
     title: str
     body: str
     language: str

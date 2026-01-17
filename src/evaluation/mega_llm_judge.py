@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 def _process_single_cluster(
     cluster: dict,
     article_list_for_clustering: List[dict],
-    article_by_url: dict,
+    article_by_id: dict,
     cluster_index: Optional[int] = None,
     total_clusters: Optional[int] = None,
     skip_topic_labels: bool = False,
@@ -44,22 +44,23 @@ def _process_single_cluster(
     start_time = time.time()
     
     cluster_id = cluster["cluster_id"]
-    article_urls = cluster["article_urls"]
+    # Support both 'article_ids' and 'article_urls' for backward compatibility
+    article_ids = cluster.get("article_ids") or cluster.get("article_urls", [])
     
     progress_str = f"[{cluster_index}/{total_clusters}]" if cluster_index is not None else ""
-    print(f"📦 {progress_str} CLUSTER_{cluster_id}: Starting ({len(article_urls)} articles)")
+    print(f"📦 {progress_str} CLUSTER_{cluster_id}: Starting ({len(article_ids)} articles)")
 
     # Skip clusters that exceed the article limit (don't process or include in output)
-    if max_cluster_articles and len(article_urls) > max_cluster_articles:
-        print(f"   └─ ⚠️ Skipping cluster (too large: {len(article_urls)} articles > {max_cluster_articles} limit)")
+    if max_cluster_articles and len(article_ids) > max_cluster_articles:
+        print(f"   └─ ⚠️ Skipping cluster (too large: {len(article_ids)} articles > {max_cluster_articles} limit)")
         return None  # Return None to indicate this cluster should be excluded
 
     # Combine article texts for this cluster
-    print(f"   └─ Combining texts from {len(article_urls)} articles...")
+    print(f"   └─ Combining texts from {len(article_ids)} articles...")
     cluster_texts = [
         a["text"]
         for a in article_list_for_clustering
-        if a["url"] in article_urls
+        if (a.get("id") or a.get("url")) in article_ids
     ]
     combined_text = " ".join(cluster_texts)
     text_length = len(combined_text)
@@ -85,7 +86,7 @@ def _process_single_cluster(
         print(f"   └─ ⚠️ Summary generation failed after {summary_time:.1f}s: {e}")
         print(f"   └─ ⚠️ Using fallback summary for cluster {cluster_id}...")
         # Create a minimal fallback summary
-        cluster_summary = f"[Cluster summary generation failed for cluster {cluster_id} - {len(article_urls)} articles, content may be too large for processing]"
+        cluster_summary = f"[Cluster summary generation failed for cluster {cluster_id} - {len(article_ids)} articles, content may be too large for processing]"
 
     # Run topic label and category label in parallel (both depend on summary)
     import concurrent.futures
@@ -183,7 +184,7 @@ def _process_single_cluster(
         "category": category_label,
         "summary": cluster_summary,
         "topic_label": topic_label,
-        "article_count": len(article_urls),
+        "article_count": len(article_ids),
     }
 
 
@@ -222,14 +223,14 @@ async def process_articles(
     # Stage 1: Prepare articles for clustering
     print(f"📋 Stage 1/4: Preparing articles for clustering...")
     prep_start = time.time()
-    article_by_url = {}
+    article_by_id = {}
     article_list_for_clustering = []
 
     for i, art in enumerate(articles, 1):
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
-        article_by_url[art.url] = art
+        article_by_id[art.id] = art
         article_list_for_clustering.append({
-            "url": art.url,
+            "id": art.id,
             "text": text,
         })
         if i % 50 == 0 or i == len(articles):
@@ -252,7 +253,7 @@ async def process_articles(
     )
     
     cluster_time = time.time() - cluster_start
-    total_clustered = sum(len(c.get("article_urls", [])) for c in clusters)
+    total_clustered = sum(len(c.get("article_ids") or c.get("article_urls", [])) for c in clusters)
     
     # If HDBSCAN produces too few clusters (1 or 2), fallback to KMeans
     num_articles = len(article_list_for_clustering)
@@ -275,7 +276,7 @@ async def process_articles(
         )
         
         cluster_time = time.time() - cluster_start
-        total_clustered = sum(len(c.get("article_urls", [])) for c in clusters)
+        total_clustered = sum(len(c.get("article_ids") or c.get("article_urls", [])) for c in clusters)
         
         # If KMeans also produces too few clusters, document it for evaluation
         if len(clusters) < min_expected_clusters:
@@ -315,7 +316,7 @@ async def process_articles(
                 _process_single_cluster,
                 cluster,
                 article_list_for_clustering,
-                article_by_url,
+                article_by_id,
                 i + 1,  # cluster_index
                 len(clusters),  # total_clusters
                 skip_topic_labels,  # skip_topic_labels flag

@@ -48,6 +48,7 @@ class SummarizeBatchResponse(BaseModel):
     summary_type: str = "batch_summary"
     filters_used: dict
     article_count: int
+    article_ids: List[str]  # List of article IDs that were summarized
     model: str
     language: str
     final_summary: str
@@ -130,6 +131,7 @@ def summarize_batch(payload: SummarizeBatchRequest, response: Response):
         "summary_type": "batch_summary",
         "filters_used": payload.filters_used,
         "article_count": len(payload.articles),
+        "article_ids": [art.id for art in payload.articles],  # Explicit article_ids list
         "language": "en",
         "model": model_name,
         "final_summary": final_summary,

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 
 from . import llama_client
 
@@ -86,6 +86,24 @@ def _chunk_text(
 # ---------------------------------------------------------------------------
 # Prompt builders
 # ---------------------------------------------------------------------------
+
+def _build_prompt_article(
+    text: str,
+    target_words: int,
+    language: str = "en",
+) -> str:
+    """Build prompt for summarizing a single article."""
+    return (
+        "You are a news summarization assistant.\n"
+        "Write a concise summary of this news article.\n"
+        f"Write a single coherent summary in {language} of about {target_words} words.\n"
+        "Focus on the main facts, actors, locations, and timeline.\n"
+        "Preserve key information and avoid repetition.\n"
+        "Do not invent information that is not in the text.\n"
+        "Write in continuous prose, no bullet points or markdown.\n\n"
+        f"ARTICLE:\n{text}\n\nSUMMARY:"
+    )
+
 
 def _build_prompt_cluster_single(
     text: str,
@@ -274,6 +292,169 @@ def _hierarchical_summarize(
         print(f"[SUMMARIZER] ⚠️ Final summary generation failed: {e}")
         # Return combined partials as fallback
         return combined[:target_words * 6]  # Rough word limit
+
+
+# ---------------------------------------------------------------------------
+# 0) Article-level summary (single article)
+# ---------------------------------------------------------------------------
+
+def summarize_article_with_llama(
+    text: str,
+    target_words: int = 100,
+    language: str = "en",
+) -> str:
+    """
+    Summarize a single article.
+    
+    Parameters
+    ----------
+    text : str
+        Full article text (title + body).
+    target_words : int, default 100
+        Target length for summary in words.
+    language : str, default "en"
+        Output language.
+    
+    Returns
+    -------
+    str
+        Article summary.
+    """
+    if not text.strip():
+        return ""
+    
+    max_tokens = _words_to_tokens(target_words)
+    ctx_tokens = llama_client.get_context_tokens()
+    approx_tokens = _approx_tokens(text)
+    
+    # Check if article is extremely long and needs hierarchical processing
+    force_hierarchical = approx_tokens > ctx_tokens * 0.7
+    
+    # If text exceeds context window, truncate it first
+    if approx_tokens > ctx_tokens:
+        print(f"[SUMMARIZER] Warning: Article input text is {approx_tokens:,} tokens (>{ctx_tokens:,}), truncating to fit context window")
+        max_input_words = int(ctx_tokens * 0.6 / 1.3)
+        words = text.split()
+        if len(words) > max_input_words:
+            text = " ".join(words[:max_input_words])
+            print(f"[SUMMARIZER] Truncated article input to {len(text.split()):,} words ({_approx_tokens(text):,} tokens)")
+            approx_tokens = _approx_tokens(text)
+            force_hierarchical = True
+    
+    if _needs_hierarchical(text) or force_hierarchical:
+        print(f"[SUMMARIZER] Using hierarchical summarization for article (input: {_approx_tokens(text):,} tokens, context: {ctx_tokens:,})")
+        summary = _hierarchical_summarize(
+            text=text,
+            build_prompt=_build_prompt_article,
+            target_words=target_words,
+            language=language,
+        )
+    else:
+        # Build prompt and check size
+        prompt = _build_prompt_article(text, target_words, language)
+        prompt_tokens = _approx_tokens(prompt)
+        prompt_chars = len(prompt)
+        print(f"[SUMMARIZER] Built article prompt: {prompt_chars:,} chars, {prompt_tokens:,} tokens (context: {ctx_tokens:,})")
+        
+        # Safety check: if prompt exceeds 70% of context, use hierarchical instead
+        if prompt_tokens > ctx_tokens * 0.7 or prompt_chars > 400000:
+            print(f"[SUMMARIZER] Article prompt too large ({prompt_tokens:,} tokens > {int(ctx_tokens * 0.7):,} or {prompt_chars:,} chars > 400K), switching to hierarchical summarization")
+            summary = _hierarchical_summarize(
+                text=text,
+                build_prompt=_build_prompt_article,
+                target_words=target_words,
+                language=language,
+            )
+        else:
+            print(f"[SUMMARIZER] Using single-pass summarization for article")
+            summary = llama_client.generate_raw(
+                prompt=prompt,
+                max_tokens=max_tokens,
+                timeout=600,  # 10 minutes for article summarization
+            )
+    
+    return summary
+
+
+def summarize_articles_batch(
+    articles: List[Dict[str, Any]],
+    target_words_per_article: int = 100,
+    language: str = "en",
+    max_workers: int = 5,
+) -> List[Dict[str, Any]]:
+    """
+    Summarize multiple articles in parallel.
+    
+    Parameters
+    ----------
+    articles : List[Dict[str, Any]]
+        List of article dicts with 'id' and 'text' keys.
+        Expected format: [{"id": "art1", "text": "...", "title": "...", "body": "..."}, ...]
+    target_words_per_article : int, default 100
+        Target words per article summary.
+    language : str, default "en"
+        Output language.
+    max_workers : int, default 5
+        Maximum parallel workers for summarization.
+    
+    Returns
+    -------
+    List[Dict[str, Any]]
+        List of article dicts with added 'summary' key.
+        Format: [{"id": "art1", "text": "...", "summary": "..."}, ...]
+    """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    
+    def summarize_single(article: Dict[str, Any]) -> Dict[str, Any]:
+        """Summarize a single article."""
+        article_id = article.get("id") or article.get("url", "")
+        text = article.get("text") or article.get("body", "")
+        title = article.get("title", "")
+        
+        # Combine title and body if text not already provided
+        if not text and title:
+            text = f"{title}. {article.get('body', '')}"
+        elif title and text and not text.startswith(title):
+            text = f"{title}. {text}"
+        
+        if not text.strip():
+            print(f"[SUMMARIZER] Skipping article {article_id} (empty text)")
+            return {**article, "summary": ""}
+        
+        try:
+            summary = summarize_article_with_llama(
+                text=text,
+                target_words=target_words_per_article,
+                language=language,
+            )
+            return {**article, "summary": summary}
+        except Exception as e:
+            print(f"[SUMMARIZER] Error summarizing article {article_id}: {e}")
+            return {**article, "summary": ""}
+    
+    # Summarize articles in parallel
+    results = []
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(summarize_single, art): art for art in articles}
+        
+        for future in as_completed(futures):
+            try:
+                result = future.result()
+                results.append(result)
+            except Exception as e:
+                article = futures[future]
+                article_id = article.get("id") or article.get("url", "unknown")
+                print(f"[SUMMARIZER] Failed to summarize article {article_id}: {e}")
+                results.append({**article, "summary": ""})
+    
+    # Preserve original order
+    article_id_to_result = {r.get("id") or r.get("url"): r for r in results}
+    ordered_results = [
+        article_id_to_result.get(art.get("id") or art.get("url"), {**art, "summary": ""})
+        for art in articles
+    ]
+    
+    return ordered_results
 
 
 # ---------------------------------------------------------------------------
