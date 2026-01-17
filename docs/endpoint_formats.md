@@ -1,4 +1,4 @@
-# Endpoint Formats: `/cluster_summary` and `/summarize_clustered`
+# Endpoint Formats
 
 ## `/cluster_summary` Endpoint
 
@@ -909,7 +909,7 @@
 3. **Topic Labels**: Maximum 4 words by default (configurable via `max_words`)
 4. **Processing Time**: 
    - `/cluster_summary` and `/summarize_clustered`: 30-300 seconds depending on article/cluster count
-   - `/summarize_batch`: 10-60 seconds
+   - `/summarize_batch`: 10-60 seconds (not in major use for now but just kept for simple summarization)
    - `/topic_label`, `/keywords`, `/category_label`: 3-10 seconds each
 5. **Parallel Processing**: Clusters are processed in parallel (up to 5 concurrent)
 6. **Article Summarization**: Articles are summarized individually first (prevents truncation)
