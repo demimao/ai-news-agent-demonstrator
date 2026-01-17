@@ -1,0 +1,99 @@
+{
+  "test_file": "/Users/ajocard/AbbyDevelopments/cswspws25/data/output/llm_judge_eval/001_mega_summary.json",
+  "total_clusters": 9,
+  "successful": 9,
+  "errors": 0,
+  "exact_matches": 5,
+  "results": [
+    {
+      "cluster_id": "1",
+      "cluster_key": "cluster_1",
+      "category": "General News",
+      "article_count": 2,
+      "existing_label": "Fox News Defamation Settlement",
+      "new_label": "Fox News Defamation Settlement",
+      "match": true,
+      "status": "success"
+    },
+    {
+      "cluster_id": "2",
+      "cluster_key": "cluster_2",
+      "category": "General News",
+      "article_count": 5,
+      "existing_label": "ICE Agent Fatally Shoots",
+      "new_label": "ICE Agent Fatally Shoots",
+      "match": true,
+      "status": "success"
+    },
+    {
+      "cluster_id": "3",
+      "cluster_key": "cluster_3",
+      "category": "Global Politics",
+      "article_count": 20,
+      "existing_label": "China Global Relations Developments",
+      "new_label": "China Global Economic Shifts",
+      "match": false,
+      "status": "success"
+    },
+    {
+      "cluster_id": "4",
+      "cluster_key": "cluster_4",
+      "category": "Global Politics",
+      "article_count": 6,
+      "existing_label": "US Seizes Russian Tanker",
+      "new_label": "US Seizes Russian Tanker",
+      "match": true,
+      "status": "success"
+    },
+    {
+      "cluster_id": "5",
+      "cluster_key": "cluster_5",
+      "category": "General News",
+      "article_count": 7,
+      "existing_label": "Iran Protests Escalate",
+      "new_label": "Iran Protests Escalate",
+      "match": true,
+      "status": "success"
+    },
+    {
+      "cluster_id": "6",
+      "cluster_key": "cluster_6",
+      "category": "General News",
+      "article_count": 37,
+      "existing_label": "US Intervention in Venezuela",
+      "new_label": "US Intervention in Venezuela",
+      "match": true,
+      "status": "success"
+    },
+    {
+      "cluster_id": "7",
+      "cluster_key": "cluster_7",
+      "category": "General News",
+      "article_count": 7,
+      "existing_label": "Supreme Court Decision Delayed",
+      "new_label": "Supreme Court Ruling Delayed",
+      "match": false,
+      "status": "success"
+    },
+    {
+      "cluster_id": "8",
+      "cluster_key": "cluster_8",
+      "category": "General News",
+      "article_count": 14,
+      "existing_label": "Building A Safety Net",
+      "new_label": "Building Emergency Savings",
+      "match": false,
+      "status": "success"
+    },
+    {
+      "cluster_id": "9",
+      "cluster_key": "cluster_9",
+      "category": "General News",
+      "article_count": 5,
+      "existing_label": "Technology Stocks Soar Higher",
+      "new_label": "Technology Stocks Soar",
+      "match": false,
+      "status": "success"
+    }
+  ]
+}
