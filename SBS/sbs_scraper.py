@@ -3,7 +3,7 @@ import requests
 from newspaper import Article
 from datetime import datetime, timezone
 from bs4 import BeautifulSoup
-from constants import RSS, Categories
+from constants import RSS, Categories, Utils
 
 def get_sbs_articles(limit=None):
     RSS_URL = RSS.sbs_rss
@@ -11,6 +11,8 @@ def get_sbs_articles(limit=None):
     urls = [e.link for e in feed.entries][:limit]
 
     parsed_articles = []
+    failed_articles = []
+    n_unsuccesfull = 0
     for url in urls:
         try:
             # fetch html
@@ -51,10 +53,15 @@ def get_sbs_articles(limit=None):
                 "published_at": published_at,
                 "category": category
             }
+            for key,value in article_json.items():
+                if value==None:
+                    n_unsuccesfull+=1
+                    failed_articles.append(f"{key} missing in {url} \n")
+                    break
             parsed_articles.append(article_json)
-
+            
         except Exception as e:
-            print("Error in SBS scraper:", e)
+            failed_articles.append(f"Exception: {e} in:{url} \n")
             continue
-
+    Utils.failure_report(len(urls), n_unsuccesfull, "SBS",failed_articles)
     return parsed_articles

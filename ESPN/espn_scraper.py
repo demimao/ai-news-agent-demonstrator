@@ -22,7 +22,6 @@ def scrape_article(url):
     minute = int(publish_at[-1].split(':')[1].split(' ')[0])
     tz = publish_at[-1].split(':')[1].split(' ')[2]
     publish_date = Utils.to_iso8601(year, month, day, hour, minute,tz)
-    print(publish_date)
     content=""
     for p in paragraphs:
         content += p.text.strip()
