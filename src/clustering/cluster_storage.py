@@ -99,7 +99,7 @@ def load_clusters(
 
 def save_clusters(
     clusters: Dict[str, Dict[str, Any]],
-    clusters_file: Path = DEFAULT_CLUSTERS_FILE,
+    clusters_file: Optional[Path] = None,
     backup: bool = True,
 ) -> None:
     """
@@ -109,11 +109,13 @@ def save_clusters(
     ----------
     clusters : Dict[str, Dict[str, Any]]
         Dictionary mapping cluster_id -> cluster data.
-    clusters_file : Path
-        Path to clusters JSON file.
+    clusters_file : Optional[Path]
+        Path to clusters JSON file. Uses default if None.
     backup : bool
         Whether to create a backup before saving.
     """
+    if clusters_file is None:
+        clusters_file = DEFAULT_CLUSTERS_FILE
     ensure_storage_dir(clusters_file.parent)
     
     # Create backup if requested
@@ -125,7 +127,10 @@ def save_clusters(
             # Keep only last 5 backups
             backups = sorted(clusters_file.parent.glob(f"{clusters_file.stem}_backup_*.json"))
             for old_backup in backups[:-5]:
-                old_backup.unlink()
+                try:
+                    old_backup.unlink()
+                except (OSError, PermissionError) as unlink_error:
+                    print(f"[CLUSTER_STORAGE] Warning: Could not delete backup {old_backup}: {unlink_error}")
         except Exception as e:
             print(f"[CLUSTER_STORAGE] Warning: Could not create backup: {e}")
     

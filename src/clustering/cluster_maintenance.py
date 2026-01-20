@@ -37,7 +37,7 @@ from clustering.incremental_clustering import cosine_similarity
 
 def find_similar_clusters(
     similarity_threshold: float = 0.85,
-    clusters_file: Optional[str] = None,
+    clusters_file: Optional[Path] = None,
 ) -> List[Tuple[str, str, float]]:
     """
     Find pairs of similar clusters that could be merged.
@@ -46,7 +46,7 @@ def find_similar_clusters(
     ----------
     similarity_threshold : float, default 0.85
         Minimum similarity to consider clusters similar.
-    clusters_file : Optional[str]
+    clusters_file : Optional[Path]
         Path to clusters file (uses default if None).
     
     Returns
@@ -54,10 +54,8 @@ def find_similar_clusters(
     List[Tuple[str, str, float]]
         List of tuples: (cluster_id_1, cluster_id_2, similarity_score)
     """
-    from pathlib import Path
-    
     if clusters_file:
-        clusters = load_clusters(Path(clusters_file))
+        clusters = load_clusters(clusters_file)
     else:
         clusters = load_clusters()
     
@@ -90,7 +88,7 @@ def find_similar_clusters(
 def merge_clusters(
     cluster_id_1: str,
     cluster_id_2: str,
-    clusters_file: Optional[str] = None,
+    clusters_file: Optional[Path] = None,
     keep_cluster_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
@@ -102,7 +100,7 @@ def merge_clusters(
         ID of first cluster to merge.
     cluster_id_2 : str
         ID of second cluster to merge.
-    clusters_file : Optional[str]
+    clusters_file : Optional[Path]
         Path to clusters file (uses default if None).
     keep_cluster_id : Optional[str]
         Which cluster ID to keep (defaults to cluster_id_1).
@@ -112,10 +110,8 @@ def merge_clusters(
     Dict[str, Any]
         Merged cluster document.
     """
-    from pathlib import Path
-    
     if clusters_file:
-        clusters = load_clusters(Path(clusters_file))
+        clusters = load_clusters(clusters_file)
     else:
         clusters = load_clusters()
     
@@ -201,14 +197,14 @@ def merge_clusters(
     
     # Save updated clusters
     clusters[keep_cluster_id] = updated_cluster
-    save_clusters(clusters, Path(clusters_file) if clusters_file else None)
+    save_clusters(clusters, clusters_file)
     
     return updated_cluster
 
 
 def archive_stale_clusters(
     days_inactive: int = 30,
-    clusters_file: Optional[str] = None,
+    clusters_file: Optional[Path] = None,
 ) -> List[str]:
     """
     Archive clusters that haven't been updated in N days.
@@ -217,7 +213,7 @@ def archive_stale_clusters(
     ----------
     days_inactive : int, default 30
         Number of days of inactivity before archiving.
-    clusters_file : Optional[str]
+    clusters_file : Optional[Path]
         Path to clusters file (uses default if None).
     
     Returns
@@ -225,10 +221,8 @@ def archive_stale_clusters(
     List[str]
         List of archived cluster IDs.
     """
-    from pathlib import Path
-    
     if clusters_file:
-        clusters = load_clusters(Path(clusters_file))
+        clusters = load_clusters(clusters_file)
     else:
         clusters = load_clusters()
     
@@ -254,14 +248,14 @@ def archive_stale_clusters(
     
     # Save updated clusters
     if archived_ids:
-        save_clusters(clusters, Path(clusters_file) if clusters_file else None)
+        save_clusters(clusters, clusters_file)
     
     return archived_ids
 
 
 def cleanup_duplicate_clusters(
     similarity_threshold: float = 0.95,
-    clusters_file: Optional[str] = None,
+    clusters_file: Optional[Path] = None,
 ) -> List[Tuple[str, str]]:
     """
     Find and optionally merge duplicate clusters (very high similarity).
@@ -270,7 +264,7 @@ def cleanup_duplicate_clusters(
     ----------
     similarity_threshold : float, default 0.95
         Very high similarity threshold for duplicates.
-    clusters_file : Optional[str]
+    clusters_file : Optional[Path]
         Path to clusters file (uses default if None).
     
     Returns
@@ -289,7 +283,7 @@ def cleanup_duplicate_clusters(
     for cluster_id_1, cluster_id_2, similarity in similar_pairs:
         try:
             if clusters_file:
-                clusters = load_clusters(Path(clusters_file))
+                clusters = load_clusters(clusters_file)
             else:
                 clusters = load_clusters()
             

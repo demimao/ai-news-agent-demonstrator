@@ -158,79 +158,9 @@ class BatchRequest(BaseModel):
 
 
 # ------------------------------
-# Batch Summarization Endpoint
-# ------------------------------
-
-@app.post("/summarize_batch")
-def summarize_batch(payload: BatchRequest, response: Response):
-    """
-    Endpoint called by n8n every ~5 minutes.
-    Processes multiple articles → merged mega-summary.
-    """
-    
-    # Send immediate acknowledgment headers to keep connection alive
-    response.headers["X-Request-Id"] = payload.request_id
-    response.headers["X-Status"] = "processing"
-    response.headers["Connection"] = "keep-alive"
-
-    article_texts: List[str] = []
-
-    for art in payload.articles:
-        title_prefix = f"{art.title}. " if art.title else ""
-        body_text = art.body or ""
-        article_texts.append(title_prefix + body_text)
-
-    combined_text = "\n\n".join(article_texts)
-
-    backend = get_summarizer_backend()
-
-    # ---- Step 1: summarization ----
-    final_summary = backend.summarize(
-        text=combined_text,
-        language="en",
-    )
-
-    # ---- Step 2: optional style and format rewriting ----
-    if payload.writing_style or payload.output_format:
-        from llm_engine.tone_rewriter_llama import rewrite_summary
-        final_summary = rewrite_summary(
-            text=final_summary,
-            writing_style=payload.writing_style or "journalistic",
-            output_format=payload.output_format or "paragraph",
-            language="en",
-        )
-
-    # ---- Step 3: According to <source> summary ----
-    # acc_to_source_summary = _build_acc_to_source_summary(
-    #     articles=payload.articles,
-    #     full_summary=final_summary,
-    #     max_sentences=2,
-    #     top_k_sources=2,
-    # )
-
-    # ---- Step 4: discover model name ----
-    model_name = getattr(backend, "model_name", None)
-    if not model_name and hasattr(backend, "get_model_name"):
-        try:
-            model_name = backend.get_model_name()
-        except Exception:
-            model_name = "llm-backend"
-
-    # ---- Step 5: return response ----
-    return {
-        "request_id": payload.request_id,
-        "summary_type": "batch_summary",
-        "filters_used": payload.filters_used,
-        "article_count": len(payload.articles),
-        "model": model_name,
-        "language": "en",
-        "writing_style": payload.writing_style,
-        "output_format": payload.output_format,
-        "final_summary": final_summary,
-        # "summary_acc_to_source": acc_to_source_summary,
-        "processed_at": datetime.utcnow().isoformat(),
-    }
-
+# NOTE: /summarize_batch endpoint is now handled by summarize_batch_router
+# (see app.include_router(summarize_batch_router) above)
+# The duplicate endpoint that was here has been removed to avoid route conflicts.
 # ------------------------------
 # Tone Rewriting Endpoint (LLaMA)
 # ------------------------------

@@ -18,6 +18,7 @@ Design Notes
 """
 
 import numpy as np
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from clustering.cluster_storage import (
     load_clusters,
@@ -61,7 +62,7 @@ def match_to_existing_clusters(
     article_embedding: np.ndarray,
     similarity_threshold: float = 0.7,
     top_k: int = 5,
-    clusters_file: Optional[str] = None,
+    clusters_file: Optional[Path] = None,
 ) -> Tuple[Optional[str], List[Dict[str, Any]]]:
     """
     Match a new article embedding to existing clusters.
@@ -74,7 +75,7 @@ def match_to_existing_clusters(
         Minimum similarity score to assign article to cluster.
     top_k : int, default 5
         Number of top candidates to return.
-    clusters_file : Optional[str]
+    clusters_file : Optional[Path]
         Path to clusters file (uses default if None).
     
     Returns
@@ -85,11 +86,10 @@ def match_to_existing_clusters(
         - List of top-k candidates with similarity scores
     """
     from clustering.cluster_storage import DEFAULT_CLUSTERS_FILE
-    from pathlib import Path
     
     # Load clusters
     if clusters_file:
-        clusters = load_clusters(Path(clusters_file))
+        clusters = load_clusters(clusters_file)
     else:
         clusters = load_clusters()
     
@@ -137,7 +137,7 @@ def add_article_to_cluster(
     cluster_id: str,
     article_id: str,
     article_embedding: np.ndarray,
-    clusters_file: Optional[str] = None,
+    clusters_file: Optional[Path] = None,
     update_summary: bool = False,
 ) -> Dict[str, Any]:
     """
@@ -151,7 +151,7 @@ def add_article_to_cluster(
         ID of the article to add.
     article_embedding : np.ndarray
         Embedding vector of the article.
-    clusters_file : Optional[str]
+    clusters_file : Optional[Path]
         Path to clusters file (uses default if None).
     update_summary : bool
         Whether to trigger summary update (requires external call).
@@ -162,11 +162,10 @@ def add_article_to_cluster(
         Updated cluster document.
     """
     from clustering.cluster_storage import DEFAULT_CLUSTERS_FILE
-    from pathlib import Path
     
     # Load clusters
     if clusters_file:
-        clusters = load_clusters(Path(clusters_file))
+        clusters = load_clusters(clusters_file)
     else:
         clusters = load_clusters()
     
@@ -204,7 +203,7 @@ def add_article_to_cluster(
     
     # Save updated clusters
     clusters[cluster_id] = updated_cluster
-    save_clusters(clusters, Path(clusters_file) if clusters_file else None)
+    save_clusters(clusters, clusters_file)
     
     return updated_cluster
 
@@ -217,7 +216,7 @@ def create_new_cluster_from_articles(
     topic_label: Optional[str] = None,
     category: Optional[str] = None,
     keywords: Optional[Dict[str, List[str]]] = None,
-    clusters_file: Optional[str] = None,
+    clusters_file: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Create a new cluster from a list of articles.
@@ -238,7 +237,7 @@ def create_new_cluster_from_articles(
         Category label for the cluster.
     keywords : Optional[Dict[str, List[str]]]
         Keywords for the cluster.
-    clusters_file : Optional[str]
+    clusters_file : Optional[Path]
         Path to clusters file (uses default if None).
     
     Returns
@@ -249,9 +248,9 @@ def create_new_cluster_from_articles(
     from clustering.cluster_storage import (
         create_cluster,
         save_clusters,
+        load_clusters,
         DEFAULT_CLUSTERS_FILE,
     )
-    from pathlib import Path
     
     # Calculate centroid (average of all article embeddings)
     embeddings_list = [article_embeddings[aid] for aid in article_ids if aid in article_embeddings]
@@ -281,11 +280,11 @@ def create_new_cluster_from_articles(
     
     # Save cluster
     if clusters_file:
-        clusters = load_clusters(Path(clusters_file))
+        clusters = load_clusters(clusters_file)
     else:
         clusters = load_clusters()
     
     clusters[cluster["cluster_id"]] = cluster
-    save_clusters(clusters, Path(clusters_file) if clusters_file else None)
+    save_clusters(clusters, clusters_file)
     
     return cluster
