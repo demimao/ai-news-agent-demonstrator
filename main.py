@@ -4,6 +4,7 @@ from fastapi import FastAPI
 # from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
 # from Bild.bild_scraping import get_bild_articles 
 from FoxNews.foxnews_scraper import get_foxnews_articles
+from Bild.bild_scraping import get_bild_articles
 from YahooFinance.yahoofincance_scraper import get_yahoofinance_articles
 from ESPN.espn_scraper import get_espn_articles
 from GuardianSport.guardian_sport_scraper import get_guardiansport_articles
@@ -23,6 +24,7 @@ from JapanTimes.japantimes_scraper import get_japantimes_articles
 from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
 from JakartaPost.jakartapost_scraper import get_jakartapost_articles
 from TheNews.thenews_scraper import get_thenews_articles
+from Tagesspiegel.tagesspiegel_scraping import get_all_articles_content
 from Tass.tass_scraper import get_tass_articles
 from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
@@ -66,6 +68,11 @@ def health():
 # def chinadaily():
 # 	articles = get_chinadaily_articles(Static_values.chinadaily_url)
 # 	return articles
+
+@app.get("/bild")
+def bild():
+	articles = get_bild_articles()
+	return articles
 
 @app.get("/cnn")
 def cnn():
@@ -134,6 +141,10 @@ def scmp_politics():
 	articles = get_scmp_pol_articles()
 	return articles
 
+@app.get("/tagesspiegel")
+def tagesspiegel():
+	articles = get_all_articles_content()
+	return articles
 # date format is of type datetime, not of type string, thus cant be put in a json, TODO
 @app.get("/tass")
 def tass():
@@ -244,6 +255,7 @@ def generate_json():
 	articles += sbs_articles
 
 	# date format is of type datetime, not of type string, thus cant be put in a json, TODO
+
 	print("Tass")
 	tass_articles = get_tass_articles(limit = limit_amount)
 	articles += tass_articles

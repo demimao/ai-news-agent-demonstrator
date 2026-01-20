@@ -50,12 +50,12 @@ def get_guardian_articles(limit=None):     # ARTICLE AMOUNT LIMIT PER NEWSOUTLET
 				"published_at": published_at,
 				"category": category
 			}
-			for key,value in article_json.items():
-				if value==None:
-					n_unsuccesfull+=1
-					failed_articles.append(f"{key} missing in {url} \n")
-					break
-			results.append(article_json)
+			missing_fields = [key for key, value in article_json.items() if value is None]
+			if missing_fields:
+				n_unsuccesfull += 1
+				failed_articles.append(f"{missing_fields} missing in {url} \n")
+			else:
+				results.append(article_json)
 
 		except Exception as e:
 			failed_articles.append(f"Exception: {e} in:{url} \n")

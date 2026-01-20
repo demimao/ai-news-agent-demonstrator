@@ -48,12 +48,13 @@ def get_yahoonews_articles(limit=None):
 				"published_at": published_at,
 				"category": category
 			}
-			parsed_articles.append(article_json)
-			for key,value in article_json.items():
-				if value==None:
-					n_unsuccesfull+=1
-					failed_articles.append(f" {key} missing in {url} \n")
-					break
+			missing_fields = [key for key, value in article_json.items() if value is None]
+			if missing_fields:
+				n_unsuccesfull += 1
+				failed_articles.append(f"{missing_fields} missing in {url} \n")
+			else:
+				parsed_articles.append(article_json)
+				
 		except Exception as e:
 			print(f"Exception: {e} in:{url}")
 			n_unsuccesfull+=1

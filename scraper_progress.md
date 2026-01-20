@@ -8,6 +8,14 @@ Country: Australia
 - [ ] uses ISO-time
 - [x] has categories
 
+### Bild
+Language: German  
+Country: Germany
+- [ ] returns articles
+- [ ] uses current JSON-format
+- [ ] uses ISO-time
+- [ ] has categories
+
 ### China Daily
 Language: English  
 Country: China

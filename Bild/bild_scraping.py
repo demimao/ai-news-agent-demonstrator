@@ -1,9 +1,8 @@
 import requests
 import feedparser
-from newspaper import Article
 from bs4 import BeautifulSoup
-from datetime import date
-from constants import Article_object
+from datetime import datetime
+from constants import Article_object, Utils, RSS, Categories
 
 def scrape_bild_article(link):
     try:
@@ -12,7 +11,11 @@ def scrape_bild_article(link):
         paragraphs = soup.select("div.article-body p")
         publish_at = soup.find("time")
         if publish_at and 'datetime' in publish_at.attrs:
-            publish_at = publish_at['datetime'].split('T')[0]
+            publish_at = publish_at['datetime']
+            try: 
+                datetime.fromisoformat(publish_at.replace('Z', '+00:00'))
+            except ValueError:
+                return None,None,None
         else:
             publish_at=None
         content = ""
@@ -37,9 +40,11 @@ def check_bild_exclusiv(link):
     exclusiv = soup.find(True,class_='offer-module')
     return True if exclusiv else False
 
-def get_bild_articles(rss_link, limit=None):
-    links = fetch_article_links(rss_link)
+def get_bild_articles(limit=None):
+    links = fetch_article_links(RSS.bild_rss)
     articles = []
+    failed_articles = []
+    n_unsuccesfull = 0
     counter = 1
     for link in links:
         try:
@@ -47,17 +52,19 @@ def get_bild_articles(rss_link, limit=None):
                 return articles
             if not check_bild_exclusiv(link):
                 content,published_at,title = scrape_bild_article(link)
-                if len(content)<=1000:
-                    pass
+                id=link
+                category=Categories.get_category(link)
+                article = Article_object(id, "Bild", title, content, "de", published_at, category)
+                article_json = article.create_json_item()
+                missing_fields = [key for key, value in article_json.items() if value is None]
+                if missing_fields:
+                    n_unsuccesfull += 1
+                    failed_articles.append(f"{missing_fields} missing in {link} \n")
                 else:
-                    id=f'Bild-{published_at}-{counter}'
-                    category='?'
-                    article = Article_object(id, "Bild", title, content, "de", published_at, category)
-                    article = article.create_json_item()
-                    articles.append(article)
-                    counter+=1            
-            else:
-                pass
-        except:
-            pass
+                    articles.append(article_json)
+                counter += 1
+        except Exception as e:
+            n_unsuccesfull+=1
+            failed_articles.append(f"Exception: {e} in:{link} \n")
+    Utils.failure_report(len(links), n_unsuccesfull, "Bild",failed_articles)
     return articles

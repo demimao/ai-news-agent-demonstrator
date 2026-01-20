@@ -42,16 +42,14 @@ def get_telesur_articles(limit = None):
                 category = Categories.get_category(link)
                 article = Article_object(id, "Telesur", title, content, "en", publish_at, category)
                 article_json = article.create_json_item()
-                for key,value in article_json.items():
-                    if value==None:
-                        n_unsuccesfull+=1
-                        failed_articles.append(f"{key} missing in {link} \n")
-                        break
-                articles.append(article_json)
-                counter+=1
+                missing_fields = [key for key, value in article_json.items() if value is None]
+                if missing_fields:
+                    n_unsuccesfull += 1
+                    failed_articles.append(f"{missing_fields} missing in {link} \n")
+                else:
+                    articles.append(article_json)
         except Exception as e:
-            print(f"Exception: {e} in:{link}")
             n_unsuccesfull+=1
-            failed_articles.append(f"{link} \n")
+            failed_articles.append(f"Exception: {e} in:{link} \n")
     Utils.failure_report(len(links), n_unsuccesfull, "TeleSur",failed_articles)
     return articles

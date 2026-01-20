@@ -1,9 +1,9 @@
 import requests
 from bs4 import BeautifulSoup
-from datetime import date
+from datetime import datetime
 
 #local import
-from constants import Article_object, Static_values
+from constants import Article_object, Static_values, Utils, Categories
 
 def scrape_article(url):
     try:
@@ -50,6 +50,8 @@ def get_all_articles_content(limit = None):
     article_references = scrape_article_links()
     counter = 1
     articles = []
+    failed_articles = []
+    n_unsuccesfull = 0
     for link in article_references:
         try:
             if limit and counter>limit:
@@ -57,16 +59,20 @@ def get_all_articles_content(limit = None):
             link = outlet+link
             if not check_article_existence(link):
                 content,published_at,title = scrape_article(link)
-                category="german news"
-                id=f'Tagesspiegel-{published_at}-{counter}'
+                category=Categories.get_category(link)
+                id=link
                 article = Article_object(id, "Tagesspiegel", title, content, "de", published_at, category)
-                article = article.create_json_item()
-                articles.append(article)
-                counter+=1
-            else:
-                pass
-        except requests.exceptions.ConnectionError:
-            return articles
+                article_json = article.create_json_item()
+                missing_fields = [key for key, value in article_json.items() if value is None]
+                if missing_fields:
+                    n_unsuccesfull += 1
+                    failed_articles.append(f"{missing_fields} missing in {link} \n")
+                else:
+                    articles.append(article_json)
+        except Exception as e:
+            print(f"Exception: {e} in:{link}")
+            n_unsuccesfull+=1
+            failed_articles.append(f"Exception: {e} in:{link} \n")
+    Utils.failure_report(len(article_references), n_unsuccesfull, "Tagesspiegel",failed_articles)
     return articles
-
 
