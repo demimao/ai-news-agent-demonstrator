@@ -790,3 +790,14 @@ Exception: 'NoneType' object is not callable in:https://www.welt.de/vermischtes/
 Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f1b22a4073dd2f97f8fbf/donald-trumps-friedensrat-staaten-sollen-milliarden-gebuehr-zahlen-us-praesident-droht-macron-nach-absage-mit-200-prozent-zoellen.html 
 ###### Scrape Report for Spiegel at 2026-01-20 15:09:51.713152 #####
 Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 15:13:34.045129 #####
+Incomplete article crawls: 6 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/politik/deutschland/nach-beleidigung-von-markus-soeder-gruenenchef-banaszak-rueffelt-den-parteinachwuchs-a-38d314ab-f5c6-406a-beaf-9face27e1c45#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/ausland/syrien-welches-spiel-die-maechtigste-kurden-miliz-in-syrien-treibt-a-b8374704-6695-4498-9c83-9f46f0c9a3c0#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/kultur/literatur/leila-slimanis-neuer-roman-trag-das-feuer-weiter-die-suche-nach-dem-eigenen-leben-a-25302040-b31e-490e-b35f-52d30c4ec0d9#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/karriere/finanzen-fuer-freiberufler-altersvorsorge-durch-riskante-kryptowetten-a-71eb71ed-5c58-4a9c-80d7-c6b00df8d08a#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/ausland/donald-trump-ein-jahr-nach-amtsantritt-das-denken-die-amerikaner-ueber-seine-politik-a-b9f256c6-e465-4aa0-a168-8e371eacd5c4#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/kultur/valentino-garavani-rot-war-seine-farbe-nachruf-a-ba70a352-f49d-4d8d-bf25-a22a5a8d2f08#ref=rss 
+###### Scrape Report for Spiegel at 2026-01-20 15:13:49.200735 #####
+Incomplete article crawls: 0 

@@ -37,8 +37,8 @@ class RSS():
 	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
 	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
 	sbs_rss = "https://www.sbs.com.au/news/feed"
+	spiegel_rss = "https://www.spiegel.de/schlagzeilen/index.rss"
 	welt_rss = "https://www.welt.de/feeds/topnews.rss"
-	faz_rss = "https://www.faz.net/rss/aktuell/"
 	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():
