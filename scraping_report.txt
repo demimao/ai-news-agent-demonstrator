@@ -21,3 +21,772 @@ Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retri
 Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x10844b9d0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel 
 Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x10d619310>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku 
 Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x10d6196d0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon 
+###### Scrape Report for ESPN at 2026-01-20 14:07:35.324019 #####
+Incomplete article crawls: 5 
+Failed articles: 
+['published_at'] missing in https://www.espn.com/nfl/story/_/id/47667622/sources-titans-finalizing-deal-make-robert-saleh-coach 
+['published_at'] missing in https://www.espn.com/nba/story/_/id/47667747/warriors-jimmy-butler-helped-knee-injury-vs-heat 
+['published_at'] missing in https://www.espn.com/nfl/story/_/id/47660627/why-did-bills-fire-coach-sean-mcdermott-next 
+['published_at'] missing in https://www.espn.com/womens-college-basketball/story/_/id/47660868/ap-women-college-basketball-2025-2026-top-25-poll-reaction-week-12 
+['published_at'] missing in https://www.espn.com/nfl/story/_/id/47646418/denver-broncos-bo-nix-ankle-injury-questions-super-bowl-prospects-long-term-outlook 
+###### Scrape Report for Tagesspiegel at 2026-01-20 14:11:37.546336 #####
+Incomplete article crawls: 7 
+Failed articles: 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/37JlxTdOxDpxBZCfYzXJyp (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1087c0b90>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/37JlxTdOxDpxBZCfYzXJyp 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/2IqQ9EZFbEaDGyX8p0eTtD (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1087c3610>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/2IqQ9EZFbEaDGyX8p0eTtD 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/Kxi9Mayj9JoZprFkHt4ik (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1087c2350>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/Kxi9Mayj9JoZprFkHt4ik 
+['published_at'] missing in https://tagesspiegel.de/schnell-sein-lohnt-sich-tagesspiegel-plus-fur-nur-1-euro-bis-zum-28-februar-lesen-15041498.html 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1087c2d50>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x10da24cd0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x10da24f50>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon 
+###### Scrape Report for Tagesspiegel at 2026-01-20 14:13:05.823088 #####
+Incomplete article crawls: 8 
+Failed articles: 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/37JlxTdOxDpxBZCfYzXJyp (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1085ef4d0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/37JlxTdOxDpxBZCfYzXJyp 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/2IqQ9EZFbEaDGyX8p0eTtD (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1085efc50>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/2IqQ9EZFbEaDGyX8p0eTtD 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/Kxi9Mayj9JoZprFkHt4ik (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x108640a50>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/Kxi9Mayj9JoZprFkHt4ik 
+['published_at'] missing in https://tagesspiegel.de/schnell-sein-lohnt-sich-tagesspiegel-plus-fur-nur-1-euro-bis-zum-28-februar-lesen-15041498.html 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1085ef110>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x108640a50>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1086402d0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon 
+Exception: HTTPSConnectionPool(host='www.tagesspiegel.de', port=443): Read timed out. in:https://tagesspiegel.de/sport/kein-neues-wunder-in-melbourne-eva-lys-bei-australian-open-in-runde-eins-ausgeschieden-15157487.html 
+###### Scrape Report for Tagesspiegel at 2026-01-20 14:13:24.517436 #####
+Incomplete article crawls: 7 
+Failed articles: 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/37JlxTdOxDpxBZCfYzXJyp (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1085ef9d0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/37JlxTdOxDpxBZCfYzXJyp 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/2IqQ9EZFbEaDGyX8p0eTtD (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x108643b10>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/2IqQ9EZFbEaDGyX8p0eTtD 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /checkpoint.tagesspiegel.de/langmeldung/Kxi9Mayj9JoZprFkHt4ik (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1086416d0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://checkpoint.tagesspiegel.de/langmeldung/Kxi9Mayj9JoZprFkHt4ik 
+['published_at'] missing in https://tagesspiegel.de/schnell-sein-lohnt-sich-tagesspiegel-plus-fur-nur-1-euro-bis-zum-28-februar-lesen-15041498.html 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1085ef610>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://begriffel.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Begriffel 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x1086416d0>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://sudoku.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Sudoku 
+Exception: HTTPSConnectionPool(host='tagesspiegel.dehttps', port=443): Max retries exceeded with url: /wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon (Caused by NameResolutionError("<urllib3.connection.HTTPSConnection object at 0x108640a50>: Failed to resolve 'tagesspiegel.dehttps' ([Errno 8] nodename nor servname provided, or not known)")) in:https://tagesspiegel.dehttps://wortagon.tagesspiegel.de/?utm_source=tagesspiegel.de&utm_campaign=products&utm_medium=homepage-teaser&utm_term=Wortagon 
+###### Scrape Report for Spiegel at 2026-01-20 14:17:00.830446 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:17:33.340820 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:18:15.056033 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:19:02.450307 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:20:24.602986 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:21:42.530042 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:22:29.820605 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:25:52.443868 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:26:17.289825 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:28:38.299814 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:28:48.273989 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:29:12.558437 #####
+Incomplete article crawls: 6 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/kultur/literatur/leila-slimanis-neuer-roman-trag-das-feuer-weiter-die-suche-nach-dem-eigenen-leben-a-25302040-b31e-490e-b35f-52d30c4ec0d9#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/karriere/finanzen-fuer-freiberufler-altersvorsorge-durch-riskante-kryptowetten-a-71eb71ed-5c58-4a9c-80d7-c6b00df8d08a#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/ausland/donald-trump-ein-jahr-nach-amtsantritt-das-denken-die-amerikaner-ueber-seine-politik-a-b9f256c6-e465-4aa0-a168-8e371eacd5c4#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/kultur/valentino-garavani-rot-war-seine-farbe-nachruf-a-ba70a352-f49d-4d8d-bf25-a22a5a8d2f08#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/ausland/donald-trump-die-neue-wirklichkeit-des-us-praesidenten-und-wie-man-sie-durchbricht-a-0a28ff75-fb91-47eb-9414-b40ca0a159c9#ref=rss 
+['title', 'body', 'published_at'] missing in https://www.spiegel.de/ausland/zugunglueck-in-spanien-zum-bremsen-blieben-nur-20-sekunden-a-8f945d82-78cd-42eb-a1f2-1934e7145da1#ref=rss 
+###### Scrape Report for Spiegel at 2026-01-20 14:34:48.041249 #####
+Incomplete article crawls: 74 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/leserbefragung-helfen-sie-uns-faz-net-noch-besser-zu-machen-18744513.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/bonobo-nachwuchs-im-frankfurter-zoo-aktuelle-nachrichten-aus-frankfurt-hessen-faz-19735361.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/frankfurt/frittenwerk-hat-kanadas-nationalgericht-poutine-nach-deutschland-gebracht-accg-200447829.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/ezb-zinspolitik-goldmann-sachs-erwartet-keine-zinsaenderung-in-den-kommenden-jahren-accg-110820485.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:35:14.801886 #####
+Incomplete article crawls: 73 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/worauf-es-beim-kuendigen-ohne-neuen-job-ankommt-accg-110820171.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/berlinale-mit-isabelle-huppert-juliette-binoche-und-sandra-hueller-accg-110822212.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/hamnet-begegnung-mit-regisseurin-chloe-zhao-110819592.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:35:36.198511 #####
+Incomplete article crawls: 75 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/leserbefragung-helfen-sie-uns-faz-net-noch-besser-zu-machen-18744513.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/berlinale-mit-isabelle-huppert-juliette-binoche-und-sandra-hueller-accg-110822212.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/hamnet-begegnung-mit-regisseurin-chloe-zhao-110819592.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/worauf-es-beim-kuendigen-ohne-neuen-job-ankommt-accg-110820171.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/ezb-zinspolitik-goldmann-sachs-erwartet-keine-zinsaenderung-in-den-kommenden-jahren-accg-110820485.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:36:02.994130 #####
+Incomplete article crawls: 74 
+Failed articles: 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/worauf-es-beim-kuendigen-ohne-neuen-job-ankommt-accg-110820171.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/berlinale-mit-isabelle-huppert-juliette-binoche-und-sandra-hueller-accg-110822212.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/hamnet-begegnung-mit-regisseurin-chloe-zhao-110819592.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/ezb-zinspolitik-goldmann-sachs-erwartet-keine-zinsaenderung-in-den-kommenden-jahren-accg-110820485.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: list index out of range in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: list index out of range in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:37:26.598550 #####
+Incomplete article crawls: 73 
+Failed articles: 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/worauf-es-beim-kuendigen-ohne-neuen-job-ankommt-accg-110820171.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/berlinale-mit-isabelle-huppert-juliette-binoche-und-sandra-hueller-accg-110822212.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/hamnet-begegnung-mit-regisseurin-chloe-zhao-110819592.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: cannot unpack non-iterable NoneType object in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:38:58.055165 #####
+Incomplete article crawls: 73 
+Failed articles: 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/worauf-es-beim-kuendigen-ohne-neuen-job-ankommt-accg-110820171.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/berlinale-mit-isabelle-huppert-juliette-binoche-und-sandra-hueller-accg-110822212.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/hamnet-begegnung-mit-regisseurin-chloe-zhao-110819592.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: list index out of range in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: list index out of range in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:39:19.374531 #####
+Incomplete article crawls: 73 
+Failed articles: 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/worauf-es-beim-kuendigen-ohne-neuen-job-ankommt-accg-110820171.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/berlinale-mit-isabelle-huppert-juliette-binoche-und-sandra-hueller-accg-110822212.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/hamnet-begegnung-mit-regisseurin-chloe-zhao-110819592.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: list index out of range in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: list index out of range in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: list index out of range in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:40:51.235552 #####
+Incomplete article crawls: 73 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/kolumnen/schlaflos/eltern-allein-zu-haus-was-macht-man-wenn-die-kinder-bei-oma-und-opa-sind-accg-200454111.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/worauf-es-beim-kuendigen-ohne-neuen-job-ankommt-accg-110820171.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/technik-motor/rueckkehr-zum-verbrenner-nachbrenner-110821278.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/photovoltaik-braucht-keinen-zwang-110815705.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/buecher/kinderbuch/kinderbuch-wie-lieben-sich-eigentlich-seepferdchen-110821879.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/ohne-partei-zum-sieg-warum-unabhaengigkeit-kein-gewinn-fuer-die-demokratie-ist-200452992.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/die-erbschaftsteuer-erfuellt-ihren-zweck-nicht-110819120.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/debatten/groenland-wie-sich-die-eu-gegen-trump-wehren-kann-110821714.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/inland/baetzings-rueckzug-die-luecke-ist-nicht-gross-110821871.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/ausland/unterwerfung-der-kurden-scharaas-diktat-in-syrien-110821780.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/usa-unter-trump/europa-und-groenland-wie-trump-europas-schwaechen-ausnutzt-110821795.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/sport/fussball/premier-league-oliver-glasner-erdreistet-sich-zu-hinterfragen-110821206.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/sport/fussball/bundesliga/wolfsburger-profi-vavro-nach-dem-schlag-wie-vor-dem-schlag-110821262.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/gesellschaft/smalltalk/brooklyn-beckham-rechnet-mit-seiner-familie-ab-accg-200456194.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/ausland/nordsyrien-is-terrorristen-entkommen-aus-gefaengnis-accg-200456297.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/berlinale-mit-isabelle-huppert-juliette-binoche-und-sandra-hueller-accg-110822212.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-worum-gehts-im-beckham-familienzoff-faz-accg-200456442.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/ki-revolution-google-legende-eric-schmidt-warnt-europa-accg-200456247.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/vom-taunus-nach-davos-mit-einer-idee-aus-groenland-im-gepaeck-accg-200453833.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/global-ceo-outlook-von-pwc-vielen-managern-fehlt-das-vertrauen-accg-200455494.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/medien-und-film/kino/hamnet-begegnung-mit-regisseurin-chloe-zhao-110819592.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/sport/fussball-wm/donald-trump-vor-fussball-wm-2026-so-wird-das-turnier-glosse-accg-110819934.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/was-hilft-wirklich-bei-migraene-accg-110820339.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/leib-seele/dry-january-was-sich-veraendert-wenn-man-keinen-alkohol-mehr-trinkt-accg-110820442.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/gesellschaft/kriminalitaet/sparkasse-gelsenkirchen-einbrecher-verfuegten-ueber-detaillierte-insiderinformationen-accg-110821365.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/vater-werden-als-ue50-erektion-ist-im-prinzip-das-spiegelbild-der-maennlichen-gesundheit-accg-110820047.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/streit-um-groenland-ein-erpressungsversuch-mit-folgen-110821409.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/inland/deutsche-vollkasko-mentalitaet-die-republik-der-haeschen-110820131.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/donald-trump-wohin-seine-narzisstische-selbstsicherheit-fuehren-kann-accg-110821209.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vorsorge/so-schuetzen-sie-ihr-vermoegen-fuer-den-fall-einer-scheidung-accg-110820578.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/fresenius-chef-michael-sen-fordert-souveraene-medikamentenproduktion-in-europa-accg-110821232.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/politik/inland/so-geht-deutschland-auf-die-suche-nach-bodenschaetzen-110816807.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/rutz-in-berlin-350-euro-fuers-menue-und-dann-kein-trinkgeld-110815427.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/unternehmen/toennies-imperium-schliesst-die-ehemals-groesste-fleisch-und-wurstfabrik-in-ostdeutschland-accg-110821216.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/karriere-hochschule/hoersaal/zukunftsforscher-warnt-den-studenten-fehlt-es-an-fundamentalen-faehigkeiten-accg-110762739.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+Exception: 'NoneType' object has no attribute 'get_text' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:42:08.833215 #####
+Incomplete article crawls: 9 
+Failed articles: 
+Exception: 0 in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: 0 in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: 0 in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: 0 in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: 0 in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:52:43.611883 #####
+Incomplete article crawls: 9 
+Failed articles: 
+Exception: 0 in:https://www.faz.net/aktuell/politik/inland/deutschunterricht-lehrer-trauen-schuelern-nichts-mehr-zu-110821988.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/inland/anzahl-der-schueler-mit-einwanderungsgeschichte-ist-gestiegen-was-dahinter-steckt-accg-200456105.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/usa-unter-trump/liveblog-usa-unter-trump-von-der-leyen-plaediert-beim-wef-in-davos-fuer-gemeinsame-groenland-loesung-faz-19444916.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/ausland/g-7-treffen-zu-groenland-syrien-und-iran-wie-donald-trump-die-initiative-von-emmanuel-macron-sprengte-accg-200455606.html 
+Exception: 0 in:https://www.faz.net/aktuell/politik/usa-unter-trump/abstiegsaengste-noch-ist-europa-nicht-verloren-accg-110821300.html 
+Exception: 0 in:https://www.faz.net/aktuell/gesellschaft/ungluecke/zugunglueck-in-spanien-ist-ein-schaden-an-den-schienen-grund-fuer-den-unfall-accg-200456033.html 
+Exception: 0 in:https://www.faz.net/aktuell/wirtschaft/unternehmen/elon-musk-gegen-michael-o-leary-streit-um-starlink-internet-fuer-ryanair-accg-200456391.html 
+Exception: 0 in:https://www.faz.net/aktuell/stil/mode-design/trauer-um-valentino-accg-200456094.html 
+Exception: 0 in:https://www.faz.net/aktuell/rhein-main/frankfurt/antisemitismus-in-der-afd-das-sind-keine-einzelfaelle-accg-200455719.html 
+###### Scrape Report for Spiegel at 2026-01-20 14:52:48.567463 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:54:17.996423 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:57:03.158787 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:58:14.009431 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:58:36.399050 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 14:59:25.375149 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 15:00:26.671348 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 15:01:23.313266 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-20 15:03:24.867621 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object is not subscriptable in:https://www.welt.de/politik/ausland/article696f74dee3480c9b6abc7ce7/sms-leaks-und-groenland-flaggen-nach-provokations-feuerwerk-von-trump-eu-staatenlenker-teilen-gegen-us-praesidenten-aus.html 
+Exception: 'NoneType' object is not subscriptable in:https://www.welt.de/politik/ausland/article69673887733b8ea321018356/ukraine-krieg-selenskyj-knuepft-davos-besuch-an-bedingungen-lawrow-erhebt-neue-vorwuerfe-gegen-die-usa-liveticker.html 
+Exception: 'NoneType' object is not subscriptable in:https://www.welt.de/iconist/news/article696f56f4a4073dd2f97f9478/wetten-dass-die-kaulitz-brueder-bedeuten-die-kapitulation-der-zdf-unterhaltung.html 
+Exception: 'NoneType' object is not subscriptable in:https://www.welt.de/politik/ausland/article696f4f74a4073dd2f97f93ca/indischer-ozean-streit-um-militaerbasis-auf-inselgruppe-trump-wirft-london-akt-grosser-dummheit-vor.html 
+Exception: 'NoneType' object is not subscriptable in:https://www.welt.de/vermischtes/article696f5cd8ba7d3e3e33b9d38e/tarif-streit-massive-verkehrsprobleme-warnstreik-im-oeffentlichen-dienst-legt-bundesweit-strassenverkehr-lahm.html 
+Exception: 'NoneType' object is not subscriptable in:https://www.welt.de/politik/ausland/article696f1b22a4073dd2f97f8fbf/donald-trumps-friedensrat-staaten-sollen-milliarden-gebuehr-zahlen-us-praesident-droht-macron-nach-absage-mit-200-prozent-zoellen.html 
+###### Scrape Report for Spiegel at 2026-01-20 15:08:36.227892 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f74dee3480c9b6abc7ce7/sms-leaks-und-groenland-flaggen-nach-provokations-feuerwerk-von-trump-eu-staatenlenker-teilen-gegen-us-praesidenten-aus.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article69673887733b8ea321018356/ukraine-krieg-selenskyj-knuepft-davos-besuch-an-bedingungen-lawrow-erhebt-neue-vorwuerfe-gegen-die-usa-liveticker.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/iconist/news/article696f56f4a4073dd2f97f9478/wetten-dass-die-kaulitz-brueder-bedeuten-die-kapitulation-der-zdf-unterhaltung.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f4f74a4073dd2f97f93ca/indischer-ozean-streit-um-militaerbasis-auf-inselgruppe-trump-wirft-london-akt-grosser-dummheit-vor.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/vermischtes/article696f5cd8ba7d3e3e33b9d38e/tarif-streit-massive-verkehrsprobleme-warnstreik-im-oeffentlichen-dienst-legt-bundesweit-strassenverkehr-lahm.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f1b22a4073dd2f97f8fbf/donald-trumps-friedensrat-staaten-sollen-milliarden-gebuehr-zahlen-us-praesident-droht-macron-nach-absage-mit-200-prozent-zoellen.html 
+###### Scrape Report for Spiegel at 2026-01-20 15:08:47.309391 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f74dee3480c9b6abc7ce7/sms-leaks-und-groenland-flaggen-nach-provokations-feuerwerk-von-trump-eu-staatenlenker-teilen-gegen-us-praesidenten-aus.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article69673887733b8ea321018356/ukraine-krieg-selenskyj-knuepft-davos-besuch-an-bedingungen-lawrow-erhebt-neue-vorwuerfe-gegen-die-usa-liveticker.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/iconist/news/article696f56f4a4073dd2f97f9478/wetten-dass-die-kaulitz-brueder-bedeuten-die-kapitulation-der-zdf-unterhaltung.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f4f74a4073dd2f97f93ca/indischer-ozean-streit-um-militaerbasis-auf-inselgruppe-trump-wirft-london-akt-grosser-dummheit-vor.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/vermischtes/article696f5cd8ba7d3e3e33b9d38e/tarif-streit-massive-verkehrsprobleme-warnstreik-im-oeffentlichen-dienst-legt-bundesweit-strassenverkehr-lahm.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f1b22a4073dd2f97f8fbf/donald-trumps-friedensrat-staaten-sollen-milliarden-gebuehr-zahlen-us-praesident-droht-macron-nach-absage-mit-200-prozent-zoellen.html 
+###### Scrape Report for Spiegel at 2026-01-20 15:08:59.540483 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f74dee3480c9b6abc7ce7/sms-leaks-und-groenland-flaggen-nach-provokations-feuerwerk-von-trump-eu-staatenlenker-teilen-gegen-us-praesidenten-aus.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article69673887733b8ea321018356/ukraine-krieg-selenskyj-knuepft-davos-besuch-an-bedingungen-lawrow-erhebt-neue-vorwuerfe-gegen-die-usa-liveticker.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/iconist/news/article696f56f4a4073dd2f97f9478/wetten-dass-die-kaulitz-brueder-bedeuten-die-kapitulation-der-zdf-unterhaltung.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f4f74a4073dd2f97f93ca/indischer-ozean-streit-um-militaerbasis-auf-inselgruppe-trump-wirft-london-akt-grosser-dummheit-vor.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/vermischtes/article696f5cd8ba7d3e3e33b9d38e/tarif-streit-massive-verkehrsprobleme-warnstreik-im-oeffentlichen-dienst-legt-bundesweit-strassenverkehr-lahm.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f1b22a4073dd2f97f8fbf/donald-trumps-friedensrat-staaten-sollen-milliarden-gebuehr-zahlen-us-praesident-droht-macron-nach-absage-mit-200-prozent-zoellen.html 
+###### Scrape Report for Spiegel at 2026-01-20 15:09:31.735621 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f74dee3480c9b6abc7ce7/sms-leaks-und-groenland-flaggen-nach-provokations-feuerwerk-von-trump-eu-staatenlenker-teilen-gegen-us-praesidenten-aus.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article69673887733b8ea321018356/ukraine-krieg-selenskyj-knuepft-davos-besuch-an-bedingungen-lawrow-erhebt-neue-vorwuerfe-gegen-die-usa-liveticker.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/iconist/news/article696f56f4a4073dd2f97f9478/wetten-dass-die-kaulitz-brueder-bedeuten-die-kapitulation-der-zdf-unterhaltung.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f4f74a4073dd2f97f93ca/indischer-ozean-streit-um-militaerbasis-auf-inselgruppe-trump-wirft-london-akt-grosser-dummheit-vor.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/vermischtes/article696f5cd8ba7d3e3e33b9d38e/tarif-streit-massive-verkehrsprobleme-warnstreik-im-oeffentlichen-dienst-legt-bundesweit-strassenverkehr-lahm.html 
+Exception: 'NoneType' object is not callable in:https://www.welt.de/politik/ausland/article696f1b22a4073dd2f97f8fbf/donald-trumps-friedensrat-staaten-sollen-milliarden-gebuehr-zahlen-us-praesident-droht-macron-nach-absage-mit-200-prozent-zoellen.html 
+###### Scrape Report for Spiegel at 2026-01-20 15:09:51.713152 #####
+Incomplete article crawls: 0 

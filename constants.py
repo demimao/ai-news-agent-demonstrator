@@ -37,7 +37,8 @@ class RSS():
 	chinadaily_rss = "http://www.chinadaily.com.cn/rss/world_rss.xml"
 	japantimes_rss = "https://www.japantimes.co.jp/feed/topstories/"
 	sbs_rss = "https://www.sbs.com.au/news/feed"
-
+	welt_rss = "https://www.welt.de/feeds/topnews.rss"
+	faz_rss = "https://www.faz.net/rss/aktuell/"
 	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():
@@ -76,6 +77,7 @@ class Categories():
 
 class Static_values():
 	tagesspiegel_data_privacy ="Empfohlener redaktioneller InhaltAn dieser Stelle finden Sie einen von unseren Redakteuren ausgew\u00e4hlten, externen Inhalt, der den Artikel f\u00fcr Sie mit zus\u00e4tzlichen Informationen anreichert. Sie k\u00f6nnen sich hier den externen Inhalt mit einem Klick anzeigen lassen oder wieder ausblenden.Ich bin damit einverstanden, dass mir der externe Inhalt angezeigt wird. Damit k\u00f6nnen personenbezogene Daten an Drittplattformen \u00fcbermittelt werden.  Mehr Informationen dazu erhalten Sie in den Datenschutz-Einstellungen. Diese finden Sie ganz unten auf unserer Seite im Footer, sodass Sie Ihre Einstellungen jederzeit verwalten oder widerrufen k\u00f6nnen."
+	spiegel_paywall = "Diesen Artikel weiterlesen mit SPIEGEL+Sie haben bereits ein Digital-Abo?Zum LoginSPIEGEL plusNur für Neukunden€ 1,– für 4 Wochendanach € 5,99 pro WocheFreier Zugriff auf alle S+-Artikel auf SPIEGEL.de und in der AppWöchentlich die digitale Ausgabe des SPIEGEL inkl. E-Paper (PDF), Digital-Archiv und S+-NewsletterJederzeit kündigenJetzt abonnierenSPIEGEL plus52 Wochen 25 % sparen€ 4,49 pro Woche für 52 Wochendanach € 5,99 pro WocheFreier Zugriff auf alle S+-Artikel auf SPIEGEL.de und in der AppWöchentlich die digitale Ausgabe des SPIEGEL inkl. E-Paper (PDF), Digital-Archiv und S+-Newsletter52 Wochen rabattierte LaufzeitJetzt abonnierenSie haben bereits ein Print-Abo?Hier rabattiert Digital-Zugang bestellenJetzt Artikel freischalten:Sie haben bereits ein Digital-Abo?Zum LoginSPIEGEL plusMonatsabo Preis wird geladen...Zugang zu allen Artikeln in der App und auf SPIEGEL.deWöchentliche Ausgabe des SPIEGEL als E-PaperJederzeit kündbarJetzt abonnierenSPIEGEL plus20 % sparenJahresabo Preis wird geladenZugang zu allen Artikeln in der App und auf SPIEGEL.deWöchentliche Ausgabe des SPIEGEL als E-PaperJederzeit kündbarJetzt abonniereniTunes-Abo wiederherstellenSPIEGEL+ wird über Ihren iTunes-Account abgewickelt und mit Kaufbestätigung bezahlt. 24 Stunden vor Ablauf verlängert sich das Abo automatisch umeinen Monat zum Preis von zurzeit¤ein Jahr zum Preis von zurzeit¤. In den Einstellungen Ihres iTunes-Accounts können Sie das Abo jederzeit kündigen. Um SPIEGEL+ außerhalb\ndieser App zu nutzen, müssen Sie das Abo direkt nach dem Kauf mit einem SPIEGEL-ID-Konto verknüpfen. Mit dem Kauf akzeptieren Sie unsereAllgemeinen GeschäftsbedingungenundDatenschutzerklärung."
 	foxnews_unrelevant_content = ["CLICK HERE TO DOWNLOAD THE FOX NEWS APP",]
 	encoding_artifacts = {
 		'â€s':"'",

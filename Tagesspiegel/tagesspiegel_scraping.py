@@ -1,7 +1,5 @@
 import requests
 from bs4 import BeautifulSoup
-from datetime import datetime
-
 #local import
 from constants import Article_object, Static_values, Utils, Categories
 

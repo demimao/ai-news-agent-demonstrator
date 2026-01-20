@@ -30,6 +30,8 @@ from YahooNews.yahoonews_scraper import get_yahoonews_articles
 from TimesOfIndia.timesofindia_scraper import get_timesofindia_articles
 from TheNews.thenews_scraper import get_thenews_articles
 from SBS.sbs_scraper import get_sbs_articles
+from Spiegel.spiegel_scraper import get_spiegel_articles
+from Welt.welt_scraper import get_welt_articles
 from constants import RSS, Static_values
 
 
@@ -84,6 +86,11 @@ def espn():
 	articles = get_espn_articles()
 	return articles
 
+@app.get("/welt")
+def faz():
+	articles = get_welt_articles()
+	return articles
+
 @app.get("/foxnews")
 def foxnews():
 	articles = get_foxnews_articles()
@@ -129,6 +136,11 @@ def nbc():
 @app.get("/sbs")
 def sbs():
 	articles = get_sbs_articles()
+	return articles
+
+@app.get("/spiegel")
+def spiegel():
+	articles = get_spiegel_articles()
 	return articles
 
 @app.get("/southchinamorningpost/economics")
