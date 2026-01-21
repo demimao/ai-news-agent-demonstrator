@@ -11,10 +11,10 @@ Country: Australia
 ### Bild
 Language: German  
 Country: Germany
-- [ ] returns articles
-- [ ] uses current JSON-format
-- [ ] uses ISO-time
-- [ ] has categories
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [] has categories
 
 ### China Daily
 Language: English  
@@ -113,6 +113,14 @@ Country: Australia
 - [x] uses ISO-time
 - [ ] has categories
 
+### Spiegel
+Language: Germman  
+Country: Germany 
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [x] has categories
+
 ### South China Morning Post (economics)
 Language: English  
 Country: China
@@ -128,6 +136,14 @@ Country: China
 - [x] uses current JSON-format
 - [x] uses ISO-time
 - [x] has categories
+
+### Tagesspiegel
+Language: German  
+Country: Germany
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [] has categories
 
 ### Tass
 Language: English  
@@ -156,6 +172,14 @@ Country: Pakistan
 ### The Times of India
 Language: English  
 Country: India
+- [x] returns articles
+- [x] uses current JSON-format
+- [x] uses ISO-time
+- [x] has categories
+
+### Welt
+Language: German  
+Country: Germany
 - [x] returns articles
 - [x] uses current JSON-format
 - [x] uses ISO-time

@@ -98,7 +98,7 @@ def foxnews():
 
 @app.get("/goal")
 def goal():
-	articles = get_goal_articles(Static_values.goal_url)
+	articles = get_goal_articles()
 	return articles
 
 @app.get("/guardian")

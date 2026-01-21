@@ -1,10 +1,9 @@
 import requests
 from bs4 import BeautifulSoup
-from Bild.bild_scraping import fetch_article_links
 from constants import Article_object, Static_values, RSS, Utils
 from datetime import datetime,timezone
 
-def scrape_article(url):
+def scrape_guardian_sport_article(url):
     dom = requests.get(url)
     soup = BeautifulSoup(dom.text,"html.parser")
     maincontent = soup.find("div", id="maincontent")
@@ -27,35 +26,8 @@ def scrape_article(url):
     return content,title, publish_date
 
 def get_guardiansport_articles(limit = None):
-    links = fetch_article_links(RSS.guardiansport_rss)
-    articles = []
-    counter = 1
-    failed_articles = []
-    n_unsuccesfull = 0
-    for link in links:
-        try:
-            if limit and counter>limit:
-                return articles
-            content, title, publish_at = scrape_article(link)
-            if content:
-                article_json = {
-                    "url": link,
-                    "title": title,
-                    "body": content,
-                    "language": "en",
-                    "source": "Guardian",
-                    "published_at": publish_at,
-                    "category": "sports"
-                }
-            missing_fields = [key for key, value in article_json.items() if value is None]
-            if missing_fields:
-                n_unsuccesfull += 1
-                failed_articles.append(f"{missing_fields} missing in {link} \n")
-            else:
-                articles.append(article_json)
-        except Exception as e:
-            print(f"Exception: {e} in:{link}")
-            n_unsuccesfull+=1
-            failed_articles.append(f"Exception: {e} in:{link} \n")
-    Utils.failure_report(len(links), n_unsuccesfull, "GuardianSport",failed_articles)
+    links = Utils.fetch_article_links(RSS.guardiansport_rss)
+    articles = Utils.process_articles("GuardianSport","en",links,scrape_guardian_sport_article, paywall_detecter_function=None)
     return articles
+ 
+

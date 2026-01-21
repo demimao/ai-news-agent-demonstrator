@@ -1,10 +1,9 @@
 import requests
 from bs4 import BeautifulSoup
-from Bild.bild_scraping import fetch_article_links
 from constants import Article_object, Static_values, Utils, Categories
 from datetime import datetime,timezone
 
-def scrape_article(url):
+def scrape_telesur_article(url):
     dom = requests.get(url, headers=Static_values.headers)
     soup = BeautifulSoup(dom.text,"html.parser")
     content_container = soup.find("div", class_="content-area__text__full") 
@@ -27,29 +26,6 @@ def scrape_article(url):
 
 
 def get_telesur_articles(limit = None):
-    links = fetch_article_links("https://www.telesurenglish.net//rss")
-    articles = []
-    counter = 1
-    failed_articles = []
-    n_unsuccesfull = 0
-    for link in links:
-        try:
-            if limit and counter>limit:
-                return articles
-            content, title, publish_at = scrape_article(link)
-            if content:
-                id=link
-                category = Categories.get_category(link)
-                article = Article_object(id, "Telesur", title, content, "en", publish_at, category)
-                article_json = article.create_json_item()
-                missing_fields = [key for key, value in article_json.items() if value is None]
-                if missing_fields:
-                    n_unsuccesfull += 1
-                    failed_articles.append(f"{missing_fields} missing in {link} \n")
-                else:
-                    articles.append(article_json)
-        except Exception as e:
-            n_unsuccesfull+=1
-            failed_articles.append(f"Exception: {e} in:{link} \n")
-    Utils.failure_report(len(links), n_unsuccesfull, "TeleSur",failed_articles)
+    links = Utils.fetch_article_links("https://www.telesurenglish.net//rss")
+    articles = Utils.process_articles("TeleSur","en",links,scrape_telesur_article, paywall_detecter_function=None)
     return articles

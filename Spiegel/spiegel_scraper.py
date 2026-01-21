@@ -1,11 +1,10 @@
 import requests
 from bs4 import BeautifulSoup
 #local import
-from constants import Article_object, Static_values, Utils, Categories, RSS
-from Bild.bild_scraping import fetch_article_links
+from constants import Static_values, Utils,  RSS
 
 
-def scrape_article(url):
+def scrape_spiegel_article(url):
     article = f"{url}"
     dom = requests.get(article)
     soup = BeautifulSoup(dom.text, "html.parser")
@@ -24,37 +23,6 @@ def scrape_article(url):
     return content,title, publish_at_ISO
 
 def get_spiegel_articles(limit = None):
-    links = fetch_article_links(RSS.spiegel_rss)
-    articles = []
-    failed_articles = []
-    n_unsuccesfull = 0
-    counter = 1
-    for link in links:
-        try:
-            if limit and counter>limit:
-                return articles
-            content, title, published_at = scrape_article(link)
-            if content==None and title==None and published_at==None:
-                pass
-            article_json = {
-				"url": link,
-				"title": title,
-				"body": content,
-				"language": "de",
-				"source": "Spiegel",
-				"published_at": published_at,
-				"category": Categories.get_category(link)
-			}
-            missing_fields = [key for key, value in article_json.items() if value is None]
-            if missing_fields:
-                n_unsuccesfull += 1
-                failed_articles.append(f"{missing_fields} missing in {link} \n")
-            else:
-                articles.append(article_json)
-            counter += 1
-        except Exception as e:
-            print(f"Exception: {e} in:{link}")
-            n_unsuccesfull+=1
-            failed_articles.append(f"Exception: {e} in:{link} \n")
-    Utils.failure_report(len(links), n_unsuccesfull, "Spiegel",failed_articles)
+    links = Utils.fetch_article_links(RSS.spiegel_rss)
+    articles = Utils.process_articles("Spiegel","de",links,scrape_spiegel_article, paywall_detecter_function=None)
     return articles

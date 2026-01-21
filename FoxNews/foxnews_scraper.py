@@ -1,11 +1,10 @@
 import requests
 from bs4 import BeautifulSoup
-from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Categories, RSS, Static_values, Utils
+from constants import RSS, Static_values, Utils
 from datetime import datetime, timezone
 
 
-def scrape_article(url):
+def scrape_foxnews_article(url):
     dom = requests.get(url)
     soup = BeautifulSoup(dom.text,"html.parser")
     paragraphs = soup.find("div",attrs={'class':'article-body'}).findChildren("p", recursive=True)
@@ -23,35 +22,6 @@ def scrape_article(url):
     return content,title, publish_at_utc
 
 def get_foxnews_articles(limit = None):
-    links = fetch_article_links(RSS.foxnews_rss)
-    articles = []
-    counter = 1
-    n_unsuccesfull = 0
-    failed_articles = []
-    for link in links:
-        try:
-            if limit and counter>limit:
-                return articles
-            content, title, publish_at = scrape_article(link)
-            category = Categories.get_category(link)
-            article_json = {
-                "url": link,
-                "title": title,
-                "body": content,
-                "language": "en",
-                "source": "FoxNews",
-                "published_at": publish_at,
-                "category": category
-            }
-            missing_fields = [key for key, value in article_json.items() if value is None]
-            if missing_fields:
-                n_unsuccesfull += 1
-                failed_articles.append(f"{missing_fields} missing in {link} \n")
-            else:
-                articles.append(article_json)
-        except Exception as e:
-            print(f"Exception: {e} in:{link}")
-            n_unsuccesfull+=1
-            failed_articles.append(f"Exception: {e} in:{link} \n")
-    Utils.failure_report(len(links), n_unsuccesfull, "FoxNews",failed_articles)
+    links = Utils.fetch_article_links(RSS.foxnews_rss)
+    articles = Utils.process_articles("FoxNews","en",links,scrape_foxnews_article, paywall_detecter_function=None)
     return articles

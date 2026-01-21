@@ -1,8 +1,6 @@
 import requests
 from bs4 import BeautifulSoup
-from Bild.bild_scraping import fetch_article_links
-from constants import Article_object, Static_values, Utils
-from datetime import datetime,timezone
+from constants import Static_values, Utils, RSS
 
 
 def get_article_links(url):
@@ -18,7 +16,7 @@ def get_article_links(url):
             links.append(link)
     return links
 
-def scrape_article(link):
+def scrape_goal_article(link):
     dom = requests.get(link)
     soup = BeautifulSoup(dom.text,"html.parser")
     try:
@@ -44,36 +42,9 @@ def scrape_article(link):
         return None, None, None
     return content, title, publish_at
 
-def get_goal_articles(url):
-    links = get_article_links(url)
-    articles = []
-    counter = 0
-    n_unsuccesfull= 0
-    failed_articles = []
-    for link in links:
-        try:
-            content, title, publish_at = scrape_article(link)
-            if content:
-                article_json = {
-                    "url": link,
-                    "title": title,
-                    "body": content,
-                    "language": "en",
-                    "source:": "Goal",
-                    "published_at": publish_at,
-                    "category": "sports"
-                }
-            missing_fields = [key for key, value in article_json.items() if value is None]
-            if missing_fields:
-                n_unsuccesfull += 1
-                failed_articles.append(f"{missing_fields} missing in {link} \n")
-            else:
-                articles.append(article_json)
-        except Exception as e:
-            print(f"Exception: {e} in:{link}")
-            n_unsuccesfull+=1
-            failed_articles.append(f"Exception: {e} in:{link} \n")
-    Utils.failure_report(len(links), n_unsuccesfull, "Goal",failed_articles)
+def get_goal_articles():
+    links = get_article_links(Static_values.goal_url)
+    articles = Utils.process_articles("Goal","en",links,scrape_goal_article, paywall_detecter_function=None)
     return articles
 
         
