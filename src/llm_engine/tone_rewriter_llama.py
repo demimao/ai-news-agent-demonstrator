@@ -36,7 +36,10 @@ from . import llama_client
 # -----------------------------------------------------------------------
 
 EDITORIAL_TONES = {
-    "neutral": "objective, balanced, factual framing",
+    "neutral": (
+    "objective, balanced, factual framing. "
+    "No evaluative language, no editorial emphasis."
+),
     "institutional": (
         "institutional tone suitable for a public-sector or organizational communication: "
         "formal, impersonal, cautious wording, avoids ideological framing, avoids marketing language, "
@@ -101,6 +104,7 @@ Strict rules:
 - Preserve uncertainty and hedging if present.
 - The changes must be stylistic and structural only.
 - Output ONLY the rewritten text with no preamble.
+- If there is a conflict between clarity and tone, prioritize clarity and neutral wording.
 
 Editorial tone:
 {editorial_tone}
@@ -240,6 +244,10 @@ def _llm_combo_warnings(
             + json.dumps(settings, ensure_ascii=False)
         )
         raw = llama_client.generate_raw(prompt=prompt, max_tokens=max_tokens)
+        raw = raw.strip()
+        if not raw.startswith("{"):
+            return []
+        
         obj = json.loads(raw)
         warnings = obj.get("warnings", [])
         if isinstance(warnings, list):

@@ -33,7 +33,7 @@ from pydantic import BaseModel
 
 from api.schemas import Article
 from llm_engine.model_loader import get_summarizer_backend
-from llm_engine.tone_rewriter_llama import rewrite_summary
+from llm_engine.tone_rewriter_llama import rewrite_summary_with_warnings
 
 
 WritingStyle = Literal[
@@ -58,6 +58,8 @@ class StyleFormatVersion(BaseModel):
     writing_style: str
     output_format: str
     rewritten_summary: str
+    institutional: bool
+    warnings: List[str] = []
 
 
 class SummarizeWithStyleRequest(BaseModel):
@@ -71,6 +73,7 @@ class SummarizeWithStyleRequest(BaseModel):
     """
     writing_style: WritingStyle = "journalistic"
     output_format: OutputFormat = "paragraph"
+    institutional: bool = False
     articles: List[Article]
     additional_combinations: Optional[List[dict]] = None
     """
@@ -202,26 +205,39 @@ def summarize_with_style_endpoint(payload: SummarizeWithStyleRequest):
             if len(combinations_to_generate) >= 3:
                 break
 
+    # ---- editorial tone mapping (once per request) ----
+    editorial_tone = "institutional" if payload.institutional else "neutral"
+
     # ---- Generate style/format rewrites ----
     style_format_versions: List[StyleFormatVersion] = []
+
     for combo in combinations_to_generate:
-        rewritten_summary = rewrite_summary(
+        rewrite_res = rewrite_summary_with_warnings(
             text=initial_summary,
+            editorial_tone=editorial_tone,
             writing_style=combo["writing_style"],
             output_format=combo["output_format"],
             language="en",
+            enable_llm_validation=True,
         )
+
+        rewritten_summary = rewrite_res["text"]
+        version_warnings = rewrite_res.get("soft_warnings", []) or []
+
         style_format_versions.append(
             StyleFormatVersion(
                 writing_style=combo["writing_style"],
                 output_format=combo["output_format"],
                 rewritten_summary=rewritten_summary,
+                institutional=payload.institutional,
+                warnings=version_warnings,
             )
         )
 
     return SummarizeWithStyleResponse(
-        article_ids=[art.id for art in payload.articles],  # Explicit article_ids list
+        article_ids=[art.id for art in payload.articles],
         article_count=len(payload.articles),
         initial_summary=initial_summary,
         style_format_versions=style_format_versions,
     )
+
