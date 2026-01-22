@@ -6,6 +6,21 @@ services:
     container_name: streamlit-frontend
     ports:
       - "8501:8501"
+    volumes:
+      - ./app1.py:/app/app1.py
+    environment:
+      - OPENSEARCH_USER=admin
+      - OPENSEARCH_PASS=admin
+      - N8N_WEBHOOK_URL=http://host.docker.internal:5678/webhook/cluster-summary
+    networks:
+      - opensearch_internal_net
+      - n8n-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
+
+networks:
+  opensearch_internal_net:
+    external: true
+  n8n-network:
+    external: true
