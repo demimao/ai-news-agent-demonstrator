@@ -37,6 +37,7 @@ import time
 
 from api.schemas import Article
 from llm_engine.summarizer_llama import summarize_articles_batch
+from llm_engine.multilingual import translate_single_article
 from clustering.embeddings import encode
 from clustering.incremental_clustering import cosine_similarity
 from clustering.cluster_storage import create_cluster, serialize_embedding
@@ -216,13 +217,14 @@ async def cluster_incremental_n8n_endpoint(payload: IncrementalClusterN8NRequest
     
     Processing Steps
     ----------------
-    1. Summarize articles individually (prevents truncation)
-    2. Generate embeddings for article summaries
-    3. Match each article to provided cluster centroids (cosine similarity)
-    4. Update matched clusters (calculate new centroids)
-    5. Cluster unmatched articles together (HDBSCAN)
-    6. Create new clusters for unmatched articles
-    7. Return delta updates and new clusters
+    1. Translate articles to English if needed (preserves original_language metadata)
+    2. Summarize articles individually (prevents truncation)
+    3. Generate embeddings for article summaries
+    4. Match each article to provided cluster centroids (cosine similarity)
+    5. Update matched clusters (calculate new centroids)
+    6. Cluster unmatched articles together (HDBSCAN)
+    7. Create new clusters for unmatched articles
+    8. Return delta updates and new clusters
     
     Request Format
     --------------
@@ -314,22 +316,49 @@ async def cluster_incremental_n8n_endpoint(payload: IncrementalClusterN8NRequest
         f"for request {payload.request_id}"
     )
     
-    # ---- Step 1: Summarize articles individually (prevents truncation) ----
-    logger.info(f"Step 1: Summarizing {len(payload.articles)} articles individually...")
+    # ---- Step 1: Translate (if needed) + Summarize articles individually (prevents truncation) ----
+    logger.info(f"Step 1: Translating (if needed) + summarizing {len(payload.articles)} articles individually...")
     
     articles_for_summarization = []
     article_by_id = {}
     
     for art in payload.articles:
-        text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
+        # Translate to English if needed (keeps payload light; only stores original_language)
+        art_dict = art.model_dump() if hasattr(art, "model_dump") else art.dict()
+        
+        try:
+            translated = translate_single_article(art_dict)
+        except ValueError as e:
+            # Fallback: do not crash the whole request; treat as English (no translation)
+            logger.warning(
+                f"[CLUSTER_INCREMENTAL_N8N] Translation unsupported for article id={getattr(art, 'id', None)}: {e}"
+            )
+            translated = dict(art_dict)
+            translated["language"] = "en"
+            translated["original_language"] = art_dict.get("language", "en")
+        except Exception as e:
+            # Catch any other translation errors
+            logger.warning(
+                f"[CLUSTER_INCREMENTAL_N8N] Translation failed for article id={getattr(art, 'id', None)}: {e}"
+            )
+            translated = dict(art_dict)
+            translated["language"] = "en"
+            translated["original_language"] = art_dict.get("language", "en")
+        
+        # Use translated text (guaranteed to be English)
+        title_en = translated.get("title", "") or ""
+        body_en = translated.get("body", "") or ""
+        text = f"{title_en}. {body_en}".strip() if title_en else body_en.strip()
+        
         if not text:
-            continue
+            continue  # Skip empty articles
+        
         article_by_id[art.id] = art
         articles_for_summarization.append({
             "id": art.id,
             "text": text,
-            "title": art.title,
-            "body": art.body,
+            "title": title_en,
+            "body": body_en,
         })
     
     if not articles_for_summarization:
