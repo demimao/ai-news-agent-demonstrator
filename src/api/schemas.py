@@ -14,5 +14,10 @@ class Article(BaseModel):
     title: str
     body: str
     language: str
+
+    # Newly Added fields
+    original_language: Optional[str] = None
+
     source: Optional[str] = None
     published_at: Optional[str] = None
+
