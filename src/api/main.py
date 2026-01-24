@@ -106,6 +106,7 @@ from api.endpoints.summarize_batch import router as summarize_batch_router
 from api.endpoints.cluster_summary import router as cluster_summary_router
 from api.endpoints.summarize_clustered import router as summarize_clustered_router
 from api.endpoints.summarize_with_style import router as summarize_with_style_router
+from api.endpoints.summarize_with_style_plain import router as summarize_with_style_plain_router
 from api.endpoints.topic_label import router as topic_label_router
 from api.endpoints.keywords import router as keywords_router
 from api.endpoints.category_label import router as category_label_router
@@ -126,6 +127,7 @@ app.include_router(summarize_batch_router)
 app.include_router(cluster_summary_router)
 app.include_router(summarize_clustered_router)
 app.include_router(summarize_with_style_router)
+app.include_router(summarize_with_style_plain_router)
 app.include_router(topic_label_router)
 app.include_router(keywords_router)
 app.include_router(category_label_router)
