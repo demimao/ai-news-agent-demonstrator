@@ -267,7 +267,7 @@ async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest, respo
     
     article_by_id = {}
     articles_for_summarization = []
-    
+
     for art in payload.articles:
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
         if not text:
@@ -275,7 +275,7 @@ async def summarize_clustered_endpoint(payload: SummarizeClusteredRequest, respo
         article_by_id[art.id] = art
         articles_for_summarization.append({
             "id": art.id,
-            "text": text,
+                "text": text,
             "title": art.title,
             "body": art.body,
         })

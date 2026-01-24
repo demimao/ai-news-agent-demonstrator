@@ -350,7 +350,7 @@ async def cluster_summary_endpoint(payload: ClusterSummaryRequest, response: Res
     
     article_map = {}
     articles_for_summarization = []
-    
+
     for art in payload.articles:
         text = f"{art.title}. {art.body}".strip() if art.title else art.body.strip()
         if not text:
@@ -368,7 +368,7 @@ async def cluster_summary_endpoint(payload: ClusterSummaryRequest, response: Res
             status_code=400,
             detail="No valid articles found after processing (all articles are empty)"
         )
-    
+
     # Summarize articles in parallel
     loop = asyncio.get_event_loop()
     with ThreadPoolExecutor(max_workers=5) as executor:

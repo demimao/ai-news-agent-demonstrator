@@ -191,9 +191,9 @@ def attach_articles_to_clusters(
         if article_id is not None:
             article_by_id[str(article_id)] = {
                 "id": str(article_id),
-                "title": a.get("title", ""),
-                "body": a.get("body", ""),
-            }
+            "title": a.get("title", ""),
+            "body": a.get("body", ""),
+    }
 
     clusters_for_summarization = []
 
