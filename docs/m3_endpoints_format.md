@@ -8,59 +8,54 @@
 
 **POST** `/summarize_with_style_plain`
 
+Styles cluster or mega summaries with requested writing style, output format, and institutional tone.
+
 ### Request (Minimal)
 
 ```json
 {
-  "articles": [
-    {
-      "id": "article_001",
-      "title": "Article Title",
-      "body": "Article body text...",
-      "language": "en"
-    }
-  ]
+  "request_id": "req_001",
+  "summary": "Cluster or mega summary text to style...",
+  "writing_style": "journalistic",
+  "output_format": "bullet_points",
+  "institutional": false
 }
 ```
 
 **Required Fields:**
-- `articles` (array): List of articles (min 1)
-  - `id` (string): Article ID
-  - `title` (string): Article title
-  - `body` (string): Article body
-  - `language` (string): Language code ("en", "de", etc.)
+- `request_id` (string): Request identifier
+- `summary` (string): Cluster or mega summary text to style (min 1 character)
 
 **Optional Fields:**
-- `writing_style` (string): "journalistic" | "academic" | "executive" | "linkedin"
-- `output_format` (string): "paragraph" | "bullet_points" | "tldr" | "sections"
-- `institutional` (boolean): Use institutional tone (default: false)
-- `additional_combinations` (array): Additional style/format combinations (max 3 total)
+- `writing_style` (string): "journalistic" | "academic" | "executive" | "linkedin" (default: none)
+- `output_format` (string): "paragraph" | "bullet_points" | "tldr" | "sections" (default: none)
+- `institutional` (boolean): Use institutional tone (default: false, frontend uses as switch)
+- `article_ids` (array): Article IDs associated with summary
+
+**Note:** If no style/format/institutional=false, returns summary as-is (no rewriting).
 
 ### Response (Minimal)
 
 ```json
 {
-  "article_ids": ["article_001"],
-  "article_count": 1,
-  "initial_summary": "Base summary text...",
-  "style_format_versions": [
-    {
-      "rewritten_summary": "Rewritten summary...",
-      "institutional": false
-    }
-  ]
+  "request_id": "req_001",
+  "styled_summary": "Styled summary text...",
+  "writing_style": "journalistic",
+  "output_format": "bullet_points",
+  "institutional": false,
+  "article_ids": ["article_001", "article_002"],
+  "processed_at": "2025-01-15T12:00:00Z"
 }
 ```
 
 **Response Fields:**
-- `article_ids` (array): List of article IDs processed
-- `article_count` (int): Number of articles
-- `initial_summary` (string): Base summary before rewriting
-- `style_format_versions` (array): List of rewritten summaries
-  - `rewritten_summary` (string): Rewritten text
-  - `institutional` (boolean): Whether institutional tone was used
-  - `writing_style` (string, optional): Writing style used
-  - `output_format` (string, optional): Output format used
+- `request_id` (string): Echo of request ID
+- `styled_summary` (string): Styled summary text (or original if no styling applied)
+- `writing_style` (string, optional): Writing style applied (if any)
+- `output_format` (string, optional): Output format applied (if any)
+- `institutional` (boolean): Whether institutional tone was applied
+- `article_ids` (array, optional): Article IDs if provided
+- `processed_at` (string): ISO timestamp
 
 ---
 
@@ -111,29 +106,20 @@
 
 **POST** `/keywords`
 
+Extracts LDA and TF-IDF keywords from cluster or mega summaries.
+
 ### Request (Minimal)
 
 ```json
 {
   "request_id": "req_001",
-  "articles": [
-    {
-      "id": "article_001",
-      "title": "Article Title",
-      "body": "Article body text...",
-      "language": "en"
-    }
-  ]
+  "summary": "Cluster or mega summary text to extract keywords from..."
 }
 ```
 
 **Required Fields:**
 - `request_id` (string): Request identifier
-- `articles` (array): List of articles (min 1)
-  - `id` (string): Article ID
-  - `title` (string): Article title
-  - `body` (string): Article body
-  - `language` (string): Language code
+- `summary` (string): Cluster or mega summary text (min 1 character)
 
 **Optional Fields:**
 - `extract_lda` (boolean): Extract LDA keywords (default: true)
@@ -141,30 +127,28 @@
 - `num_topics` (int): Number of LDA topics (default: 3, range: 1-10)
 - `words_per_topic` (int): Words per LDA topic (default: 3)
 - `top_k` (int): Number of TF-IDF keywords (default: 5, range: 1-50)
-- `cluster_id` (int): Cluster ID if applicable
+- `article_ids` (array): Article IDs associated with summary
+
+**Note:** At least one extraction method (LDA or TF-IDF) must be enabled.
 
 ### Response (Minimal)
 
 ```json
 {
   "request_id": "req_001",
-  "article_ids": ["article_001"],
-  "article_count": 1,
+  "lda_keywords": ["climate", "change", "summit", "emissions", "agreement"],
+  "tfidf_keywords": ["climate", "emissions", "summit", "agreement", "carbon"],
+  "article_ids": ["article_001", "article_002"],
   "processed_at": "2025-01-15T12:00:00Z"
 }
 ```
 
 **Response Fields:**
 - `request_id` (string): Echo of request ID
-- `article_ids` (array): List of article IDs processed
-- `article_count` (int): Number of articles
+- `lda_keywords` (array, optional): LDA keywords if `extract_lda=true`
+- `tfidf_keywords` (array, optional): TF-IDF keywords if `extract_tfidf=true`
+- `article_ids` (array, optional): Article IDs if provided
 - `processed_at` (string): ISO timestamp
-
-**Conditional Response Fields:**
-- `lda_keywords` (array): LDA keywords if `extract_lda=true`
-- `tfidf_keywords` (array): TF-IDF keywords if `extract_tfidf=true`
-- `lda_topics` (array): Detailed LDA topics if `extract_lda=true`
-- `cluster_id` (int): Cluster ID if provided
 
 ---
 
@@ -222,6 +206,32 @@
 
 ## 5. `/cluster_incremental_n8n`
 
+### Flow Description
+**Where do centroid embeddings come from?**
+- Backend calculates them when clusters are created (average of article embeddings in the cluster).
+- Backend returns centroids to n8n in the response (updated_centroid_embedding for matched clusters, centroid_embedding for new clusters).
+- n8n stores them in OpenSearch.
+- On subsequent requests, n8n retrieves centroids from OpenSearch and sends them back to the backend.
+
+**First Run (Fresh):**
+- Backend → Creates clusters → Returns centroids → n8n stores in OpenSearch
+
+**Subsequent Runs:**
+n8n retrieves centroids from OpenSearch → Sends to backend → Backend matches → Returns updates → n8n updates OpenSearch
+
+**Fresh/new summarization (no existing clusters)**
+- Send cluster_centroids: [] (empty array).
+- The endpoint handles this (line 286-287): logs a warning and proceeds.
+- All articles create new clusters (no matching occurs).
+- The response includes new_clusters with their centroids.
+- n8n stores these new clusters in OpenSearch for future incremental runs.
+
+**Summary**
+- Centroids come from the backend (calculated from cluster embeddings).
+- n8n stores them in OpenSearch and retrieves them for subsequent requests.
+- Fresh start: send cluster_centroids: []; all articles create new clusters.
+- The endpoint is designed to handle both scenarios (existing clusters and fresh start).
+
 **POST** `/cluster_incremental_n8n`
 
 ### Request (Minimal)
@@ -245,6 +255,8 @@
   ]
 }
 ```
+
+
 
 **Required Fields:**
 - `request_id` (string): Request identifier
@@ -431,6 +443,260 @@ GET /cluster_stats?request_id=req_001
 
 ---
 
+## 8. `/evaluate/cluster`
+
+**POST** `/evaluate/cluster`
+
+Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
+
+### Request (Minimal)
+
+```json
+{
+  "request_id": "req_001",
+  "cluster_summary": "Summary text of the cluster...",
+  "source_articles": [
+    "First article text...",
+    "Second article text...",
+    "Third article text..."
+  ],
+  "drop_fallbacks": true
+}
+```
+
+**Required Fields:**
+- `request_id` (string): Request identifier
+- `cluster_summary` (string): Summary text to evaluate (min 1 character)
+- `source_articles` (array): List of article texts (min 1 article)
+
+**Optional Fields:**
+- `drop_fallbacks` (boolean): Exclude fallback judges from aggregation (default: true)
+- `cluster_id` (string): Cluster ID for tracking
+- `category` (string): Category name
+- `article_ids` (array): Article IDs corresponding to source_articles
+
+**Note:** Always uses all 3 judges (qwen, mistral, gemma) automatically. Scores are aggregated across successful judges.
+
+### Response (Minimal)
+
+**Response:**
+```json
+{
+  "request_id": "req_001",
+  "status": "partial",
+  "num_judges_used": 2,
+  "scores": {
+    "coherence": 4.25,
+    "consistency": 4.5,
+    "relevance": 4.0,
+    "fluency": 4.75
+  },
+  "individual_results": [
+    {
+      "model": "qwen",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 5,
+        "relevance": 4,
+        "fluency": 5
+      },
+      "error": null
+    },
+    {
+      "model": "mistral",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 4,
+        "relevance": 4,
+        "fluency": 4
+      },
+      "error": null
+    },
+    {
+      "model": "gemma",
+      "status": "fallback",
+      "scores": null,
+      "error": "Model unavailable"
+    }
+  ],
+  "error_reasons": ["gemma: Model unavailable"],
+  "article_ids": ["article_001", "article_002", "article_003"],
+  "processed_at": "2025-01-15T12:00:00Z"
+}
+```
+
+**Response Fields:**
+- `request_id` (string): Echo of request ID
+- `status` (string): "success" | "partial" | "fallback"
+- `num_judges_used` (int): Number of judges used in aggregation (0-3, always attempts 3)
+- `scores` (object): Averaged scores (float, 1-5 scale) - always present (aggregated or fallback 3.0)
+  - `coherence` (float): Logical flow and structure
+  - `consistency` (float): Factual consistency with source
+  - `relevance` (float): Relevance to source articles
+  - `fluency` (float): Language quality and readability
+- `individual_results` (array): Per-judge results (always present, 3 judges)
+  - Each item contains: `model`, `status` ("success" | "repaired" | "fallback"), `scores`, `error`
+- `error_reasons` (array, optional): List of error messages from failed judges (format: `["model: error"]`)
+- `article_ids` (array, optional): Article IDs if provided
+- `processed_at` (string): ISO timestamp
+
+---
+
+## 9. `/evaluate/mega`
+
+**POST** `/evaluate/mega`
+
+Evaluates mega summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
+
+### Request (Minimal)
+
+```json
+{
+  "request_id": "req_001",
+  "mega_summary": "Mega summary text combining all clusters...",
+  "cluster_summaries": {
+    "cluster_1": "First cluster summary...",
+    "cluster_2": "Second cluster summary...",
+    "cluster_3": "Third cluster summary..."
+  },
+  "drop_fallbacks": true
+}
+```
+
+**Required Fields:**
+- `request_id` (string): Request identifier
+- `mega_summary` (string): Mega summary text to evaluate (min 1 character)
+- `cluster_summaries` (object): Dict mapping cluster_id -> summary_text (min 1 cluster)
+
+**Optional Fields:**
+- `drop_fallbacks` (boolean): Exclude fallback judges from aggregation (default: true)
+- `cluster_article_ids` (object): Map cluster_id -> article_ids (e.g., `{"cluster_1": ["article_1", "article_2"]}`)
+
+**Note:** Always uses all 3 judges (qwen, mistral, gemma) automatically. Scores are aggregated across successful judges.
+
+### Response (Minimal)
+
+**Response:**
+```json
+{
+  "request_id": "req_001",
+  "status": "partial",
+  "num_judges_used": 2,
+  "scores": {
+    "coherence": 4.25,
+    "consistency": 4.5,
+    "relevance": 4.0,
+    "fluency": 4.75
+  },
+  "individual_results": [
+    {
+      "model": "qwen",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 5,
+        "relevance": 4,
+        "fluency": 5
+      },
+      "error": null
+    },
+    {
+      "model": "mistral",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 4,
+        "relevance": 4,
+        "fluency": 4
+      },
+      "error": null
+    },
+    {
+      "model": "gemma",
+      "status": "fallback",
+      "scores": null,
+      "error": "Model unavailable"
+    }
+  ],
+  "error_reasons": ["gemma: Model unavailable"],
+  "article_ids": ["article_001", "article_002", "article_003"],
+  "processed_at": "2025-01-15T12:00:00Z"
+}
+```
+
+**Response Fields:**
+- `request_id` (string): Echo of request ID
+- `status` (string): "success" | "partial" | "fallback"
+- `num_judges_used` (int): Number of judges used in aggregation (0-3, always attempts 3)
+- `scores` (object): Averaged scores (float, 1-5 scale) - always present (aggregated or fallback 3.0)
+  - `coherence` (float): Logical flow and structure across clusters
+  - `consistency` (float): Factual consistency with cluster summaries
+  - `relevance` (float): Relevance to cluster summaries
+  - `fluency` (float): Language quality and readability
+- `individual_results` (array): Per-judge results (always present, 3 judges)
+  - Each item contains: `model`, `status` ("success" | "repaired" | "fallback"), `scores`, `error`
+- `error_reasons` (array, optional): List of error messages from failed judges (format: `["model: error"]`)
+- `cluster_article_ids` (object, optional): Map cluster_id -> article_ids if provided
+- `processed_at` (string): ISO timestamp
+
+---
+
+## Evaluation Metrics Explanation
+
+### Coherence (1-5)
+- **5**: Excellent logical flow, clear structure, easy to follow
+- **4**: Good flow with minor gaps
+- **3**: Acceptable but some structural issues
+- **2**: Poor flow, hard to follow
+- **1**: Very poor, incoherent
+
+### Consistency (1-5)
+- **5**: Perfectly consistent with source, no contradictions
+- **4**: Mostly consistent, minor discrepancies
+- **3**: Generally consistent with some issues
+- **2**: Several inconsistencies
+- **1**: Major contradictions with source
+
+### Relevance (1-5)
+- **5**: Highly relevant, captures all key points
+- **4**: Mostly relevant, minor omissions
+- **3**: Generally relevant but missing some points
+- **2**: Partially relevant, missing key information
+- **1**: Not relevant to source
+
+### Fluency (1-5)
+- **5**: Excellent language, natural and readable
+- **4**: Good language with minor issues
+- **3**: Acceptable but some awkward phrasing
+- **2**: Poor language quality
+- **1**: Very poor, unreadable
+
+### Judge Models
+- **qwen** Qwen model
+- **mistral**: Mistral model
+- **gemma**: Gemma model
+
+### Aggregation and Fallback Mode
+
+**Multi-Judge Aggregation:**
+- Always uses all 3 judges automatically: qwen, mistral, gemma
+- Scores are averaged across successful judges
+- Each judge returns individual status: `success`, `repaired`, or `fallback`
+
+**Fallback Handling:**
+- If `drop_fallbacks=true` (default): Judges with `status="fallback"` are excluded from aggregation
+- If all judges fail/fallback: Returns default scores (3.0 for each metric) with `status="fallback"`
+- If some judges succeed: Returns averaged scores with `status="partial"`
+
+**Error Reasons:**
+- `error_reasons` contains list of error messages from failed judges
+- Format: `["model_name: error message", ...]`
+- Only present if one or more judges failed
+
+---
+
 ## Article Schema (Shared)
 
 All endpoints that accept articles use this minimal schema:
@@ -467,3 +733,7 @@ All endpoints that accept articles use this minimal schema:
 - **Caching**: Consider caching embeddings and summaries when reprocessing
 - **Parallel Processing**: Backend processes articles in parallel (5 workers)
 - **Minimal Centroids**: For `/cluster_incremental_n8n`, only send centroids (not full cluster data)
+- **Evaluation Latency**: ~2-5 seconds per evaluation (depends on judge model)
+- **Multi-Judge Aggregation**: ~2-5 seconds × number of judges (parallel execution recommended)
+- **Evaluation Caching**: Consider caching evaluation results for identical inputs
+- **Fallback Mode**: Automatically handles judge failures with default scores (3.0 per metric)
