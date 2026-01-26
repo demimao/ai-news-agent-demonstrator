@@ -119,6 +119,11 @@ from api.endpoints.cluster_stats import router as cluster_stats_router
 from api.endpoints.translate_cluster_summary import router as translate_cluster_summary_router
 from api.endpoints.translate_mega_summary import router as translate_mega_summary_router
 
+# Evaluation endpoints
+from api.endpoints.evaluate import router as evaluation_router
+from api.endpoints.evaluate_cluster import router as evaluate_cluster_router
+from api.endpoints.evaluate_mega import router as evaluate_mega_router
+
 
 
 
@@ -137,6 +142,9 @@ app.include_router(cluster_maintenance_router)
 app.include_router(cluster_stats_router)
 app.include_router(translate_cluster_summary_router)
 app.include_router(translate_mega_summary_router)
+app.include_router(evaluation_router)
+app.include_router(evaluate_cluster_router)
+app.include_router(evaluate_mega_router)
 
 
 # ------------------------------

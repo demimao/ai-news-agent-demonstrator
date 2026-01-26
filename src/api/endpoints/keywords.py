@@ -14,43 +14,39 @@ Design Notes
 ------------
 - Accepts a list of articles
 - Returns both LDA and TF-IDF keywords
-- Includes article IDs in response
+- Includes article IDs in response (optional)
 - Can be used standalone or integrated into other endpoints
 """
 
 from datetime import datetime
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+import re
 
-from api.schemas import Article
-from topic_labeling.lda_pipeline import generate_lda_labels_for_cluster
-from topic_labeling.tfidf_pipeline import extract_tfidf_keywords
+from src.topic_labeling.lda_pipeline import preprocess_text
+from src.topic_labeling.tfidf_pipeline import extract_tfidf_keywords
+from gensim import corpora, models
 
 
 class KeywordsRequest(BaseModel):
     """Request model for keyword extraction."""
     request_id: str
-    articles: List[Article]
-    cluster_id: Optional[int] = None  # Optional: cluster ID if this is for a cluster
-    # LDA parameters
-    num_topics: int = 3  # Number of LDA topics to extract
-    words_per_topic: int = 3  # Words per LDA topic
-    # TF-IDF parameters
-    top_k: int = 5  # Number of TF-IDF keywords to extract
-    extract_lda: bool = True  # Whether to extract LDA keywords
-    extract_tfidf: bool = True  # Whether to extract TF-IDF keywords
+    summary: str  # Cluster or mega summary text
+    extract_lda: bool = True
+    extract_tfidf: bool = True
+    num_topics: int = 3
+    words_per_topic: int = 3
+    top_k: int = 5
+    article_ids: Optional[List[str]] = None
 
 
 class KeywordsResponse(BaseModel):
     """Response model for keyword extraction."""
     request_id: str
-    cluster_id: Optional[int] = None
-    article_ids: List[str]  # List of article IDs processed
-    article_count: int
-    lda_keywords: Optional[List[str]] = None  # LDA topic labels (concatenated keywords per topic)
-    lda_topics: Optional[List[Dict[str, Any]]] = None  # Detailed LDA topics with probabilities
-    tfidf_keywords: Optional[List[str]] = None  # TF-IDF keywords
+    lda_keywords: Optional[List[str]] = None
+    tfidf_keywords: Optional[List[str]] = None
+    article_ids: Optional[List[str]] = None
     processed_at: str
 
 
@@ -60,45 +56,28 @@ router = APIRouter(tags=["keywords"])
 @router.post("/keywords", response_model=KeywordsResponse)
 def keywords_endpoint(payload: KeywordsRequest):
     """
-    Extract keywords from articles using LDA and/or TF-IDF.
+    Extract keywords from a cluster or mega summary using LDA and/or TF-IDF.
 
     Processing Steps
     ----------------
-    1. Validate input articles (must not be empty)
-    2. Extract LDA keywords (if enabled)
-    3. Extract TF-IDF keywords (if enabled)
+    1. Validate input summary (must not be empty)
+    2. Extract LDA keywords (if enabled) - splits summary into sentences for LDA
+    3. Extract TF-IDF keywords (if enabled) - works directly on summary
     4. Return keywords with article IDs
 
     Constraints
     -----------
-    - Articles must not be empty
+    - Summary must not be empty
     - At least one extraction method must be enabled
-    - LDA requires at least 1 article
-    - TF-IDF requires at least 1 article
-
-    Intended Usage
-    --------------
-    - Standalone keyword extraction for clusters or articles
-    - Integration into clustering pipelines
-    - Keyword-based search and filtering
-    - Topic discovery
-
-    Parameters
-    ----------
-    payload : KeywordsRequest
-        Request containing articles and extraction parameters.
-
-    Returns
-    -------
-    KeywordsResponse
-        Keywords (LDA and/or TF-IDF) with article IDs and metadata.
+    - LDA splits summary into sentences to simulate multiple documents
+    - TF-IDF works directly on the summary text
     """
     
     # Validate input
-    if not payload.articles:
+    if not payload.summary or not payload.summary.strip():
         raise HTTPException(
             status_code=400,
-            detail="Articles list cannot be empty"
+            detail="Summary cannot be empty"
         )
     
     if not payload.extract_lda and not payload.extract_tfidf:
@@ -119,52 +98,72 @@ def keywords_endpoint(payload: KeywordsRequest):
             detail="top_k must be between 1 and 50"
         )
     
-    # Extract article IDs
-    article_ids = [art.id for art in payload.articles]
-    
-    # Prepare articles as dicts for LDA
-    articles_as_dicts = [
-        {
-            "id": art.id,
-            "title": art.title,
-            "body": art.body,
-        }
-        for art in payload.articles
-    ]
-    
-    # Prepare article texts for TF-IDF
-    article_texts = [f"{art.title}. {art.body}" for art in payload.articles]
-    
-    # Extract keywords
     lda_keywords = None
-    lda_topics = None
     tfidf_keywords = None
     
     # Extract LDA keywords
     if payload.extract_lda:
         try:
-            cluster_data = {
-                "cluster_id": payload.cluster_id if payload.cluster_id is not None else 0,
-                "articles": articles_as_dicts,
-            }
-            lda_result = generate_lda_labels_for_cluster(
-                cluster=cluster_data,
-                num_topics=payload.num_topics,
-                words_per_topic=payload.words_per_topic,
-            )
-            lda_keywords = lda_result.get("lda_labels", [])
-            lda_topics = lda_result.get("topics", [])
+            # Split summary into sentences for LDA (needs multiple documents)
+            # Use sentence splitting: split on periods, exclamation, question marks
+            sentences = re.split(r'[.!?]+\s+', payload.summary.strip())
+            sentences = [s.strip() for s in sentences if s.strip()]
+            
+            # If we have sentences, process them
+            if sentences:
+                # Preprocess each sentence as a separate document
+                texts = [preprocess_text(s) for s in sentences]
+                texts = [t for t in texts if t]  # Remove empty
+                
+                if texts and len(texts) >= 1:
+                    # Create dictionary and corpus
+                    dictionary = corpora.Dictionary(texts)
+                    corpus = [dictionary.doc2bow(text) for text in texts]
+                    
+                    # Train LDA model
+                    if len(corpus) > 0:
+                        lda_model = models.LdaModel(
+                            corpus=corpus,
+                            id2word=dictionary,
+                            num_topics=min(payload.num_topics, len(corpus)),
+                            random_state=42,
+                            passes=10,
+                            alpha='auto',
+                            per_word_topics=True
+                        )
+                        
+                        # Extract keywords from each topic
+                        topic_keywords = []
+                        for topic_id in range(min(payload.num_topics, lda_model.num_topics)):
+                            topic_words = lda_model.show_topic(topic_id, topn=payload.words_per_topic)
+                            keywords = [word for word, _ in topic_words]
+                            topic_keywords.extend(keywords)
+                        
+                        # Remove duplicates while preserving order
+                        seen = set()
+                        lda_keywords = []
+                        for kw in topic_keywords:
+                            if kw not in seen:
+                                seen.add(kw)
+                                lda_keywords.append(kw)
+                        lda_keywords = lda_keywords[:payload.num_topics * payload.words_per_topic]
+                    else:
+                        lda_keywords = []
+                else:
+                    lda_keywords = []
+            else:
+                lda_keywords = []
         except Exception as e:
             # Log error but don't fail the entire request
             print(f"[KEYWORDS] LDA extraction failed: {e}")
             lda_keywords = []
-            lda_topics = []
     
     # Extract TF-IDF keywords
     if payload.extract_tfidf:
         try:
+            # TF-IDF can work on a single summary
             tfidf_keywords = extract_tfidf_keywords(
-                texts=article_texts,
+                texts=[payload.summary],
                 top_k=payload.top_k,
             )
         except Exception as e:
@@ -174,11 +173,8 @@ def keywords_endpoint(payload: KeywordsRequest):
     
     return KeywordsResponse(
         request_id=payload.request_id,
-        cluster_id=payload.cluster_id,
-        article_ids=article_ids,
-        article_count=len(payload.articles),
         lda_keywords=lda_keywords,
-        lda_topics=lda_topics,
         tfidf_keywords=tfidf_keywords,
+        article_ids=payload.article_ids,
         processed_at=datetime.utcnow().isoformat(),
     )

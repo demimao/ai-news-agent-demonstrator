@@ -1,34 +1,34 @@
 """
-evaluate_mega.py
-================
+evaluate_cluster.py
+===================
 
-Lightweight endpoint for evaluating mega summaries.
+Lightweight endpoint for evaluating cluster summaries.
 
 Purpose
 -------
-Evaluates mega summaries using LLM judges (Qwen, Mistral, Gemma).
+Evaluates cluster summaries using LLM judges (Qwen, Mistral, Gemma).
 Returns 4 metrics: coherence, consistency, relevance, fluency (1-5 scale).
 
 Minimal Request Format
 ----------------------
-- mega_summary: Mega summary text (string)
-- cluster_summaries: Dict of cluster_id -> summary text
-- Optional: model
+- cluster_summary: Summary text (string)
+- source_articles: List of article texts (array of strings)
+- Optional: model, cluster_id, category
 """
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from typing import Dict, Optional, Literal, Any, List, Tuple
+from typing import List, Optional, Literal, Dict, Any, Tuple
 from datetime import datetime
 
-from ...evaluation.llm_judge import (
+from src.evaluation.llm_judge import (
     judge_with_qwen,
     judge_with_mistral,
     judge_with_gemma,
 )
 
 
-router = APIRouter(tags=["evaluation", "mega"])
+router = APIRouter(tags=["evaluation", "cluster"])
 
 # Default fallback scores (when all judges fail)
 DEFAULT_FALLBACK_MEAN = {
@@ -57,12 +57,7 @@ def _aggregate_scores(
     drop_fallbacks: bool = True,
 ) -> Tuple[Dict[str, float], int, str, List[str]]:
     """
-    Aggregate scores across multiple judge results with automatic fallback.
-    
-    Behavior:
-    - If 1-2 judges succeed → partial aggregation (average of successful judges)
-    - If all 3 judges fail → automatic fallback to default scores (3.0 for all metrics)
-    - Always returns scores (never None)
+    Aggregate scores across multiple judge results.
     
     Returns:
         (aggregated_scores, num_used, overall_status, error_reasons)
@@ -87,7 +82,7 @@ def _aggregate_scores(
         # All judges failed or were fallbacks → automatic fallback to default scores (3.0 for all metrics)
         return DEFAULT_FALLBACK_MEAN, 0, "fallback", error_reasons
     
-    # Calculate mean scores from successful judges (partial aggregation)
+    # Calculate mean scores
     aggregated = {}
     for metric in metrics:
         values = [float(r["scores"][metric]) for r in used_results if r.get("scores")]
@@ -98,22 +93,24 @@ def _aggregate_scores(
     
     # Determine overall status
     if len(used_results) == len(results):
-        overall_status = "success"  # All 3 judges succeeded
+        overall_status = "success"
     elif len(used_results) > 0:
-        overall_status = "partial"  # 1-2 judges succeeded, automatic partial aggregation
+        overall_status = "partial"
     else:
-        overall_status = "fallback"  # All failed, automatic fallback
+        overall_status = "fallback"
     
     return aggregated, len(used_results), overall_status, error_reasons
 
 
-class EvaluateMegaRequest(BaseModel):
-    """Minimal request for mega summary evaluation."""
+class EvaluateClusterRequest(BaseModel):
+    """Minimal request for cluster summary evaluation."""
     request_id: str
-    mega_summary: str  # Mega summary text to evaluate
-    cluster_summaries: Dict[str, str]  # Dict: cluster_id -> summary_text (min 1)
+    cluster_summary: str  # Summary text to evaluate
+    source_articles: List[str]  # List of article texts (min 1)
     drop_fallbacks: bool = True  # Exclude fallback judges from aggregation
-    cluster_article_ids: Optional[Dict[str, List[str]]] = None  # Optional: Map cluster_id -> article_ids
+    cluster_id: Optional[str] = None  # Optional cluster ID
+    category: Optional[str] = None  # Optional category
+    article_ids: Optional[List[str]] = None  # Optional: Article IDs corresponding to source_articles
 
 
 class JudgeResult(BaseModel):
@@ -124,113 +121,94 @@ class JudgeResult(BaseModel):
     error: Optional[str] = None
 
 
-class EvaluateMegaResponse(BaseModel):
-    """Minimal response for mega evaluation."""
+class EvaluateClusterResponse(BaseModel):
+    """Minimal response for cluster evaluation."""
     request_id: str
     status: str  # "success" | "partial" | "fallback"
     num_judges_used: int  # Number of judges used in aggregation (0-3)
     scores: Dict[str, float]  # Averaged scores (always present: aggregated or fallback 3.0)
     individual_results: List[JudgeResult]  # Per-judge results (always 3 judges)
     error_reasons: Optional[List[str]] = None  # List of error messages from failed judges
-    cluster_article_ids: Optional[Dict[str, List[str]]] = None  # Cluster article IDs if provided
+    article_ids: Optional[List[str]] = None  # Article IDs if provided
     processed_at: str
 
 
-@router.post("/evaluate/mega", response_model=EvaluateMegaResponse)
-def evaluate_mega_endpoint(payload: EvaluateMegaRequest):
+@router.post("/evaluate/cluster", response_model=EvaluateClusterResponse)
+def evaluate_cluster_endpoint(payload: EvaluateClusterRequest):
     """
-    Evaluate a mega summary using all 3 LLM judges (qwen, mistral, gemma).
+    Evaluate a cluster summary using all 3 LLM judges (qwen, mistral, gemma).
     
     Processing Steps
     ----------------
-    1. Validate input (mega_summary and cluster_summaries must not be empty)
+    1. Validate input (summary and articles must not be empty)
     2. Call all 3 judges (qwen, mistral, gemma) in parallel
     3. Aggregate scores across successful judges
     4. Return averaged scores and individual judge results
     
     Metrics (1-5 scale)
     --------------------
-    - coherence: Logical flow and structure across clusters
-    - consistency: Factual consistency with cluster summaries
-    - relevance: Relevance to cluster summaries
+    - coherence: Logical flow and structure
+    - consistency: Factual consistency with source
+    - relevance: Relevance to source articles
     - fluency: Language quality and readability
     
     Constraints
     -----------
-    - mega_summary must not be empty
-    - cluster_summaries must have at least 1 cluster
+    - cluster_summary must not be empty
+    - source_articles must have at least 1 article
     - Always uses all 3 judges: qwen, mistral, gemma
     
     Parameters
     ----------
-    payload : EvaluateMegaRequest
-        Request containing mega summary and cluster summaries.
+    payload : EvaluateClusterRequest
+        Request containing summary and articles.
     
     Returns
     -------
-    EvaluateMegaResponse
+    EvaluateClusterResponse
         Aggregated evaluation scores and individual judge results.
     """
     
     # Validate input
-    if not payload.mega_summary or not payload.mega_summary.strip():
+    if not payload.cluster_summary or not payload.cluster_summary.strip():
         raise HTTPException(
             status_code=400,
-            detail="mega_summary cannot be empty"
+            detail="cluster_summary cannot be empty"
         )
     
-    if not payload.cluster_summaries or len(payload.cluster_summaries) == 0:
+    if not payload.source_articles or len(payload.source_articles) == 0:
         raise HTTPException(
             status_code=400,
-            detail="cluster_summaries must contain at least 1 cluster"
+            detail="source_articles must contain at least 1 article"
         )
     
-    # Filter empty summaries
-    valid_clusters = {
-        cluster_id: summary.strip()
-        for cluster_id, summary in payload.cluster_summaries.items()
-        if summary and summary.strip()
-    }
-    
-    if not valid_clusters:
+    # Filter empty articles
+    valid_articles = [art.strip() for art in payload.source_articles if art and art.strip()]
+    if not valid_articles:
         raise HTTPException(
             status_code=400,
-            detail="All cluster summaries are empty"
+            detail="All articles are empty"
         )
     
     # Format record for evaluation service
-    # Convert to format expected by evaluation_service: cluster_id -> {summary: "..."}
-    cluster_summaries_formatted = {
-        cluster_id: {"summary": summary}
-        for cluster_id, summary in valid_clusters.items()
+    record: Dict[str, Any] = {
+        "cluster_summary": payload.cluster_summary.strip(),
+        "source_articles": [{"text": art} for art in valid_articles],
     }
     
-    record: Dict[str, Any] = {
-        "mega_summary": payload.mega_summary.strip(),
-        "cluster_summaries": cluster_summaries_formatted,
-    }
+    if payload.cluster_id:
+        record["cluster_id"] = payload.cluster_id
+    
+    if payload.category:
+        record["category"] = payload.category
     
     # Always use all 3 judges: qwen, mistral, gemma
     models_to_use = ["qwen", "mistral", "gemma"]
     
     # Multi-model aggregation mode (always)
     try:
-        # Format cluster summaries as source text
-        source_parts = []
-        for cluster_id, summary_obj in cluster_summaries_formatted.items():
-            if isinstance(summary_obj, dict):
-                cat = summary_obj.get("category", "")
-                s = summary_obj.get("summary", "")
-            else:
-                cat, s = "", str(summary_obj)
-            if s:
-                header = f"[{cluster_id}]"
-                if cat:
-                    header += f" ({cat})"
-                source_parts.append(f"{header}\n{s}")
-        
-        source_text = "\n\n---\n\n".join(source_parts)
-        summary_text = payload.mega_summary.strip()
+        source_text = "\n\n---\n\n".join(valid_articles)
+        summary_text = payload.cluster_summary.strip()
         
         judge_results = []
         for model_name in models_to_use:
@@ -273,14 +251,14 @@ def evaluate_mega_endpoint(payload: EvaluateMegaRequest):
             for r in judge_results
         ]
         
-        return EvaluateMegaResponse(
+        return EvaluateClusterResponse(
             request_id=payload.request_id,
             status=overall_status,
             num_judges_used=num_used,
             scores=aggregated_scores,
             individual_results=individual_results,
             error_reasons=error_reasons if error_reasons else None,
-            cluster_article_ids=payload.cluster_article_ids,
+            article_ids=payload.article_ids,
             processed_at=datetime.utcnow().isoformat(),
         )
     

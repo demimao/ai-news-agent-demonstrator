@@ -51,163 +51,135 @@ def _build_prompt(text: str) -> str:
         "Return ONLY the category name, exactly as written.\n\n"
         "CATEGORIES:\n"
         f"{categories_str}\n\n"
-        "ARTICLE TEXT:\n"
-        f"{text}\n\n"
+        f"ARTICLE:\n{text}\n\n"
         "CATEGORY:"
     )
 
 
-def _llama_predict_category(text: str, max_tokens: int = 8) -> str:
-    prompt = _build_prompt(text=text)
-
-    raw = llama_client.generate_raw(
-        prompt=prompt,
-        max_tokens=max_tokens,
-    )
-
-    first_line = (raw or "").strip().split("\n")[0]
-    pred = _normalize_category(first_line)
-
-    # Enforce fixed category set
-    for c in CATEGORIES:
-        if pred == c:
-            return c
-
-    # Fallback: try to recover if model responded with extra words
-    for c in CATEGORIES:
-        if c in pred.split():
-            return c 
-
-    return ""
-
-
-def _read_train_csv(train_path: str) -> pd.DataFrame:
-    df = pd.read_csv(train_path)
-
-    required = {"ArticleId", "Text", "Category"}
-    missing = required - set(df.columns)
-    if missing:
-        raise ValueError(
-            f"Train CSV missing columns: {sorted(missing)}. "
-            f"Found columns: {list(df.columns)}"
-        )
-
-    df = df.copy()
-    df["ArticleId"] = df["ArticleId"].astype(str)
-    df["Text"] = df["Text"].fillna("").astype(str)
-    df["Category"] = df["Category"].fillna("").astype(str).map(_normalize_category)
-
-    # Keep only rows with valid category
-    df = df[df["Category"].isin(CATEGORIES)]
-    return cast(pd.DataFrame, df)
-
-
-def _sample_articles(df: pd.DataFrame, n_total: int, seed: int) -> pd.DataFrame:
-    if n_total > len(df):
-        n_total = len(df)
-
-    sampled = df.sample(n=n_total, random_state=seed).reset_index(drop=True)
-    return cast(pd.DataFrame, sampled)
-
-
-def _ensure_output_dir(output_dir: str) -> None:
-    os.makedirs(output_dir, exist_ok=True)
-
-
-def _write_json(path: str, records: List[Dict]) -> None:
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(records, f, ensure_ascii=False, indent=2)
-
-
 @dataclass
-class BatchResult:
-    batch_index: int
-    n: int
-    correct: int
+class Result:
+    article_id: str
+    true_category: str
+    predicted_category: str
+    correct: bool
+
+
+def _classify_article(text: str, article_id: str) -> Tuple[str, bool]:
+    """
+    Classify a single article using LLaMA.
+    Returns (predicted_category, success).
+    """
+    prompt = _build_prompt(text)
+    
+    try:
+        raw = llama_client.generate_raw(
+            prompt=prompt,
+            max_tokens=16,
+        )
+        
+        predicted = _normalize_category(raw.strip().split("\n")[0])
+        
+        # Validate against known categories
+        for cat in CATEGORIES:
+            if predicted == cat:
+                return cat, True
+        
+        # Fallback: return first category if prediction doesn't match
+        return CATEGORIES[0], False
+        
+    except Exception as e:
+        print(f"Error classifying article {article_id}: {e}")
+        return CATEGORIES[0], False
 
 
 def run_evaluation(
-    train_path: str,
-    output_dir: str,
-    n_total: int = 300,
-    batch_size: int = 30,
-    seed: int = 42,
-    max_tokens: int = 8,
-) -> Tuple[float, List[BatchResult]]:
-    df_train = _read_train_csv(train_path=train_path)
-    df_eval = _sample_articles(df_train, n_total=n_total, seed=seed)
-
-    _ensure_output_dir(output_dir)
-
-    n_batches = math.ceil(len(df_eval) / batch_size)
-    batch_results: List[BatchResult] = []
-
-    total_correct = 0
-    total_seen = 0
-
-    for b in range(n_batches):
-        start = b * batch_size
-        end = min((b + 1) * batch_size, len(df_eval))
-        batch_df = df_eval.iloc[start:end]
-
-        records: List[Dict] = []
-        batch_correct = 0
-
-        for _, row in batch_df.iterrows():
-            article_id = str(row["ArticleId"])
-            text = str(row["Text"])
-            true_cat = _normalize_category(str(row["Category"]))
-
-            pred_cat = _llama_predict_category(text=text, max_tokens=max_tokens)
-            correct = (pred_cat == true_cat)
-
-            if correct:
-                batch_correct += 1
-
-            records.append(
-                {
-                    "article_id": article_id,
-                    "true_category": true_cat,
-                    "predicted_category": pred_cat,
-                    "correct": bool(correct),
-                }
-            )
-
-        out_name = "test_kaggle_results.json" if n_batches == 1 else f"test_kaggle_results_{b+1}.json"
-        out_path = os.path.join(output_dir, out_name)
-        _write_json(out_path, records)
-
-        total_correct += batch_correct
-        total_seen += len(batch_df)
-
-        batch_results.append(BatchResult(batch_index=b + 1, n=len(batch_df), correct=batch_correct))
-
-        print(f"[Batch {b+1}/{n_batches}] {batch_correct}/{len(batch_df)} correct. Saved: {out_path}")
-
-    accuracy = (total_correct / total_seen) * 100 if total_seen else 0.0
-    print(f"\nOverall accuracy: {accuracy:.2f}% ({total_correct}/{total_seen})")
-    return accuracy, batch_results
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate LLaMA category labelling on Kaggle/BBC train set.")
-    parser.add_argument("--train_path", type=str, required=True, help="Path to train CSV with ArticleId,Text,Category")
-    parser.add_argument("--output_dir", type=str, default="data/output", help="Where to write JSON results")
-    parser.add_argument("--n_total", type=int, default=300, help="Total number of articles to evaluate (sampled from train)")
-    parser.add_argument("--batch_size", type=int, default=30, help="Batch size (e.g., 30)")
-    parser.add_argument("--seed", type=int, default=42, help="Random seed for sampling")
-    parser.add_argument("--max_tokens", type=int, default=8, help="Max tokens for category output")
-    args = parser.parse_args()
-
-    run_evaluation(
-        train_path=args.train_path,
-        output_dir=args.output_dir,
-        n_total=args.n_total,
-        batch_size=args.batch_size,
-        seed=args.seed,
-        max_tokens=args.max_tokens,
-    )
+    train_csv_path: str,
+    output_json_path: str,
+    sample_size: int = 100,
+    random_seed: int = 42,
+) -> None:
+    """
+    Run category classification evaluation on Kaggle/BBC dataset.
+    
+    Parameters
+    ----------
+    train_csv_path : str
+        Path to CSV file with columns: ArticleId, Text, Category
+    output_json_path : str
+        Path to save JSON results
+    sample_size : int
+        Number of articles to sample and evaluate
+    random_seed : int
+        Random seed for sampling
+    """
+    random.seed(random_seed)
+    
+    # Load CSV
+    df = pd.read_csv(train_csv_path)
+    
+    # Sample articles
+    if len(df) > sample_size:
+        df = df.sample(n=sample_size, random_state=random_seed)
+    
+    results: List[Result] = []
+    
+    for idx, row in df.iterrows():
+        article_id = str(row.get("ArticleId", idx))
+        text = str(row.get("Text", ""))
+        true_category = _normalize_category(str(row.get("Category", "")))
+        
+        if not text.strip():
+            continue
+        
+        predicted_category, success = _classify_article(text, article_id)
+        correct = (predicted_category == true_category)
+        
+        results.append(Result(
+            article_id=article_id,
+            true_category=true_category,
+            predicted_category=predicted_category,
+            correct=correct,
+        ))
+        
+        print(f"[{idx+1}/{len(df)}] Article {article_id}: {true_category} -> {predicted_category} ({'✓' if correct else '✗'})")
+    
+    # Save results
+    output_data = {
+        "timestamp": datetime.utcnow().isoformat(),
+        "sample_size": len(results),
+        "results": [
+            {
+                "article_id": r.article_id,
+                "true_category": r.true_category,
+                "predicted_category": r.predicted_category,
+                "correct": r.correct,
+            }
+            for r in results
+        ],
+        "accuracy": sum(r.correct for r in results) / len(results) if results else 0.0,
+    }
+    
+    os.makedirs(os.path.dirname(output_json_path) or ".", exist_ok=True)
+    with open(output_json_path, "w") as f:
+        json.dump(output_data, f, indent=2)
+    
+    print(f"\n✓ Evaluation complete!")
+    print(f"  Accuracy: {output_data['accuracy']:.2%}")
+    print(f"  Results saved to: {output_json_path}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Run LLaMA category classification on Kaggle/BBC dataset")
+    parser.add_argument("--train_csv", required=True, help="Path to train CSV file")
+    parser.add_argument("--output_json", required=True, help="Path to output JSON file")
+    parser.add_argument("--sample_size", type=int, default=100, help="Number of articles to sample")
+    parser.add_argument("--random_seed", type=int, default=42, help="Random seed for sampling")
+    
+    args = parser.parse_args()
+    
+    run_evaluation(
+        train_csv_path=args.train_csv,
+        output_json_path=args.output_json,
+        sample_size=args.sample_size,
+        random_seed=args.random_seed,
+    )

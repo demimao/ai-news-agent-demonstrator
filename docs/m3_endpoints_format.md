@@ -643,6 +643,130 @@ Evaluates mega summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 ---
 
+## 10. `/translate/cluster_summary_de`
+
+**POST** `/translate/cluster_summary_de`
+
+Translates cluster summaries from English to German. Adds `summary_de` field to the cluster summary object.
+
+### Request (Minimal)
+
+```json
+{
+  "payload": {
+    "cluster_summary": {
+      "summary": "English cluster summary text...",
+      "cluster_id": "cluster_001",
+      "article_ids": ["article_001", "article_002"]
+    }
+  }
+}
+```
+
+**Required Fields:**
+- `payload` (object): Full payload object containing cluster summary
+- `payload.cluster_summary` (object): Cluster summary object
+- `payload.cluster_summary.summary` (string): English summary text to translate
+
+**Note:** If `summary` is empty, `summary_de` will be set to empty string.
+
+### Response (Minimal)
+
+```json
+{
+  "payload": {
+    "cluster_summary": {
+      "summary": "English cluster summary text...",
+      "summary_de": "Deutsche Cluster-Zusammenfassung...",
+      "cluster_id": "cluster_001",
+      "article_ids": ["article_001", "article_002"]
+    }
+  }
+}
+```
+
+**Response Fields:**
+- `payload` (object): Same payload structure as request
+- `payload.cluster_summary.summary_de` (string): German translation of the summary
+
+**Note:** All other fields in the payload are preserved unchanged. Only `summary_de` is added/updated.
+
+---
+
+## 11. `/translate/mega_summary_de`
+
+**POST** `/translate/mega_summary_de`
+
+Translates mega summaries and their constituent cluster summaries from English to German. Adds `summary_de` fields to both mega summary and all cluster summaries.
+
+**Recommendation:**
+- If the frontend already has the English summaries (e.g., from a previous endpoint call), you don't need to return them again — return only summary_de.
+- If the frontend needs both languages or doesn't have English cached, return both.
+- Hence, you can decide to take out "summary" and leave only "sumamry_de" or not in the request format, based on that you have.
+
+### Request (Minimal)
+
+```json
+{
+  "payload": {
+    "mega_summary": {
+      "summary": "English mega summary text..."
+    },
+    "cluster_summaries": {
+      "cluster_1": {
+        "summary": "First cluster summary in English..."
+      },
+      "cluster_2": {
+        "summary": "Second cluster summary in English..."
+      }
+    }
+  }
+}
+```
+
+**Required Fields:**
+- `payload` (object): Full payload object
+- `payload.mega_summary` (object): Mega summary object
+- `payload.mega_summary.summary` (string): English mega summary text to translate
+
+**Optional Fields:**
+- `payload.cluster_summaries` (object): Dictionary mapping cluster_id -> cluster object
+- `payload.cluster_summaries[cluster_id].summary` (string): English cluster summary text to translate
+
+**Note:** If `cluster_summaries` is not provided, only the mega summary is translated. Empty summaries result in empty `summary_de` fields.
+
+### Response (Minimal)
+
+```json
+{
+  "payload": {
+    "mega_summary": {
+      "summary": "English mega summary text...",
+      "summary_de": "Deutsche Mega-Zusammenfassung..."
+    },
+    "cluster_summaries": {
+      "cluster_1": {
+        "summary": "First cluster summary in English...",
+        "summary_de": "Erste Cluster-Zusammenfassung auf Deutsch..."
+      },
+      "cluster_2": {
+        "summary": "Second cluster summary in English...",
+        "summary_de": "Zweite Cluster-Zusammenfassung auf Deutsch..."
+      }
+    }
+  }
+}
+```
+
+**Response Fields:**
+- `payload` (object): Same payload structure as request
+- `payload.mega_summary.summary_de` (string): German translation of mega summary
+- `payload.cluster_summaries[cluster_id].summary_de` (string): German translation of each cluster summary
+
+**Note:** All other fields in the payload are preserved unchanged. Only `summary_de` fields are added/updated.
+
+---
+
 ## Evaluation Metrics Explanation
 
 ### Coherence (1-5)
