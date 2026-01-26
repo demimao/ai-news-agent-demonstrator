@@ -112,6 +112,7 @@ from api.endpoints.keywords import router as keywords_router
 from api.endpoints.category_label import router as category_label_router
 from api.endpoints.cluster_incremental import router as cluster_incremental_router
 from api.endpoints.cluster_incremental_n8n import router as cluster_incremental_n8n_router
+from api.endpoints.cluster_articles_n8n import router as cluster_articles_n8n_router
 from api.endpoints.cluster_maintenance import router as cluster_maintenance_router
 from api.endpoints.cluster_stats import router as cluster_stats_router
 
@@ -138,6 +139,7 @@ app.include_router(keywords_router)
 app.include_router(category_label_router)
 app.include_router(cluster_incremental_router)
 app.include_router(cluster_incremental_n8n_router)
+app.include_router(cluster_articles_n8n_router)
 app.include_router(cluster_maintenance_router)
 app.include_router(cluster_stats_router)
 app.include_router(translate_cluster_summary_router)

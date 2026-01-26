@@ -336,7 +336,98 @@ n8n retrieves centroids from OpenSearch → Sends to backend → Backend matches
 
 ---
 
-## 6. `/cluster_maintenance`
+## 6. `/cluster_articles_n8n`
+
+**POST** `/cluster_articles_n8n`
+
+Lightweight clustering endpoint for n8n integration. Performs clustering on articles and returns cluster assignments with centroids. No summarization, keywords, or labels - just clustering.
+
+### Request (Minimal)
+
+```json
+{
+  "request_id": "req_001",
+  "articles": [
+    {
+      "id": "article_001",
+      "title": "Article Title",
+      "body": "Article body text...",
+      "language": "en"
+    }
+  ]
+}
+```
+
+**Required Fields:**
+- `request_id` (string): Request identifier
+- `articles` (array): List of articles to cluster (min 1)
+  - `id` (string): Article ID
+  - `title` (string): Article title
+  - `body` (string): Article body
+  - `language` (string): Language code
+
+**Optional Fields:**
+- `min_cluster_size` (int): Minimum cluster size for HDBSCAN (default: 2, min: 1)
+- `method` (string): Clustering method - "hdbscan" or "kmeans" (default: "hdbscan")
+
+### Response (Minimal)
+
+```json
+{
+  "request_id": "req_001",
+  "total_articles": 1,
+  "total_clusters": 1,
+  "clusters": [
+    {
+      "cluster_id": 0,
+      "article_ids": ["article_001"],
+      "article_count": 1,
+      "centroid_embedding": [0.123, -0.456, ...]
+    }
+  ],
+  "processed_at": "2025-01-15T12:00:00Z"
+}
+```
+
+**Response Fields:**
+- `request_id` (string): Echo of request ID
+- `total_articles` (int): Total articles processed
+- `total_clusters` (int): Number of clusters created
+- `clusters` (array): List of clusters
+  - `cluster_id` (int): Cluster ID (0-based)
+  - `article_ids` (array): Article IDs in this cluster
+  - `article_count` (int): Number of articles in cluster
+  - `centroid_embedding` (array): Centroid vector (384-dim) for similarity matching
+- `processed_at` (string): ISO timestamp
+
+**Note:** 
+- Articles are translated to English and summarized before clustering
+- Centroids are normalized vectors suitable for cosine similarity matching
+- Use this endpoint for clustering only; use other endpoints for summarization, keywords, or labels
+
+**OpenSearch Integration: (this part is for my understanding of the flow so I know what to do next)**
+- n8n receives this response from the backend
+- n8n transforms each cluster in `clusters` array and stores it in OpenSearch
+- OpenSearch document structure:
+  ```json
+  {
+    "cluster_id": "uuid_123",  // n8n generates UUID (or uses cluster_id as string)
+    "centroid_embedding": [0.123, -0.456, ...],  // 384-dim vector
+    "article_ids": ["article_001"],
+    "article_count": 1,
+    "status": "active",
+    "created_at": "2025-01-15T12:00:00Z",
+    "last_updated": "2025-01-15T12:00:00Z",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_dimension": 384
+  }
+  ```
+- n8n adds metadata (status, timestamps, embedding_model) before storing
+- Each cluster becomes one OpenSearch document (indexed by cluster_id)
+
+---
+
+## 7. `/cluster_maintenance`
 
 **POST** `/cluster_maintenance`
 
