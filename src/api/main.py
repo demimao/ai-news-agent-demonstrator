@@ -98,8 +98,6 @@ from llm_engine.summarizer_bart import (
 
 # New unified model loader (BART <-> LLaMA adapter)
 from llm_engine.model_loader import get_summarizer_backend
-# Low-level LLaMA client (for /llama/generate)
-from llm_engine import llama_client
 
 # Clustering endpoints
 from api.endpoints.summarize_batch import router as summarize_batch_router
@@ -182,76 +180,6 @@ class BatchRequest(BaseModel):
 # NOTE: /summarize_batch endpoint is now handled by summarize_batch_router
 # (see app.include_router(summarize_batch_router) above)
 # The duplicate endpoint that was here has been removed to avoid route conflicts.
-# ------------------------------
-# Tone Rewriting Endpoint (LLaMA)
-# ------------------------------
-
-from llm_engine.tone_rewriter_llama import rewrite_summary
-
-class ToneRewriteRequest(BaseModel):
-    """
-    Request format for style and format rewriting.
-
-    Example:
-        {
-            "text": "Original summary...",
-            "writing_style": "journalistic",
-            "output_format": "paragraph",
-            "language": "en"
-        }
-    """
-    text: str
-    writing_style: Literal[
-        "journalistic",
-        "academic",
-        "executive",
-        "linkedin"
-    ] = "journalistic"
-    output_format: Literal[
-        "paragraph",
-        "bullet_points",
-        "tldr",
-        "sections"
-    ] = "paragraph"
-    language: Optional[str] = "en"
-    max_tokens: Optional[int] = None
-
-
-class ToneRewriteResponse(BaseModel):
-    """
-    Response format for rewritten tone text.
-    """
-    model: str
-    writing_style: str
-    output_format: str
-    rewritten_text: str
-
-
-@app.post("/llama/rewrite_tone", response_model=ToneRewriteResponse)
-def llama_rewrite_tone(payload: ToneRewriteRequest) -> ToneRewriteResponse:
-    """
-    Rewrites a summary/article into a different editorial tone (e.g. liberal, conservative).
-
-    This is a post-processing operation — it does NOT change the summarization backend.
-    """
-    rewritten = rewrite_summary(
-        text=payload.text,
-        writing_style=payload.writing_style,
-        output_format=payload.output_format,
-        language=payload.language or "en",
-        max_tokens=payload.max_tokens,
-    )
-
-    model_name = llama_client.get_model_name()
-
-    return ToneRewriteResponse(
-        model=model_name,
-        writing_style=payload.writing_style,
-        output_format=payload.output_format,
-        rewritten_text=rewritten,
-    )
-
-
 # ------------------------------
 # Please don't change below! Legacy BART-based Endpoints (Milestone 1 compatibility)
 # ------------------------------
