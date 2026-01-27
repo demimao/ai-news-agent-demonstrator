@@ -6,39 +6,15 @@ from datetime import datetime
 from pathlib import Path
 
 import requests
-from openai import OpenAI
 
 # ------------------------------------------------------------
-# Backend switch
-#   - hf      : Hugging Face router (remote, needs HF_TOKEN)
-#   - ollama  : local Ollama server (no token, runs on your machine)
+# Ollama-only backend (local, no cloud models)
 # ------------------------------------------------------------
-JUDGE_BACKEND = os.getenv("JUDGE_BACKEND", "ollama").strip().lower()
-
-# HF router setup (only required when using remote backend)
-HF_TOKEN = os.getenv("HF_TOKEN")
-if JUDGE_BACKEND == "hf" and not HF_TOKEN:
-    raise RuntimeError("HF_TOKEN not set (required when JUDGE_BACKEND=hf)")
-
-client = None
-if JUDGE_BACKEND == "hf":
-    client = OpenAI(
-        base_url="https://router.huggingface.co/v1",
-        api_key=HF_TOKEN,
-    )
-
-# Remote models (via HF Inference Providers)
-QWEN_MODEL = "Qwen/Qwen2.5-7B-Instruct:together"
-MISTRAL_MODEL = "mistralai/Mistral-7B-Instruct-v0.2:featherless-ai"
-DEEPSEEK_MODEL = "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B:novita"
-# Optional remote Gemma (only used if you ever switch back to HF backend)
-GEMMA_MODEL = "google/gemma-2-9b-it"
 
 # Local Ollama models
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_QWEN_MODEL = os.getenv("OLLAMA_QWEN_MODEL", "qwen2.5:7b-instruct")
 OLLAMA_MISTRAL_MODEL = os.getenv("OLLAMA_MISTRAL_MODEL", "mistral:7b-instruct")
-OLLAMA_DEEPSEEK_MODEL = os.getenv("OLLAMA_DEEPSEEK_MODEL", "deepseek-r1:8b")
 OLLAMA_GEMMA_MODEL = os.getenv("OLLAMA_GEMMA_MODEL", "gemma2:9b")
 
 # Debug output (only written on failure)
@@ -380,22 +356,10 @@ def _judge(
 
     def _call(messages: list[dict], *, t: float, mt: int, stage: str) -> str:
         try:
-            if JUDGE_BACKEND == "ollama":
-                return _ollama_chat(model=model, messages=messages, temperature=t, max_tokens=mt)
-
-            if client is None:
-                raise RuntimeError("HF client not initialized; set HF_TOKEN or use JUDGE_BACKEND=ollama")
-
-            resp = client.chat.completions.create(
-                model=model,
-                messages=messages,
-                temperature=t,
-                max_tokens=mt,
-            )
-            return resp.choices[0].message.content or ""
+            return _ollama_chat(model=model, messages=messages, temperature=t, max_tokens=mt)
         except Exception as e:
             dbg_path = _write_debug_output(
-                backend=JUDGE_BACKEND,
+                backend="ollama",
                 model=model,
                 stage=f"{stage}_request_error",
                 run_name=run_name,
@@ -420,7 +384,7 @@ def _judge(
     except Exception as e_call:
         # Absolute fallback: never error
         dbg = _write_debug_output(
-            backend=JUDGE_BACKEND,
+            backend="ollama",
             model=model,
             stage="final_fallback_used_call_error",
             run_name=run_name,
@@ -443,7 +407,7 @@ def _judge(
         return scores
     except Exception as e1:
         dbg_path1 = _write_debug_output(
-            backend=JUDGE_BACKEND,
+            backend="ollama",
             model=model,
             stage="attempt1_raw_output",
             run_name=run_name,
@@ -473,7 +437,7 @@ def _judge(
             text2 = _call(repair_messages, t=0, mt=repair_max_tokens, stage="repair")
         except Exception as e_call2:
             dbg = _write_debug_output(
-                backend=JUDGE_BACKEND,
+                backend="ollama",
                 model=model,
                 stage="final_fallback_used_repair_call_error",
                 run_name=run_name,
@@ -505,7 +469,7 @@ def _judge(
             return scores
         except Exception as e2:
             dbg_path2 = _write_debug_output(
-                backend=JUDGE_BACKEND,
+                backend="ollama",
                 model=model,
                 stage="repair_raw_output",
                 run_name=run_name,
@@ -518,7 +482,7 @@ def _judge(
 
             # FINAL FALLBACK: never error; return default neutral scores.
             dbg_final = _write_debug_output(
-                backend=JUDGE_BACKEND,
+                backend="ollama",
                 model=model,
                 stage="final_fallback_used",
                 run_name=run_name,
@@ -547,23 +511,14 @@ def _judge(
             return scores
 
 
-# Public wrappers (same interface)
+# Public wrappers (Ollama-only)
 def judge_with_qwen(source_text: str, summary_text: str, **kwargs: Any) -> dict:
-    chosen = OLLAMA_QWEN_MODEL if JUDGE_BACKEND == "ollama" else QWEN_MODEL
-    return _judge(chosen, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+    return _judge(OLLAMA_QWEN_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
 
 
 def judge_with_mistral(source_text: str, summary_text: str, **kwargs: Any) -> dict:
-    chosen = OLLAMA_MISTRAL_MODEL if JUDGE_BACKEND == "ollama" else MISTRAL_MODEL
-    return _judge(chosen, source_text, summary_text, temperature=0, use_system=True, **kwargs)
-
-
-def judge_with_deepseek(source_text: str, summary_text: str, **kwargs: Any) -> dict:
-    chosen = OLLAMA_DEEPSEEK_MODEL if JUDGE_BACKEND == "ollama" else DEEPSEEK_MODEL
-    # DeepSeek recommends: no system prompt. For local deepseek-r1, also prefer no system.
-    return _judge(chosen, source_text, summary_text, temperature=0, use_system=False, **kwargs)
+    return _judge(OLLAMA_MISTRAL_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
 
 
 def judge_with_gemma(source_text: str, summary_text: str, **kwargs: Any) -> dict:
-    chosen = OLLAMA_GEMMA_MODEL if JUDGE_BACKEND == "ollama" else GEMMA_MODEL
-    return _judge(chosen, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+    return _judge(OLLAMA_GEMMA_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)

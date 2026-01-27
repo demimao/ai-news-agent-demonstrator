@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Any, Dict, Tuple, Callable
 
-from src.evaluation.llm_judge import judge_with_qwen, judge_with_mistral, judge_with_deepseek, judge_with_gemma
+from src.evaluation.llm_judge import judge_with_qwen, judge_with_mistral, judge_with_gemma
 
 
 def _get_judge(model: str) -> Callable[..., Dict[str, Any]]:
@@ -10,11 +10,9 @@ def _get_judge(model: str) -> Callable[..., Dict[str, Any]]:
         return judge_with_qwen
     if m == "mistral":
         return judge_with_mistral
-    if m == "deepseek":
-        return judge_with_deepseek
     if m == "gemma":
         return judge_with_gemma
-    raise ValueError("model must be one of: qwen, mistral, deepseek", "gemma")
+    raise ValueError("model must be one of: qwen, mistral, gemma")
 
 
 def _extract_cluster(record: Dict[str, Any]) -> Tuple[str, str, Dict[str, Any]]:
