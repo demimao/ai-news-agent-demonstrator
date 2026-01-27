@@ -86,11 +86,6 @@ def espn():
 	articles = get_espn_articles()
 	return articles
 
-@app.get("/welt")
-def faz():
-	articles = get_welt_articles()
-	return articles
-
 @app.get("/foxnews")
 def foxnews():
 	articles = get_foxnews_articles()
@@ -157,7 +152,7 @@ def scmp_politics():
 def tagesspiegel():
 	articles = get_all_articles_content()
 	return articles
-# date format is of type datetime, not of type string, thus cant be put in a json, TODO
+
 @app.get("/tass")
 def tass():
 	articles = get_tass_articles()
@@ -176,6 +171,11 @@ def rss():
 @app.get("/timesofindia")
 def timesofindia():
 	articles = get_timesofindia_articles()
+	return articles
+
+@app.get("/welt")
+def faz():
+	articles = get_welt_articles()
 	return articles
 
 @app.get("/yahoofinance")

@@ -2,6 +2,7 @@
 
 ## Status of Scrapers
 - [ ] ABC
+- [x] Bild
 - [ ] China Daily
 - [x] CNN
 - [x] ESPN
@@ -16,10 +17,13 @@
 - [x] SBS
 - [x] South China Morning Post (economics)
 - [x] South China Morning Post (politics)
+- [ ] Spiegel
+- [ ] Tagesspiegel
 - [x] Tass
 - [x] TeleSur
 - [x] The News International
 - [x] The Times of India
+- [ ] Welt
 - [x] Yahoo Finance
 - [x] Yahoo News
 
