@@ -70,13 +70,13 @@ def _classify_article(text: str, article_id: str) -> Tuple[str, bool]:
     Returns (predicted_category, success).
     """
     prompt = _build_prompt(text)
-    
+
     try:
-        raw = llama_client.generate_raw(
-            prompt=prompt,
+    raw = llama_client.generate_raw(
+        prompt=prompt,
             max_tokens=16,
-        )
-        
+    )
+
         predicted = _normalize_category(raw.strip().split("\n")[0])
         
         # Validate against known categories
@@ -127,7 +127,7 @@ def run_evaluation(
         article_id = str(row.get("ArticleId", idx))
         text = str(row.get("Text", ""))
         true_category = _normalize_category(str(row.get("Category", "")))
-        
+
         if not text.strip():
             continue
         
@@ -176,7 +176,7 @@ if __name__ == "__main__":
     parser.add_argument("--random_seed", type=int, default=42, help="Random seed for sampling")
     
     args = parser.parse_args()
-    
+
     run_evaluation(
         train_csv_path=args.train_csv,
         output_json_path=args.output_json,

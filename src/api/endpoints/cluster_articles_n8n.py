@@ -20,11 +20,13 @@ Design Notes
 """
 
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Dict
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 import logging
 import numpy as np
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 
 from api.schemas import Article
 from llm_engine.summarizer_llama import summarize_articles_batch
@@ -60,11 +62,12 @@ class ClusterArticlesN8NResponse(BaseModel):
     total_articles: int
     total_clusters: int
     clusters: List[ClusterN8N]
+    article_summaries: Optional[Dict[str, str]] = None  # Map: article_id -> summary text
     processed_at: str
 
 
-@router.post("/cluster_articles_n8n", response_model=ClusterArticlesN8NResponse)
-def cluster_articles_n8n_endpoint(payload: ClusterArticlesN8NRequest):
+@router.post("/cluster_create", response_model=ClusterArticlesN8NResponse)
+async def cluster_articles_n8n_endpoint(payload: ClusterArticlesN8NRequest):
     """
     Cluster articles using SBERT embeddings and HDBSCAN/KMeans.
     
@@ -119,28 +122,43 @@ def cluster_articles_n8n_endpoint(payload: ClusterArticlesN8NRequest):
             detail="method must be 'hdbscan' or 'kmeans'"
         )
     
-    # Step 1: Translate and summarize articles
+    # Step 1: Translate articles in parallel (with early exit for English)
     logger.info(f"[CLUSTER_ARTICLES_N8N] Processing {len(payload.articles)} articles...")
     
+    # Prepare article dicts for parallel translation
+    article_dicts = []
+    for art in payload.articles:
+        art_dict = art.model_dump() if hasattr(art, "model_dump") else art.dict()
+        article_dicts.append(art_dict)
+    
+    # Translate articles in parallel (5 workers)
+    def translate_with_fallback(art_dict: dict) -> dict:
+        """Translate article with error handling."""
+        try:
+            return translate_single_article(art_dict)
+        except ValueError as e:
+            logger.warning(f"[CLUSTER_ARTICLES_N8N] Translation unsupported for article id={art_dict.get('id')}: {e}")
+            translated = dict(art_dict)
+            translated["language"] = "en"
+            translated["original_language"] = art_dict.get("language", "en")
+            return translated
+        except Exception as e:
+            logger.warning(f"[CLUSTER_ARTICLES_N8N] Translation failed for article id={art_dict.get('id')}: {e}")
+            translated = dict(art_dict)
+            translated["language"] = "en"
+            translated["original_language"] = art_dict.get("language", "en")
+            return translated
+    
+    # Translate articles in parallel using ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        translated_articles = list(executor.map(translate_with_fallback, article_dicts))
+    
+    # Prepare articles for summarization
     articles_for_clustering = []
     article_map = {}
     
-    for art in payload.articles:
-        art_dict = art.model_dump() if hasattr(art, "model_dump") else art.dict()
-        
-        # Translate to English if needed
-        try:
-            translated = translate_single_article(art_dict)
-        except ValueError as e:
-            logger.warning(f"[CLUSTER_ARTICLES_N8N] Translation unsupported for article id={art.id}: {e}")
-            translated = dict(art_dict)
-            translated["language"] = "en"
-            translated["original_language"] = art_dict.get("language", "en")
-        except Exception as e:
-            logger.warning(f"[CLUSTER_ARTICLES_N8N] Translation failed for article id={art.id}: {e}")
-            translated = dict(art_dict)
-            translated["language"] = "en"
-            translated["original_language"] = art_dict.get("language", "en")
+    for i, art in enumerate(payload.articles):
+        translated = translated_articles[i]
         
         # Prepare text for summarization
         title_en = translated.get("title", "") or ""
@@ -160,12 +178,18 @@ def cluster_articles_n8n_endpoint(payload: ClusterArticlesN8NRequest):
             detail="No valid articles after processing"
         )
     
-    # Step 2: Summarize articles
+    # Step 2: Summarize articles in parallel
     logger.info(f"[CLUSTER_ARTICLES_N8N] Summarizing {len(articles_for_clustering)} articles...")
-    summarized_articles = summarize_articles_batch(
-        articles=[{"id": a["id"], "text": a["text"]} for a in articles_for_clustering],
-        language="en",
-    )
+    loop = asyncio.get_event_loop()
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        summarized_articles = await loop.run_in_executor(
+            executor,
+            summarize_articles_batch,
+            [{"id": a["id"], "text": a["text"]} for a in articles_for_clustering],
+            100,  # target_words_per_article
+            "en",  # language
+            5,     # max_workers
+        )
     
     # Create mapping from article ID to summary
     article_id_to_summary = {}
@@ -251,10 +275,18 @@ def cluster_articles_n8n_endpoint(payload: ClusterArticlesN8NRequest):
     
     logger.info(f"[CLUSTER_ARTICLES_N8N] Returning {len(cluster_results)} clusters")
     
+    # Return article summaries for n8n to cache
+    article_summaries_dict = {
+        article_id: summary
+        for article_id, summary in article_id_to_summary.items()
+        if summary  # Only include non-empty summaries
+    }
+    
     return ClusterArticlesN8NResponse(
         request_id=payload.request_id,
         total_articles=len(payload.articles),
         total_clusters=len(cluster_results),
         clusters=cluster_results,
+        article_summaries=article_summaries_dict if article_summaries_dict else None,
         processed_at=datetime.utcnow().isoformat(),
     )

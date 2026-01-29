@@ -133,7 +133,7 @@ class EvaluateClusterResponse(BaseModel):
     processed_at: str
 
 
-@router.post("/evaluate/cluster", response_model=EvaluateClusterResponse)
+@router.post("/evaluate_cluster", response_model=EvaluateClusterResponse)
 def evaluate_cluster_endpoint(payload: EvaluateClusterRequest):
     """
     Evaluate a cluster summary using all 3 LLM judges (qwen, mistral, gemma).

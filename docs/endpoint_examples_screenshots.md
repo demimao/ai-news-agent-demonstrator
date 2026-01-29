@@ -82,6 +82,46 @@ We have a mega summary covering multiple clusters (German politics and internati
 
 ---
 
+## Example 2b: `/summarize_with_style_plain` - Styling with Journalistic, Bullet Points, and Institutional Tone
+
+### Scenario
+We have a mega summary covering multiple clusters (German politics and international military). We want to style it with journalistic writing style, bullet points format, and institutional tone.
+
+### Request
+
+```json
+{
+  "request_id": "style_req_002b",
+  "summary": "German Chancellor Friedrich Merz has defended the government's pension reform package, offering a compromise to the Young Union. The reform maintains the 48% pension floor until 2031, with plans for fundamental reform after 2032. Meanwhile, Germany has introduced mandatory military screening for all young men starting with the 2008 cohort, while keeping military service voluntary. The government aims to address personnel shortages in the Bundeswehr through voluntary recruitment with financial incentives. On the international front, the US aircraft carrier USS Gerald R. Ford has arrived in the Caribbean as part of anti-drug operations, though Venezuela views the military presence as a threat. The US has conducted multiple strikes against alleged drug smuggling boats, resulting in dozens of casualties.",
+  "writing_style": "journalistic",
+  "output_format": "bullet_points",
+  "institutional": true,
+  "article_ids": ["article_002", "article_003", "article_005"]
+}
+```
+
+### Response
+
+```json
+{
+  "request_id": "style_req_002b",
+  "styled_summary": "- German Chancellor Friedrich Merz has defended the government's pension reform package, proposing a compromise to the Young Union. The legislation maintains a 48% pension floor through 2031, with commitments to comprehensive reform beginning in 2032.\n- Germany has implemented mandatory military screening for all young men from the 2008 cohort onward, while preserving voluntary military service. This approach targets Bundeswehr personnel gaps through incentivized voluntary recruitment.\n- The US aircraft carrier USS Gerald R. Ford has deployed to the Caribbean region as part of US anti-drug operations. Venezuela has characterized this military presence as threatening.\n- US forces have executed multiple strikes against suspected drug smuggling vessels, resulting in significant casualties.",
+  "writing_style": "journalistic",
+  "output_format": "bullet_points",
+  "institutional": true,
+  "article_ids": ["article_002", "article_003", "article_005"],
+  "processed_at": "2025-01-15T14:36:00Z"
+}
+```
+
+**Note:** 
+- Institutional tone is applied: formal, impersonal, cautious wording
+- Journalistic style: clear, factual, inverted pyramid structure
+- Bullet points format: each bullet is one sentence, using '-' symbol
+- The institutional tone in bullet points may be slightly softened for clarity (as per warning logic)
+
+---
+
 ## Example 3: `/keywords` - Extracting Keywords from Cluster Summary
 
 ### Scenario
@@ -424,6 +464,369 @@ We want to evaluate a mega summary covering multiple clusters.
 
 ---
 
+## Example 9: `/evaluate/cluster` - Evaluation with Partial Fallback (drop_fallbacks: true)
+
+### Scenario
+We want to evaluate a cluster summary, but one judge (gemma) fails. With `drop_fallbacks: true`, the system automatically uses only the remaining 2 successful judges (qwen, mistral) and excludes gemma's fallback scores.
+
+### Request
+
+```json
+{
+  "request_id": "eval_req_002",
+  "cluster_summary": "German Chancellor Friedrich Merz has defended the government's pension reform package, offering a compromise to the Young Union. The reform maintains the 48% pension floor until 2031, with plans for fundamental reform after 2032.",
+  "source_articles": [
+    "German Chancellor Friedrich Merz has defended the government's pension reform package, offering a compromise to the Young Union. The reform maintains the 48% pension floor until 2031."
+  ],
+  "drop_fallbacks": true,
+  "cluster_id": "cluster_1",
+  "category": "Economics",
+  "article_ids": ["article_002"]
+}
+```
+
+### Response (Partial Fallback - drop_fallbacks: true)
+
+```json
+{
+  "request_id": "eval_req_002",
+  "status": "partial",
+  "num_judges_used": 2,
+  "scores": {
+    "coherence": 4.5,
+    "consistency": 4.0,
+    "relevance": 4.5,
+    "fluency": 4.5
+  },
+  "individual_results": [
+    {
+      "model": "qwen",
+      "status": "success",
+      "scores": {
+        "coherence": 5,
+        "consistency": 4,
+        "relevance": 5,
+        "fluency": 5
+      }
+    },
+    {
+      "model": "mistral",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 4,
+        "relevance": 4,
+        "fluency": 4
+      }
+    },
+    {
+      "model": "gemma",
+      "status": "failed",
+      "scores": {
+        "coherence": 3.0,
+        "consistency": 3.0,
+        "relevance": 3.0,
+        "fluency": 3.0
+      },
+      "error": "Connection timeout: Ollama server not responding"
+    }
+  ],
+  "error_reasons": [
+    "gemma: Connection timeout: Ollama server not responding"
+  ],
+  "article_ids": ["article_002"],
+  "processed_at": "2025-01-15T15:12:00Z"
+}
+```
+
+**Note:** 
+- Status is `"partial"` because only 2 out of 3 judges succeeded
+- `num_judges_used: 2` indicates aggregation used only successful judges
+- Scores are averaged from qwen and mistral only (gemma excluded due to `drop_fallbacks: true`)
+- `error_reasons` lists the failure from gemma
+- gemma's scores show fallback defaults (3.0) but are excluded from aggregation
+
+---
+
+## Example 9b: `/evaluate/cluster` - Evaluation with Partial Fallback (drop_fallbacks: false)
+
+### Scenario
+We want to evaluate a cluster summary, but one judge (gemma) returns fallback scores (couldn't parse response). With `drop_fallbacks: false`, the system includes gemma's fallback scores (3.0) in the aggregation, averaging across all 3 judges.
+
+### Request
+
+```json
+{
+  "request_id": "eval_req_002b",
+  "cluster_summary": "German Chancellor Friedrich Merz has defended the government's pension reform package, offering a compromise to the Young Union. The reform maintains the 48% pension floor until 2031, with plans for fundamental reform after 2032.",
+  "source_articles": [
+    "German Chancellor Friedrich Merz has defended the government's pension reform package, offering a compromise to the Young Union. The reform maintains the 48% pension floor until 2031."
+  ],
+  "drop_fallbacks": false,
+  "cluster_id": "cluster_1",
+  "category": "Economics",
+  "article_ids": ["article_002"]
+}
+```
+
+### Response (Partial Fallback - drop_fallbacks: false)
+
+```json
+{
+  "request_id": "eval_req_002b",
+  "status": "partial",
+  "num_judges_used": 3,
+  "scores": {
+    "coherence": 4.0,
+    "consistency": 3.67,
+    "relevance": 4.0,
+    "fluency": 4.0
+  },
+  "individual_results": [
+    {
+      "model": "qwen",
+      "status": "success",
+      "scores": {
+        "coherence": 5,
+        "consistency": 4,
+        "relevance": 5,
+        "fluency": 5
+      }
+    },
+    {
+      "model": "mistral",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 4,
+        "relevance": 4,
+        "fluency": 4
+      }
+    },
+    {
+      "model": "gemma",
+      "status": "fallback",
+      "scores": {
+        "coherence": 3.0,
+        "consistency": 3.0,
+        "relevance": 3.0,
+        "fluency": 3.0
+      },
+      "error": "Could not parse JSON from model output"
+    }
+  ],
+  "error_reasons": [
+    "gemma: Could not parse JSON from model output"
+  ],
+  "article_ids": ["article_002"],
+  "processed_at": "2025-01-15T15:12:30Z"
+}
+```
+
+**Note:** 
+- Status is `"partial"` because 1 judge returned fallback scores
+- `num_judges_used: 3` indicates all 3 judges were included in aggregation (including gemma's fallback scores)
+- Scores are averaged from qwen (5,4,5,5), mistral (4,4,4,4), and gemma's fallback (3.0,3.0,3.0,3.0)
+- Example calculation: coherence = (5 + 4 + 3.0) / 3 = 4.0, consistency = (4 + 4 + 3.0) / 3 = 3.67
+- `error_reasons` lists the reason gemma used fallback scores
+- gemma's fallback scores (3.0) are included in the aggregation, lowering the overall average compared to Example 9
+
+---
+
+## Example 10: `/evaluate/cluster` - Evaluation with Full Fallback
+
+### Scenario
+We want to evaluate a cluster summary, but all 3 judges fail (e.g., Ollama server is down). The system automatically returns default fallback scores (3.0 for all metrics).
+
+### Request
+
+```json
+{
+  "request_id": "eval_req_003",
+  "cluster_summary": "The UK government has announced major asylum policy reforms aimed at reducing illegal migration.",
+  "source_articles": [
+    "The UK government has announced major asylum policy reforms aimed at reducing illegal migration. Home Secretary Shabana Mahmood plans to tighten asylum rules."
+  ],
+  "drop_fallbacks": true,
+  "cluster_id": "cluster_0",
+  "category": "Global Politics",
+  "article_ids": ["article_001"]
+}
+```
+
+### Response (Full Fallback)
+
+```json
+{
+  "request_id": "eval_req_003",
+  "status": "fallback",
+  "num_judges_used": 0,
+  "scores": {
+    "coherence": 3.0,
+    "consistency": 3.0,
+    "relevance": 3.0,
+    "fluency": 3.0
+  },
+  "individual_results": [
+    {
+      "model": "qwen",
+      "status": "failed",
+      "scores": {
+        "coherence": 3.0,
+        "consistency": 3.0,
+        "relevance": 3.0,
+        "fluency": 3.0
+      },
+      "error": "Cannot connect to Ollama. Is Ollama running?"
+    },
+    {
+      "model": "mistral",
+      "status": "failed",
+      "scores": {
+        "coherence": 3.0,
+        "consistency": 3.0,
+        "relevance": 3.0,
+        "fluency": 3.0
+      },
+      "error": "Cannot connect to Ollama. Is Ollama running?"
+    },
+    {
+      "model": "gemma",
+      "status": "failed",
+      "scores": {
+        "coherence": 3.0,
+        "consistency": 3.0,
+        "relevance": 3.0,
+        "fluency": 3.0
+      },
+      "error": "Cannot connect to Ollama. Is Ollama running?"
+    }
+  ],
+  "error_reasons": [
+    "qwen: Cannot connect to Ollama. Is Ollama running?",
+    "mistral: Cannot connect to Ollama. Is Ollama running?",
+    "gemma: Cannot connect to Ollama. Is Ollama running?"
+  ],
+  "article_ids": ["article_001"],
+  "processed_at": "2025-01-15T15:15:00Z"
+}
+```
+
+**Note:**
+- Status is `"fallback"` because all 3 judges failed
+- `num_judges_used: 0` indicates no successful judges
+- Scores are default fallback values (3.0 for all metrics)
+- All individual_results show `status: "failed"` with default scores
+- `error_reasons` lists all failures
+
+---
+
+## Example 11: `/translate/cluster_summary_de` - Translating Cluster Summary
+
+### Scenario
+We have a cluster summary in English and want to translate it to German for the frontend.
+
+### Request
+
+```json
+{
+  "payload": {
+    "cluster_summary": {
+      "summary": "The UK government has announced major asylum policy reforms aimed at reducing illegal migration. Home Secretary Shabana Mahmood plans to tighten asylum rules, requiring refugees to wait 20 years before applying for permanent settlement, compared to the current 5 years.",
+      "cluster_id": "cluster_0",
+      "article_ids": ["article_001", "article_006"],
+      "category": "Global Politics",
+      "topic_label": "UK Asylum Policy Reform"
+    }
+  }
+}
+```
+
+### Response
+
+```json
+{
+  "payload": {
+    "cluster_summary": {
+      "summary": "The UK government has announced major asylum policy reforms aimed at reducing illegal migration. Home Secretary Shabana Mahmood plans to tighten asylum rules, requiring refugees to wait 20 years before applying for permanent settlement, compared to the current 5 years.",
+      "summary_de": "Die britische Regierung hat große Asylreformen angekündigt, die darauf abzielen, illegale Migration zu reduzieren. Innenministerin Shabana Mahmood plant, die Asylregeln zu verschärfen und Flüchtlinge zu verpflichten, 20 Jahre zu warten, bevor sie einen Antrag auf dauerhafte Niederlassung stellen können, verglichen mit den derzeitigen 5 Jahren.",
+      "cluster_id": "cluster_0",
+      "article_ids": ["article_001", "article_006"],
+      "category": "Global Politics",
+      "topic_label": "UK Asylum Policy Reform"
+    }
+  }
+}
+```
+
+**Note:** The `summary_de` field is added to the cluster summary object. All other fields remain unchanged.
+
+---
+
+## Example 12: `/translate/mega_summary_de` - Translating Mega Summary
+
+### Scenario
+We have a mega summary with multiple cluster summaries in English and want to translate all of them to German.
+
+### Request
+
+```json
+{
+  "payload": {
+    "mega_summary": {
+      "summary": "This briefing covers major developments in UK policy and German domestic affairs. The UK government has announced significant asylum reforms requiring refugees to wait 20 years for permanent settlement, while the economy showed strong growth. In Germany, Chancellor Merz defended pension reforms and the government introduced mandatory military screening for young men."
+    },
+    "cluster_summaries": {
+      "cluster_0": {
+        "summary": "The UK government has announced major asylum policy reforms aimed at reducing illegal migration.",
+        "cluster_id": "cluster_0",
+        "article_ids": ["article_001", "article_006"]
+      },
+      "cluster_1": {
+        "summary": "German Chancellor Friedrich Merz has defended the government's pension reform package, offering a compromise to the Young Union.",
+        "cluster_id": "cluster_1",
+        "article_ids": ["article_002", "article_003"]
+      }
+    }
+  }
+}
+```
+
+### Response
+
+```json
+{
+  "payload": {
+    "mega_summary": {
+      "summary": "This briefing covers major developments in UK policy and German domestic affairs. The UK government has announced significant asylum reforms requiring refugees to wait 20 years for permanent settlement, while the economy showed strong growth. In Germany, Chancellor Merz defended pension reforms and the government introduced mandatory military screening for young men.",
+      "summary_de": "Dieses Briefing behandelt wichtige Entwicklungen in der britischen Politik und den deutschen Innenangelegenheiten. Die britische Regierung hat bedeutende Asylreformen angekündigt, die Flüchtlinge verpflichten, 20 Jahre auf eine dauerhafte Niederlassung zu warten, während die Wirtschaft starkes Wachstum zeigte. In Deutschland verteidigte Kanzler Merz die Rentenreformen und die Regierung führte eine obligatorische Musterung für junge Männer ein."
+    },
+    "cluster_summaries": {
+      "cluster_0": {
+        "summary": "The UK government has announced major asylum policy reforms aimed at reducing illegal migration.",
+        "summary_de": "Die britische Regierung hat große Asylreformen angekündigt, die darauf abzielen, illegale Migration zu reduzieren.",
+        "cluster_id": "cluster_0",
+        "article_ids": ["article_001", "article_006"]
+      },
+      "cluster_1": {
+        "summary": "German Chancellor Friedrich Merz has defended the government's pension reform package, offering a compromise to the Young Union.",
+        "summary_de": "Bundeskanzler Friedrich Merz hat das Rentenreformpaket der Regierung verteidigt und der Jungen Union einen Kompromiss angeboten.",
+        "cluster_id": "cluster_1",
+        "article_ids": ["article_002", "article_003"]
+      }
+    }
+  }
+}
+```
+
+**Note:** 
+- `summary_de` is added to both the mega summary and all cluster summaries
+- All other fields (cluster_id, article_ids, etc.) remain unchanged
+- If `cluster_summaries` is not provided, only the mega summary is translated
+- Empty summaries result in empty `summary_de` fields
+
+---
+
 ## Notes
 
 - All summaries shown are examples and may differ from actual LLM outputs
@@ -431,3 +834,4 @@ We want to evaluate a mega summary covering multiple clusters.
 - Timestamps are examples
 - Article IDs correspond to `data/input/sample_for_screenshots.json`
 - Categories are from the fixed set: Global Politics, Economics, Sports, Events, General News
+- German translations are examples and may differ from actual translation outputs

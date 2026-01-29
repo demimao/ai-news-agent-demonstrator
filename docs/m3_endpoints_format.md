@@ -4,7 +4,7 @@
 
 ---
 
-## 1. `/summarize_with_style_plain`
+## 1. `/summarize_with_style_plain` --> `/summary_style`
 
 **POST** `/summarize_with_style_plain`
 
@@ -102,7 +102,7 @@ Styles cluster or mega summaries with requested writing style, output format, an
 
 ---
 
-## 3. `/keywords`
+## 3. `/keywords` --> `/keyword_extract`
 
 **POST** `/keywords`
 
@@ -204,11 +204,19 @@ Extracts LDA and TF-IDF keywords from cluster or mega summaries.
 
 ---
 
-## 5. `/cluster_articles_n8n`
+## 5. `/cluster_articles_n8n` --> `/cluster_create`
 
 **POST** `/cluster_articles_n8n`
 
-Lightweight clustering endpoint for n8n integration. Performs clustering on articles and returns cluster assignments with centroids. No summarization, keywords, or labels - just clustering.
+Initial clustering of articles. Returns clusters and article summaries for caching.
+
+**Processing:**
+1. Translate articles to English (parallel, 5 workers)
+2. Summarize articles individually to 100 words (parallel, 5 workers) ← Prevents truncation
+3. Generate embeddings from article summaries
+4. Cluster articles using HDBSCAN
+5. Calculate centroids for each cluster
+6. Return clusters + article summaries (for n8n to cache)
 
 ### Request (Minimal)
 
@@ -222,37 +230,50 @@ Lightweight clustering endpoint for n8n integration. Performs clustering on arti
       "body": "Article body text...",
       "language": "en"
     }
-  ]
+  ],
+  "min_cluster_size": 2
 }
 ```
 
 **Required Fields:**
 - `request_id` (string): Request identifier
-- `articles` (array): List of articles to cluster (min 1)
+- `articles` (array): List of articles (min 1)
   - `id` (string): Article ID
   - `title` (string): Article title
   - `body` (string): Article body
   - `language` (string): Language code
 
 **Optional Fields:**
-- `min_cluster_size` (int): Minimum cluster size for HDBSCAN (default: 2, min: 1)
-- `method` (string): Clustering method - "hdbscan" or "kmeans" (default: "hdbscan")
+- `min_cluster_size` (int): Minimum cluster size (default: 2)
 
 ### Response (Minimal)
 
 ```json
 {
   "request_id": "req_001",
-  "total_articles": 1,
-  "total_clusters": 1,
+  "total_articles": 5,
+  "total_clusters": 2,
   "clusters": [
     {
       "cluster_id": 0,
-      "article_ids": ["article_001"],
-      "article_count": 1,
-      "centroid_embedding": [0.123, -0.456, ...]
+      "article_ids": ["article_001", "article_002"],
+      "article_count": 2,
+      "centroid_embedding": [0.123, -0.456, 0.789, ...]
+    },
+    {
+      "cluster_id": 1,
+      "article_ids": ["article_003", "article_004", "article_005"],
+      "article_count": 3,
+      "centroid_embedding": [-0.345, 0.678, -0.123, ...]
     }
   ],
+  "article_summaries": {
+    "article_001": "Summary text (100 words)...",
+    "article_002": "Summary text (100 words)...",
+    "article_003": "Summary text (100 words)...",
+    "article_004": "Summary text (100 words)...",
+    "article_005": "Summary text (100 words)..."
+  },
   "processed_at": "2025-01-15T12:00:00Z"
 }
 ```
@@ -262,40 +283,364 @@ Lightweight clustering endpoint for n8n integration. Performs clustering on arti
 - `total_articles` (int): Total articles processed
 - `total_clusters` (int): Number of clusters created
 - `clusters` (array): List of clusters
-  - `cluster_id` (int): Cluster ID (0-based)
+  - `cluster_id` (int): Cluster ID (0-based, n8n converts to UUID in OpenSearch)
   - `article_ids` (array): Article IDs in this cluster
   - `article_count` (int): Number of articles in cluster
   - `centroid_embedding` (array): Centroid vector (384-dim) for similarity matching
+- `article_summaries` (object): Map of article_id → summary text (100 words each)
+  - Key: article_id (string)
+  - Value: summary text (string, ~100 words)
+  - n8n stores these in OpenSearch for later use
 - `processed_at` (string): ISO timestamp
 
-**Note:** 
-- Articles are translated to English and summarized before clustering
-- Centroids are normalized vectors suitable for cosine similarity matching
-- Use this endpoint for clustering only; use other endpoints for summarization, keywords, or labels
-
-**OpenSearch Integration: (this part is for my understanding of the flow so I know what to do next)**
-- n8n receives this response from the backend
-- n8n transforms each cluster in `clusters` array and stores it in OpenSearch
-- OpenSearch document structure:
-  ```json
-  {
-    "cluster_id": "uuid_123",  // n8n generates UUID (or uses cluster_id as string)
-    "centroid_embedding": [0.123, -0.456, ...],  // 384-dim vector
-    "article_ids": ["article_001"],
-    "article_count": 1,
-    "status": "active",
-    "created_at": "2025-01-15T12:00:00Z",
-    "last_updated": "2025-01-15T12:00:00Z",
-    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
-    "embedding_dimension": 384
-  }
-  ```
-- n8n adds metadata (status, timestamps, embedding_model) before storing
-- Each cluster becomes one OpenSearch document (indexed by cluster_id)
+**Note:**
+- Articles are summarized to 100 words to prevent truncation in downstream processing
+- Article summaries are included for n8n to cache in OpenSearch
+- Use separate endpoints for topic labels, keywords, or category labels
 
 ---
 
-## 6. `/cluster_maintenance`
+## 6. `/cluster_incremental_n8n` --> `/cluster_update`
+
+**POST** `/cluster_incremental_n8n`
+
+Match new articles to existing clusters (using centroids from OpenSearch) and create new clusters for unmatched articles. Returns article summaries for caching.
+
+**Processing:**
+1. Translate articles to English (parallel, 5 workers)
+2. Summarize articles individually to 100 words (parallel, 5 workers) ← Prevents truncation
+3. Generate embeddings from article summaries
+4. Match articles to existing cluster centroids (cosine similarity)
+5. Update matched clusters (calculate new centroids)
+6. Cluster unmatched articles together (HDBSCAN)
+7. Create new clusters for unmatched articles
+8. Return delta updates + new clusters + article summaries (for n8n to cache)
+
+### Request (Minimal)
+
+```json
+{
+  "request_id": "req_002",
+  "articles": [
+    {
+      "id": "article_007",
+      "title": "New Article Title",
+      "body": "New article body text...",
+      "language": "en"
+    },
+    {
+      "id": "article_008",
+      "title": "Another New Article",
+      "body": "Another new article body...",
+      "language": "de"
+    }
+  ],
+  "cluster_centroids": [
+    {
+      "cluster_id": "cluster_uuid_123",
+      "centroid_embedding": [0.123, -0.456, 0.789, ...],
+      "current_article_count": 5
+    },
+    {
+      "cluster_id": "cluster_uuid_456",
+      "centroid_embedding": [-0.345, 0.678, -0.123, ...],
+      "current_article_count": 3
+    }
+  ],
+  "similarity_threshold": 0.7,
+  "min_cluster_size": 2
+}
+```
+
+**Required Fields:**
+- `request_id` (string): Request identifier
+- `articles` (array): New articles to process (min 1)
+  - `id` (string): Article ID
+  - `title` (string): Article title
+  - `body` (string): Article body
+  - `language` (string): Language code
+- `cluster_centroids` (array): Filtered centroids from OpenSearch (can be empty)
+  - `cluster_id` (string): Cluster UUID from OpenSearch
+  - `centroid_embedding` (array): 384-dim vector (384 floats)
+  - `current_article_count` (int, optional): Current article count (for accurate centroid updates)
+
+**Optional Fields:**
+- `similarity_threshold` (float): Minimum similarity to match (default: 0.7, range: 0.0-1.0)
+- `min_cluster_size` (int): Minimum size for new clusters (default: 2, min: 1)
+
+**Note:**
+- `cluster_centroids` is filtered by n8n using OpenSearch k-NN search
+- Only relevant centroids are sent (not all clusters)
+- If empty, all articles will create new clusters
+
+### Response (Minimal)
+
+```json
+{
+  "request_id": "req_002",
+  "total_articles": 2,
+  "matched_articles": 1,
+  "new_clusters_created": 1,
+  "new_articles_in_new_clusters": 1,
+  "article_matches": [
+    {
+      "article_id": "article_007",
+      "matched_cluster_id": "cluster_uuid_123",
+      "similarity_score": 0.85,
+      "is_new_cluster": false,
+      "new_cluster_id": null
+    },
+    {
+      "article_id": "article_008",
+      "matched_cluster_id": null,
+      "similarity_score": 0.45,
+      "is_new_cluster": true,
+      "new_cluster_id": "cluster_uuid_789"
+    }
+  ],
+  "matched_cluster_updates": [
+    {
+      "cluster_id": "cluster_uuid_123",
+      "articles_added": ["article_007"],
+      "updated_centroid_embedding": [0.125, -0.451, 0.792, ...],
+      "new_article_count": 6
+    }
+  ],
+  "new_clusters": [
+    {
+      "cluster_id": "cluster_uuid_789",
+      "article_ids": ["article_008"],
+      "article_count": 1,
+      "centroid_embedding": [0.234, -0.567, 0.890, ...],
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  ],
+  "article_summaries": {
+    "article_007": "Summary text (100 words)...",
+    "article_008": "Summary text (100 words)..."
+  },
+  "total_existing_clusters": 2,
+  "processed_at": "2025-01-15T12:00:00Z",
+  "processing_time_ms": 1250
+}
+```
+
+**Response Fields:**
+- `request_id` (string): Echo of request ID
+- `total_articles` (int): Total articles processed
+- `matched_articles` (int): Articles matched to existing clusters
+- `new_clusters_created` (int): Number of new clusters created
+- `new_articles_in_new_clusters` (int): Articles in newly created clusters
+- `article_matches` (array): Per-article matching results
+  - `article_id` (string): Article ID
+  - `matched_cluster_id` (string, optional): Cluster UUID if matched (null if no match)
+  - `similarity_score` (float, optional): Cosine similarity if matched
+  - `is_new_cluster` (boolean): True if article created new cluster
+  - `new_cluster_id` (string, optional): UUID of new cluster if created
+- `matched_cluster_updates` (array): **Delta updates** for matched clusters
+  - `cluster_id` (string): Cluster UUID
+  - `articles_added` (array): New article IDs added
+  - `updated_centroid_embedding` (array): Updated centroid (384-dim)
+  - `new_article_count` (int): Updated count (old_count + len(articles_added))
+- `new_clusters` (array): **Full data** for newly created clusters
+  - `cluster_id` (string): New cluster UUID (generated by backend)
+  - `article_ids` (array): Article IDs in new cluster
+  - `article_count` (int): Number of articles
+  - `centroid_embedding` (array): Centroid vector (384-dim)
+  - `created_at` (string): ISO timestamp
+- `article_summaries` (object): Map of article_id → summary text (100 words each)
+  - Key: article_id (string)
+  - Value: summary text (string, ~100 words)
+  - Only includes NEW articles processed in this request
+  - n8n stores these in OpenSearch for later use
+- `total_existing_clusters` (int): Number of centroids provided in request
+- `processed_at` (string): ISO timestamp
+- `processing_time_ms` (int, optional): Processing time in milliseconds
+
+**Note:**
+- Articles are summarized to 100 words to prevent truncation
+- Article summaries are included for n8n to cache in OpenSearch
+- Use separate endpoints for cluster summaries, topic labels, keywords, or category labels
+
+---
+
+## 7. `/cluster_summary_from_clusters` --> `/cluster_summarize`
+
+**POST** `/cluster_summary_from_clusters`
+
+Generate cluster summaries from existing clusters using cached article summaries.
+
+**Key Insight:**
+- Clusters are already created (stored in OpenSearch)
+- Article summaries are cached in OpenSearch (from `/cluster_articles_n8n` or `/cluster_incremental_n8n`)
+- Backend can use cached summaries (no regeneration needed)
+- Falls back to generating summaries if not provided
+
+**Processing:**
+1. Validate: All article_ids in clusters exist in articles/article_summaries
+2. Group articles by cluster_id
+3. For each cluster:
+   a. Use cached article summaries (if provided) OR generate summaries (100 words)
+   b. Generate cluster summary from article summaries
+4. Return cluster summaries only (no labels, no keywords)
+
+### Request (Minimal)
+
+```json
+{
+  "request_id": "req_003",
+  "clusters": [
+    {
+      "cluster_id": "cluster_uuid_123",
+      "article_ids": ["article_001", "article_002"]
+    },
+    {
+      "cluster_id": "cluster_uuid_456",
+      "article_ids": ["article_003", "article_004", "article_005"]
+    }
+  ],
+  "articles": [
+    {
+      "id": "article_001",
+      "title": "Article Title",
+      "body": "Article body text...",
+      "language": "en"
+    },
+    {
+      "id": "article_002",
+      "title": "Another Title",
+      "body": "Another body...",
+      "language": "en"
+    }
+  ],
+  "article_summaries": {
+    "article_001": "Cached summary (100 words)...",
+    "article_002": "Cached summary (100 words)...",
+    "article_003": "Cached summary (100 words)...",
+    "article_004": "Cached summary (100 words)...",
+    "article_005": "Cached summary (100 words)..."
+  }
+}
+```
+
+**Required Fields:**
+- `request_id` (string): Request identifier
+- `clusters` (array): List of clusters to summarize
+  - `cluster_id` (string): Cluster UUID from OpenSearch
+  - `article_ids` (array): Article IDs in this cluster
+- `articles` (array): All articles referenced in clusters
+  - Must include ALL articles referenced in any cluster
+  - Articles should already be translated to English (or will be translated)
+
+**Optional Fields:**
+- `article_summaries` (object): **Cached article summaries from OpenSearch**
+  - Format: `{"article_id": "summary text", ...}`
+  - If provided: Uses cached summaries (FAST - no regeneration)
+  - If not provided: Generates summaries from articles (100 words each)
+  - n8n should provide this from OpenSearch cache for efficiency
+
+### Response (Minimal)
+
+```json
+{
+  "request_id": "req_003",
+  "cluster_count": 2,
+  "clusters": [
+    {
+      "cluster_id": "cluster_uuid_123",
+      "article_ids": ["article_001", "article_002"],
+      "article_count": 2,
+      "summary": "Cluster summary text..."
+    },
+    {
+      "cluster_id": "cluster_uuid_456",
+      "article_ids": ["article_003", "article_004", "article_005"],
+      "article_count": 3,
+      "summary": "Another cluster summary..."
+    }
+  ],
+  "processed_at": "2025-01-15T12:00:00Z"
+}
+```
+
+**Response Fields:**
+- `request_id` (string): Echo of request ID
+- `cluster_count` (int): Number of clusters processed
+- `clusters` (array): List of cluster summaries
+  - `cluster_id` (string): Cluster UUID (echoed from request)
+  - `article_ids` (array): Article IDs (echoed from request)
+  - `article_count` (int): Number of articles
+  - `summary` (string): Generated cluster summary
+- `processed_at` (string): ISO timestamp
+
+**What's NOT Included:**
+❌ No topic labels (use `/topic_label` endpoint)
+❌ No category labels (use `/category_label` endpoint)
+❌ No keywords (use `/keywords` endpoint)
+
+**Note:**
+- If `article_summaries` provided: Uses cached summaries (fast, no regeneration)
+- If `article_summaries` not provided: Generates summaries from articles (100 words each)
+- n8n should fetch and provide cached summaries from OpenSearch for efficiency
+
+---
+
+## 8. `/mega_summary_from_clusters` --> `/mega_summarize`
+
+**POST** `/mega_summary_from_clusters`
+
+Generate a mega summary from existing cluster summaries.
+
+**Key Insight:**
+- Cluster summaries are already generated (from `/cluster_summary_from_clusters`)
+- Backend just needs to combine them into a mega summary
+- No article processing needed
+
+### Request (Minimal)
+
+```json
+{
+  "request_id": "req_004",
+  "cluster_summaries": {
+    "cluster_uuid_123": "Cluster summary text...",
+    "cluster_uuid_456": "Another cluster summary...",
+    "cluster_uuid_789": "Third cluster summary..."
+  }
+}
+```
+
+**Required Fields:**
+- `request_id` (string): Request identifier
+- `cluster_summaries` (object): Map of cluster_id → summary text
+  - Key: cluster_id (string UUID)
+  - Value: summary text (string, min 1 character)
+
+### Response (Minimal)
+
+```json
+{
+  "request_id": "req_004",
+  "mega_summary": "This briefing covers major developments in UK policy and German domestic affairs. The UK government has announced significant asylum reforms requiring refugees to wait 20 years for permanent settlement, while the economy showed strong growth. In Germany, Chancellor Merz defended pension reforms and the government introduced mandatory military screening for young men.",
+  "cluster_count": 3,
+  "cluster_ids": ["cluster_uuid_123", "cluster_uuid_456", "cluster_uuid_789"],
+  "processed_at": "2025-01-15T12:00:00Z"
+}
+```
+
+**Response Fields:**
+- `request_id` (string): Echo of request ID
+- `mega_summary` (string): Generated mega summary combining all cluster summaries
+- `cluster_count` (int): Number of clusters included
+- `cluster_ids` (array): List of cluster IDs included (for reference)
+- `processed_at` (string): ISO timestamp
+
+**Note:**
+- Only generates mega summary (no per-cluster breakdowns)
+- Fast processing (just combines existing summaries)
+
+---
+
+## 9. `/cluster_maintenance`
 
 **POST** `/cluster_maintenance`
 
@@ -346,7 +691,7 @@ Lightweight clustering endpoint for n8n integration. Performs clustering on arti
 
 ---
 
-## 7. `/cluster_stats`
+## 10. `/cluster_stats`
 
 **GET** `/cluster_stats`
 
@@ -402,7 +747,7 @@ GET /cluster_stats?request_id=req_001
 
 ---
 
-## 8. `/evaluate/cluster`
+## 11. `/evaluate/cluster` --> `/evaluate_cluster`
 
 **POST** `/evaluate/cluster`
 
@@ -503,7 +848,7 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 ---
 
-## 9. `/evaluate/mega`
+## 12. `/evaluate/mega` --> `/evaluate_mega`
 
 **POST** `/evaluate/mega`
 
@@ -602,7 +947,7 @@ Evaluates mega summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 ---
 
-## 10. `/translate/cluster_summary_de`
+## 13. `/translate/cluster_summary_de` --> `/translate_cluster_summary`
 
 **POST** `/translate/cluster_summary_de`
 
@@ -652,7 +997,7 @@ Translates cluster summaries from English to German. Adds `summary_de` field to 
 
 ---
 
-## 11. `/translate/mega_summary_de`
+## 14. `/translate/mega_summary_de` --> `/translate_mega_summary`
 
 **POST** `/translate/mega_summary_de`
 
@@ -815,7 +1160,7 @@ All endpoints that accept articles use this minimal schema:
 - **Translation**: Articles are automatically translated to English before processing
 - **Caching**: Consider caching embeddings and summaries when reprocessing
 - **Parallel Processing**: Backend processes articles in parallel (5 workers)
-- **Minimal Centroids**: For `/cluster_incremental_n8n`, only send centroids (not full cluster data)
+- **Minimal Centroids**: For `/cluster_update`, only send centroids (not full cluster data)
 - **Evaluation Latency**: ~2-5 seconds per evaluation (depends on judge model)
 - **Multi-Judge Aggregation**: ~2-5 seconds × number of judges (parallel execution recommended)
 - **Evaluation Caching**: Consider caching evaluation results for identical inputs

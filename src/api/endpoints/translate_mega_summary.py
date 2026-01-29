@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from llm_engine.translate_en_to_de import translate_en_to_de
 
-router = APIRouter(prefix="/translate", tags=["translation"])
+router = APIRouter(tags=["translation"])
 
 
 class MegaSummaryTranslateRequest(BaseModel):
@@ -25,7 +25,7 @@ class MegaSummaryTranslateResponse(BaseModel):
     payload: Dict[str, Any]
 
 
-@router.post("/mega_summary_de", response_model=MegaSummaryTranslateResponse)
+@router.post("/translate_mega_summary", response_model=MegaSummaryTranslateResponse)
 def translate_mega_summary_de(req: MegaSummaryTranslateRequest) -> MegaSummaryTranslateResponse:
     data = dict(req.payload)
 

@@ -53,7 +53,7 @@ class KeywordsResponse(BaseModel):
 router = APIRouter(tags=["keywords"])
 
 
-@router.post("/keywords", response_model=KeywordsResponse)
+@router.post("/keyword_extract", response_model=KeywordsResponse)
 def keywords_endpoint(payload: KeywordsRequest):
     """
     Extract keywords from a cluster or mega summary using LDA and/or TF-IDF.

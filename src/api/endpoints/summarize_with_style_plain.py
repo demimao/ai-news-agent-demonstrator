@@ -91,7 +91,7 @@ class SummarizeWithStylePlainResponse(BaseModel):
 router = APIRouter(tags=["summarization", "style"])
 
 
-@router.post("/summarize_with_style_plain", response_model=SummarizeWithStylePlainResponse)
+@router.post("/summary_style", response_model=SummarizeWithStylePlainResponse)
 def summarize_with_style_plain_endpoint(payload: SummarizeWithStylePlainRequest):
     # ---- Combine article texts ----
     article_texts: List[str] = []

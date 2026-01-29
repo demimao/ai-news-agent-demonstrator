@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple
 from threading import Lock
+from hashlib import md5
 
 import logging
 import torch
@@ -13,6 +14,10 @@ from transformers import MarianMTModel, MarianTokenizer
 from transformers.tokenization_utils_base import BatchEncoding
 
 logger = logging.getLogger(__name__)
+
+# Translation cache: key -> translated article dict
+_translation_cache: Dict[str, Dict[str, Any]] = {}
+_cache_max_size = 1000  # Maximum cache entries
 
 # ---------------------------------------------------------------------------
 # MarianMT model registry & lazy loading
@@ -89,7 +94,7 @@ def _get_marian_model_for_lang(lang: str) -> Tuple[MarianMTModel, MarianTokenize
         model = MarianMTModel.from_pretrained(model_name)
 
         device = _get_device()
-        model.to(device)
+        model.to(device)  # type: ignore[call-overload]  # Move model to device
         model.eval()
 
         _model_cache[model_name] = (model, tokenizer)
@@ -173,10 +178,10 @@ def translate_text_to_en(text: str, src_lang: str) -> str:
         max_length=_MAX_INPUT_TOKENS,
     )
 
-    input_ids = batch["input_ids"].to(device)
+    input_ids = batch["input_ids"].to(device)  # type: ignore[attr-defined]
     attention_mask = batch.get("attention_mask")
     if attention_mask is not None:
-        attention_mask = attention_mask.to(device)
+        attention_mask = attention_mask.to(device)  # type: ignore[attr-defined]
 
     with torch.no_grad():
         generated = model.generate(
@@ -197,6 +202,7 @@ def translate_text_to_en(text: str, src_lang: str) -> str:
 def translate_single_article(article: Dict[str, Any]) -> Dict[str, Any]:
     """
     Translate a single article into English for downstream embedding/clustering.
+    Uses caching to avoid re-translating identical content.
 
     Output contract (per your decision):
       - Always set:
@@ -212,22 +218,46 @@ def translate_single_article(article: Dict[str, Any]) -> Dict[str, Any]:
     title = article.get("title", "") or ""
     body = article.get("body", "") or ""
 
-    out: Dict[str, Any] = dict(article)
-
-    # Always add the minimal provenance field
-    out["original_language"] = lang_norm
-
-    # English: no translation; just normalize language
+    # Early exit for English articles (no translation needed)
     if lang_norm == "en":
+        out: Dict[str, Any] = dict(article)
+        out["original_language"] = lang_norm
         out["language"] = "en"
         return out
+
+    # Create cache key from content hash (title + body + language)
+    cache_key = md5(f"{lang_norm}:{title}:{body}".encode()).hexdigest()
+    
+    # Check cache
+    if cache_key in _translation_cache:
+        cached = _translation_cache[cache_key].copy()
+        # Preserve article ID and other metadata from current article
+        cached["id"] = article.get("id", cached.get("id"))
+        if "source" in article:
+            cached["source"] = article["source"]
+        if "published_at" in article:
+            cached["published_at"] = article["published_at"]
+        logger.debug(f"[multilingual] Cache hit for article id={article.get('id')}")
+        return cached
+
+    # Not in cache - translate
+    translated_article: Dict[str, Any] = dict(article)
+    translated_article["original_language"] = lang_norm
 
     # Non-English -> translate title/body into English
     try:
-        out["title"] = translate_text_to_en(title, src_lang=lang_norm) if title else ""
-        out["body"] = translate_text_to_en(body, src_lang=lang_norm) if body else ""
-        out["language"] = "en"
-        return out
+        translated_article["title"] = translate_text_to_en(title, src_lang=lang_norm) if title else ""
+        translated_article["body"] = translate_text_to_en(body, src_lang=lang_norm) if body else ""
+        translated_article["language"] = "en"
+        
+        # Store in cache (with size limit)
+        if len(_translation_cache) >= _cache_max_size:
+            # Remove oldest entry (simple FIFO - remove first key)
+            first_key = next(iter(_translation_cache))
+            del _translation_cache[first_key]
+        _translation_cache[cache_key] = translated_article.copy()
+        
+        return translated_article
     except Exception as exc:
         logger.error(
             f"[multilingual] Failed to translate article id={article.get('id')} "

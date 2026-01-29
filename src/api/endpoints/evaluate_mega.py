@@ -136,7 +136,7 @@ class EvaluateMegaResponse(BaseModel):
     processed_at: str
 
 
-@router.post("/evaluate/mega", response_model=EvaluateMegaResponse)
+@router.post("/evaluate_mega", response_model=EvaluateMegaResponse)
 def evaluate_mega_endpoint(payload: EvaluateMegaRequest):
     """
     Evaluate a mega summary using all 3 LLM judges (qwen, mistral, gemma).

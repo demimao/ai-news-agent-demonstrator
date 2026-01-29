@@ -102,6 +102,7 @@ class IncrementalClusterN8NResponse(BaseModel):
     article_matches: List[ArticleMatch]  # Per-article matching results
     matched_cluster_updates: List[MatchedClusterUpdate]  # Updates for matched clusters
     new_clusters: List[NewCluster]  # Newly created clusters (full data)
+    article_summaries: Optional[Dict[str, str]] = None  # Map: article_id -> summary text (100 words each)
     total_existing_clusters: int  # Total clusters provided in request
     processed_at: str  # ISO timestamp
     processing_time_ms: Optional[int] = None  # Processing time in milliseconds
@@ -205,7 +206,7 @@ def update_centroid_running_average(
 # Main Endpoint
 # ============================================================================
 
-@router.post("/cluster_incremental_n8n", response_model=IncrementalClusterN8NResponse)
+@router.post("/cluster_update", response_model=IncrementalClusterN8NResponse)
 async def cluster_incremental_n8n_endpoint(payload: IncrementalClusterN8NRequest, response: Response):
     """
     Cluster articles incrementally using cluster centroids provided by n8n.
@@ -316,34 +317,49 @@ async def cluster_incremental_n8n_endpoint(payload: IncrementalClusterN8NRequest
         f"for request {payload.request_id}"
     )
     
-    # ---- Step 1: Translate (if needed) + Summarize articles individually (prevents truncation) ----
+    # ---- Step 1: Translate (if needed) in parallel + Summarize articles individually (prevents truncation) ----
     logger.info(f"Step 1: Translating (if needed) + summarizing {len(payload.articles)} articles individually...")
     
-    articles_for_summarization = []
-    article_by_id = {}
-    
+    # Prepare article dicts for parallel translation
+    article_dicts = []
     for art in payload.articles:
-        # Translate to English if needed (keeps payload light; only stores original_language)
         art_dict = art.model_dump() if hasattr(art, "model_dump") else art.dict()
-        
+        article_dicts.append(art_dict)
+    
+    # Translate articles in parallel (5 workers)
+    def translate_with_fallback(art_dict: dict) -> dict:
+        """Translate article with error handling."""
         try:
-            translated = translate_single_article(art_dict)
+            return translate_single_article(art_dict)
         except ValueError as e:
             # Fallback: do not crash the whole request; treat as English (no translation)
             logger.warning(
-                f"[CLUSTER_INCREMENTAL_N8N] Translation unsupported for article id={getattr(art, 'id', None)}: {e}"
+                f"[CLUSTER_INCREMENTAL_N8N] Translation unsupported for article id={art_dict.get('id')}: {e}"
             )
             translated = dict(art_dict)
             translated["language"] = "en"
             translated["original_language"] = art_dict.get("language", "en")
+            return translated
         except Exception as e:
             # Catch any other translation errors
             logger.warning(
-                f"[CLUSTER_INCREMENTAL_N8N] Translation failed for article id={getattr(art, 'id', None)}: {e}"
+                f"[CLUSTER_INCREMENTAL_N8N] Translation failed for article id={art_dict.get('id')}: {e}"
             )
             translated = dict(art_dict)
             translated["language"] = "en"
             translated["original_language"] = art_dict.get("language", "en")
+            return translated
+    
+    # Translate articles in parallel using ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        translated_articles = list(executor.map(translate_with_fallback, article_dicts))
+    
+    # Prepare articles for summarization
+    articles_for_summarization = []
+    article_by_id = {}
+    
+    for i, art in enumerate(payload.articles):
+        translated = translated_articles[i]
         
         # Use translated text (guaranteed to be English)
         title_en = translated.get("title", "") or ""
@@ -640,6 +656,13 @@ async def cluster_incremental_n8n_endpoint(payload: IncrementalClusterN8NRequest
         f"({new_articles_in_new_clusters} articles) in {processing_time_ms}ms"
     )
     
+    # Return article summaries for n8n to cache (only new articles processed in this request)
+    article_summaries_dict = {
+        article_id: summary
+        for article_id, summary in article_id_to_summary.items()
+        if summary  # Only include non-empty summaries
+    }
+    
     return IncrementalClusterN8NResponse(
         request_id=payload.request_id,
         total_articles=len(payload.articles),
@@ -649,6 +672,7 @@ async def cluster_incremental_n8n_endpoint(payload: IncrementalClusterN8NRequest
         article_matches=article_matches,
         matched_cluster_updates=matched_cluster_updates,
         new_clusters=new_clusters,
+        article_summaries=article_summaries_dict if article_summaries_dict else None,
         total_existing_clusters=len(payload.cluster_centroids),
         processed_at=datetime.utcnow().isoformat(),
         processing_time_ms=processing_time_ms,

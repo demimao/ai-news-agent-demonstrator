@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from llm_engine.translate_en_to_de import translate_en_to_de
 
-router = APIRouter(prefix="/translate", tags=["translation"])
+router = APIRouter(tags=["translation"])
 
 
 class ClusterSummaryTranslateRequest(BaseModel):
@@ -23,7 +23,7 @@ class ClusterSummaryTranslateResponse(BaseModel):
     payload: Dict[str, Any]
 
 
-@router.post("/cluster_summary_de", response_model=ClusterSummaryTranslateResponse)
+@router.post("/translate_cluster_summary", response_model=ClusterSummaryTranslateResponse)
 def translate_cluster_summary_de(req: ClusterSummaryTranslateRequest) -> ClusterSummaryTranslateResponse:
     data = dict(req.payload)
 
