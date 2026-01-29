@@ -3,7 +3,7 @@ import requests
 import re
 from newspaper import Article
 from datetime import datetime, timezone
-from constants import RSS, Categories, Utils
+from constants import RSS, Kategorien, Utils
 
 def get_ntv_articles(limit=None):
 	RSS_URL = RSS.ntv_rss
@@ -36,7 +36,7 @@ def get_ntv_articles(limit=None):
 				published_at = dt.isoformat().replace("+00:00", "Z")
 
 			# find category from url
-			category = Categories.get_category(url)
+			category = Kategorien.get_category(url)
 			article_json = {
 				"url": url,
 				"title": title,

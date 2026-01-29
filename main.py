@@ -33,6 +33,7 @@ from SBS.sbs_scraper import get_sbs_articles
 from Spiegel.spiegel_scraper import get_spiegel_articles
 from Welt.welt_scraper import get_welt_articles
 from NTV.ntv_scraper import get_ntv_articles
+from Stern.stern_scraper import get_stern_articles
 from constants import RSS, Static_values
 
 
@@ -147,6 +148,11 @@ def scmp_politics():
 @app.get("/southchinamorningpost/politics")
 def scmp_politics():
 	articles = get_scmp_pol_articles()
+	return articles
+
+@app.get("/stern")
+def stern():
+	articles = get_stern_articles()
 	return articles
 
 @app.get("/ntv")

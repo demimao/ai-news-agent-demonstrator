@@ -41,6 +41,7 @@ class RSS():
 	spiegel_rss = "https://www.spiegel.de/schlagzeilen/index.rss"
 	welt_rss = "https://www.welt.de/feeds/topnews.rss"
 	ntv_rss = "https://www.n-tv.de/politik/rss"
+	stern_rss = "http://www.stern.de/feed/standard/all/"
 	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():
@@ -76,6 +77,36 @@ class Categories():
 		
 		return "none"
 
+class Kategorien():
+	# deutsche URL-Stichworte into englische JSON-Kategorie
+	mapping = {
+		"politik": "politics",
+		"wirtschaft": "economics",
+		"sport": "sports",
+		"kultur": "culture",
+		"gesundheit": "health",
+		"gesellschaft": "lifestyle",
+		"medien": "media",
+		"wissen": "science",
+		"technik": "innovation",
+		"umwelt": "earth",
+		"klima": "earth",
+		"welt": "world",
+		"international": "world",
+		"reise": "lifestyle",
+		"leben": "lifestyle",
+		"karriere": "business",
+		"finanzen": "business"
+	}
+
+	def get_category(url):
+		url = url.lower()
+
+		for de, en in Kategorien.mapping.items():
+			if f"/{de}/" in url or de in url:
+				return en
+
+		return "none"
 
 class Static_values():
 	tagesspiegel_data_privacy ="Empfohlener redaktioneller InhaltAn dieser Stelle finden Sie einen von unseren Redakteuren ausgew\u00e4hlten, externen Inhalt, der den Artikel f\u00fcr Sie mit zus\u00e4tzlichen Informationen anreichert. Sie k\u00f6nnen sich hier den externen Inhalt mit einem Klick anzeigen lassen oder wieder ausblenden.Ich bin damit einverstanden, dass mir der externe Inhalt angezeigt wird. Damit k\u00f6nnen personenbezogene Daten an Drittplattformen \u00fcbermittelt werden.  Mehr Informationen dazu erhalten Sie in den Datenschutz-Einstellungen. Diese finden Sie ganz unten auf unserer Seite im Footer, sodass Sie Ihre Einstellungen jederzeit verwalten oder widerrufen k\u00f6nnen."
