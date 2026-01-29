@@ -32,6 +32,7 @@ from TheNews.thenews_scraper import get_thenews_articles
 from SBS.sbs_scraper import get_sbs_articles
 from Spiegel.spiegel_scraper import get_spiegel_articles
 from Welt.welt_scraper import get_welt_articles
+from NTV.ntv_scraper import get_ntv_articles
 from constants import RSS, Static_values
 
 
@@ -148,6 +149,11 @@ def scmp_politics():
 	articles = get_scmp_pol_articles()
 	return articles
 
+@app.get("/ntv")
+def ntv():
+	articles = get_ntv_articles()
+	return articles
+
 @app.get("/tagesspiegel")
 def tagesspiegel():
 	articles = get_all_articles_content()
@@ -252,6 +258,10 @@ def generate_json():
 	# print("News24")
 	# news24_articles = get_news24_articles()
 	# articles += news24_articles
+
+	print("N-TV")
+	ntv_articles = get_ntv_articles(limit = limit_amount)
+	articles += nvt_articles
 
 	print("SCMP Economics")
 	scmp_econ_articles = get_scmp_econ_articles(limit = limit_amount)

@@ -1,0 +1,235 @@
+###### Scrape Report for Bild at 2026-01-27 17:10:40.363802 #####
+Incomplete article crawls: 3 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.bild.de/sport/fussball/es-geht-um-die-upamecao-zukunft-moderatorin-verkuendet-bayern-vorgang-live-in-der-sendung-69788beefe9fcdf90e7cadfb 
+['title', 'body', 'published_at'] missing in https://www.bild.de/politik/bild-politikchef-zu-sozialstaat-reform-werden-die-minijobs-abgeschafft-697897a5fe9fcdf90e7caf80 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/an-ihrem-1-geburtstag-kleines-maedchen-pustet-nicht-sie-kotzt-die-kerze-aus-6977658f707d4aa207581cf0 
+###### Scrape Report for Welt at 2026-01-27 17:11:51.853123 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-27 17:13:11.963909 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-27 17:15:11.595147 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-27 17:27:50.487048 #####
+Incomplete article crawls: 0 
+###### Scrape Report for SBS at 2026-01-27 17:29:21.837879 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-27 17:30:16.988182 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-27 17:31:08.829527 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-27 17:32:24.014578 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-27 17:32:25.225466 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-27 17:33:36.203304 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:35:16.378311 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:35:18.617634 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:37:02.572952 #####
+Incomplete article crawls: 68 
+Failed articles: 
+['published_at'] missing in https://www.faz.net/aktuell/politik/ausland/verteidigungspartnerschaft-die-eu-will-indien-weg-von-putin-ziehen-110826175.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/abkommen-zwischen-indien-und-der-eu-der-handel-lebt-110826128.html 
+['published_at'] missing in https://www.faz.net/aktuell/sport/olympische-winterspiele/ice-einsatz-bei-olympia-2026-in-italien-kritik-an-us-behoerde-accg-200479359.html 
+['published_at'] missing in https://www.faz.net/aktuell/feuilleton/debatten/schroeder-wird-zum-ostdeutschen-110826269.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/hessens-wirtschaftsminister-mansoori-kritisiert-iran-verbindung-der-hilton-hotels-110826437.html 
+['published_at'] missing in https://www.faz.net/podcasts/f-a-z-podcast-fuer-deutschland/nato-am-wendepunkt-carlo-masala-ueber-neue-weltordnung-200480463.html 
+['published_at'] missing in https://www.faz.net/aktuell/rhein-main/region-und-hessen/kochen-und-essen-wie-im-mittelalter-accg-200445557.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/inland/warum-cem-oezdemir-auf-boris-palmer-setzt-110826385.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/ausland/eu-bericht-das-ausmass-an-antisemitismus-ist-deutlich-groesser-200479692.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/inland/holocaust-ueberlebende-tova-friedman-spricht-im-bundestag-damit-die-erinnerung-nicht-verblasst-accg-110825847.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/geschichte/holocaust-gedenktag-judenmord-jenseits-von-auschwitz-110825254.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/nie-wieder-willkuer-staatliche-gewalt-erfordert-kontrolle-110825896.html 
+['published_at'] missing in https://www.faz.net/aktuell/feuilleton/debatten/das-ende-des-wachstums-110825597.html 
+['published_at'] missing in https://www.faz.net/aktuell/rhein-main/kultur/schnee-200477994.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/inland/in-rheinland-pfalz-ist-die-letzte-ampel-am-ende-110821541.html 
+['published_at'] missing in https://www.faz.net/aktuell/sport/mehr-sport/tyrese-haliburton-bei-x-zu-minneapolis-alex-pretti-wurde-ermordet-110825854.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/unternehmen/anta-sports-investiert-in-puma-eine-chance-fuer-den-adidas-konkurrenten-110826098.html 
+['published_at'] missing in https://www.faz.net/aktuell/technik-motor/die-sichersten-autos-kritik-an-verbraucherschuetzern-110825073.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/unternehmen/ruestungs-speed-die-ruestungsindustrie-braucht-mehr-auftraege-110825866.html 
+['published_at'] missing in https://www.faz.net/aktuell/rhein-main/region-und-hessen/altlasten-mainz-laesst-marode-betonbruecken-abreissen-200475522.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/inland/afd-im-osten-auf-dem-weg-zur-volkspartei-110825758.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/lifestyle-politik-110825627.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/inland/nrw-ministerin-paul-tritt-nach-kritik-wegen-solingen-zurueck-110826228.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/inland/verfahren-gegen-tilman-kuban-eingestellt-kein-hinreichender-tatverdacht-200480322.html 
+['published_at'] missing in https://www.faz.net/aktuell/gesellschaft/kriminalitaet/anwalt-von-christina-block-fordert-einstellung-des-verfahrens-200480446.html 
+['published_at'] missing in https://www.faz.net/aktuell/spiele/news-quiz/news-quiz-des-tages-testen-sie-ihr-wissen-heute-wer-will-nein-zu-trump-sagen-faz-200480268.html 
+['published_at'] missing in https://www.faz.net/aktuell/gesellschaft/menschen/promis-empoert-wie-hollywoodstars-gegen-ice-protestieren-200479529.html 
+['published_at'] missing in https://www.faz.net/aktuell/feuilleton/kunst-und-architektur/die-altenberger-madonna-komplettiert-im-staedel-nach-100-jahren-den-gleichnamigen-altar-110826309.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/das-sind-die-zehn-besten-etf-2025-und-die-schlechtesten-accg-110825800.html 
+['published_at'] missing in https://www.faz.net/podcasts/f-a-z-finanzen-immobilien/f-a-z-so-gelingt-ein-aktiendepot-ohne-etf-200476365.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ein-etf-sparplan-sollte-teil-in-jedem-depot-und-jeder-altersvorsorgeplanung-sein-accg-110824624.html 
+['published_at'] missing in https://www.faz.net/aktuell/feuilleton/debatten/sind-normalverdiener-zufriedener-als-die-superreichen-accg-110824216.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/etf-tricks-wie-sie-die-steuer-senken-accg-110824134.html 
+['published_at'] missing in https://www.faz.net/aktuell/wissen/medizin-ernaehrung/immunabwehr-staerken-wie-das-belohnungssystem-hilft-accg-200465317.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/was-den-gold-rekord-befeuert-und-anleger-jetzt-wissen-muessen-accg-200474227.html 
+['published_at'] missing in https://www.faz.net/aktuell/feuilleton/debatten/hessen-landgraf-donatus-und-benedikt-kuhn-ueber-moegliche-schenkung-von-schloessern-accg-110825051.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/wenn-die-krankenkasse-nach-dem-wechsel-boese-briefe-schreibt-accg-110820541.html 
+['published_at'] missing in https://www.faz.net/aktuell/technik-motor/elektromobilitaet/xpeng-g9-ueberzeugt-im-test-mit-hoher-ladeleistung-accg-110821133.html 
+['published_at'] missing in https://www.faz.net/aktuell/politik/ausland/deutscher-aussenpolitik-fehlt-strategisches-wissen-accg-200459952.html 
+['published_at'] missing in https://www.faz.net/aktuell/karriere-hochschule/buero-co/stress-und-erschoepfung-warum-applaus-fuer-viel-arbeit-suechtig-machen-kann-accg-110755700.html 
+['published_at'] missing in https://www.faz.net/aktuell/stil/leib-seele/kolumnen/gegen-die-klischees-frauen-in-der-lebensmitte-wollen-sex-accg-110740334.html 
+['published_at'] missing in https://www.faz.net/aktuell/stil/leib-seele/preis-der-untreue-warum-wir-trotzdem-fremdgehen-110547655.html 
+['published_at'] missing in https://www.faz.net/aktuell/stil/leib-seele/kolumnen/midlife-crisis-so-schlecht-wie-mit-40-ging-es-mir-noch-nie-accg-110612566.html 
+['published_at'] missing in https://www.faz.net/aktuell/gesellschaft/menschen/ein-sugarbabe-und-sugardaddy-erzaehlen-von-ihren-erfahrungen-110585880.html 
+['published_at'] missing in https://www.faz.net/aktuell/rhein-main/region-und-hessen/psychologin-erklaert-wie-fuenf-minuten-die-beziehung-retten-koennen-110552893.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/pro-finanzen/auf-diese-etf-setzen-vermoegensverwalter-msci-world-nur-auf-platz-vier-110525965.html 
+['published_at'] missing in https://www.faz.net/aktuell/wissen/medizin-ernaehrung/so-koennen-maenner-mehr-als-zehn-jahre-lebenszeit-gewinnen-110388601.html 
+['published_at'] missing in https://www.faz.net/aktuell/wissen/medizin-ernaehrung/wechseljahre-wie-die-hormonumstellung-zu-gelenkschmerzen-fuehren-kann-110385068.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/hausverkauf-eigentuemer-bewerten-ihre-haeuser-oft-viel-zu-hoch-110324201.html 
+['published_at'] missing in https://www.faz.net/aktuell/stil/leib-seele/der-partner-geht-zu-einer-prostituierten-und-jetzt-110249616.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/ab-welchem-einkommen-ihre-bank-sie-fuer-reich-haelt-und-welche-vorteile-das-hat-110143362.html 
+['published_at'] missing in https://www.faz.net/aktuell/gesellschaft/gesundheit/warum-kleinkinder-nicht-vor-dem-bildschirm-sitzen-sollten-110221127.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/vermoegensaufbau-wann-ist-die-finanzielle-unabhaengigkeit-erreicht-19794351.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/warum-trump-groenland-so-dringend-unter-kontrolle-der-usa-bringen-will-110223944.html 
+['published_at'] missing in https://www.faz.net/aktuell/wissen/leben-gene/geschwister-beziehung-eltern-haben-enormen-einfluss-auf-das-verhaeltnis-110184892.html 
+['published_at'] missing in https://www.faz.net/aktuell/stil/essen-trinken/wie-sie-mit-der-richtigen-ernaehrung-laenger-leben-koennen-110127315.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/ruhestandsrechner-wann-kann-ich-mit-der-arbeit-aufhoeren-19986400.html 
+['published_at'] missing in https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/mieten-vermieten/immobilie-kaufen-makler-erklaert-wie-man-richtig-preise-verhandelt-19967632.html 
+['published_at'] missing in https://www.faz.net/aktuell/wissen/medizin-ernaehrung/schutz-vor-demenz-diese-14-risikofaktoren-sollten-sie-ausschalten-19892344.html 
+['published_at'] missing in https://www.faz.net/aktuell/stil/leib-seele/die-rolle-von-sex-in-beziehungen-wie-begehren-entsteht-19866152.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gutverdiener-in-geldnot-10-000-euro-im-monat-reichen-nicht-was-tun-19741295.html 
+['published_at'] missing in https://www.faz.net/aktuell/stil/leib-seele/kolumnen/trennen-oder-bleiben-wann-die-beziehung-noch-zu-retten-ist-18583801.html 
+['published_at'] missing in https://www.faz.net/aktuell/gesellschaft/tipps-fuer-eltern-so-gehen-kinder-gut-und-resilient-durchs-leben-18468713.html 
+['published_at'] missing in https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/ueber-einen-monat-lang-hochverarbeitete-nahrung-ich-fuehle-mich-zehn-jahre-aelter-110269807.html 
+['published_at'] missing in https://www.faz.net/pro/digitalwirtschaft/kuenstliche-intelligenz/ueberraschende-ergebnisse-wie-menschen-chatgpt-wirklich-nutzen-110687940.html 
+['published_at'] missing in https://www.faz.net/pro/weltwirtschaft/weltwissen/mercosur-abkommen-im-ueberblick-inhalte-ziele-und-offene-fragen-accg-200362590.html 
+['published_at'] missing in https://www.faz.net/aktuell/finanzen/pro-finanzen/vermoegensaufbau/gold-ist-sehr-beliebt-diese-etfs-kaufen-die-profis-accg-200336500.html 
+['published_at'] missing in https://www.faz.net/aktuell/feuilleton/kolumnen/richtig-essen/andreas-michalsen-ueber-omega-3-fettsaeuren-vitamin-d-und-b12-accg-200261930.html 
+###### Scrape Report for tagesschau at 2026-01-27 17:37:34.525825 #####
+Incomplete article crawls: 20 
+Failed articles: 
+['published_at'] missing in https://www.stern.de/politik/deutschland/sonntagsfrage--so-stehen-die-parteien-in-aktuellen-umfragen-da-35731284.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/sachsen/buendnis-sahra-wagenknecht--ronny-kupke-neuer-bsw-fraktionschef-im-landtag-von-sachsen-37082336.html 
+['published_at'] missing in https://www.stern.de/politik/ausland/geschichte--auschwitz-gedenken--ueberlebender-warnt-vor-wachsendem-hass-37082330.html 
+['published_at'] missing in https://www.stern.de/politik/ausland/ice-einsatz-in-minneapolis--homan-statt-bovino--ein-hardliner-ersetzt-den-anderen-37081952.html 
+['published_at'] missing in https://www.stern.de/satirische-bestandsaufnahme-vor-jubilaeumsausgabe-37082322.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/nordrhein-westfalen/prozesse--abberufung-von-gleichstellungsbeauftragter-war-rechtswidrig-37082312.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/baden-wuerttemberg/baumfaellarbeiten--lkw-faehrt-gegen-sicherungsanhaenger---a96-vier-stunden-dicht-37082308.html 
+['published_at'] missing in https://www.stern.de/politik/deutschland/umfrage--afd-nicht-mehr-staerkste-kraft---erstmals-seit-monaten--video--37081574.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/bayern/amtsgericht-augsburg--erzieher-nach-uebergriffen-in-kitas-zu-haftstrafe-verurteilt-37082292.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/berlin-brandenburg/gedenken-an-ns-opfer--brandenburg-gedenkt-der-holocaust-opfer-37078982.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/niedersachsen-bremen/schienenverkehr--nach-zugcrash-bei-elze--strecke-bleibt-bis-februar-gesperrt-37082296.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/bayern/unfaelle--lastwagen-verliert-rund-240-getraenkekaesten-auf-bundesstrasse-37082280.html 
+['published_at'] missing in https://www.stern.de/lifestyle/leute/monaco--fuerstenfamilie-mit-elegantem-auftritt-zum-feiertag-37080414.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/thueringen/messen---thueringen-ausstellung--startet-mit-mehr-als-750-ausstellern-37082286.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/bayern/wetter--winterchaos-in-franken---nach-schnee-droht-nun-glaette-37079192.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/berlin-brandenburg/wetter-und-verkehr--nach-eisregen-fahren-immer-mehr-strassenbahnen-wieder-37078910.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/berlin-brandenburg/wetter-und-verkehr--nach-eisregen--viele-tram-linien-in-berlin-wieder-in-betrieb-37082304.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/niedersachsen-bremen/winterwetter--oldenburg-sperrt-turnhallen-wegen-schneelast-auf-daechern-37082274.html 
+['published_at'] missing in https://www.stern.de/gesellschaft/regional/mecklenburg-vorpommern/arbeitsschutz--stralsunder-werftarbeiter-mit-blei-kontaminiert-37082268.html 
+['published_at'] missing in https://www.stern.de/news/primaerarztsystem--warken-erhofft-sich-bessere-und-schnellere-versorgung-37082260.html 
+###### Scrape Report for tagesschau at 2026-01-27 17:38:55.084281 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:38:56.912051 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:43:49.433998 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:43:51.842640 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:43:52.903567 #####
+Incomplete article crawls: 0 
+###### Scrape Report for tagesschau at 2026-01-27 17:46:06.896250 #####
+Incomplete article crawls: 0 
+###### Scrape Report for ntv at 2026-01-27 17:51:11.242472 #####
+Incomplete article crawls: 30 
+Failed articles: 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/50-000-eliminierte-Russen-pro-Monat-Ukraine-plant-Drohnen-Hoelle-id30291954.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Zensiert-Tiktok-Trump-kritische-Inhalte-id30291673.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/CDU-Politiker-stellt-Bettler-an-den-Pranger-und-entfacht-Diskussion-id30291676.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Unesco-prangert-Antisemitismus-an-Schulen-in-Europa-an-id30291381.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Eine-richtige-Reform-ist-das-nicht-aber-genau-das-ist-ihr-Vorteil-id30291483.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Reiche-ist-jetzt-schon-unbeliebter-als-es-Habeck-je-war-id30289702.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Hamas-soll-auf-Tausende-Polizisten-in-neuer-Gaza-Verwaltung-dringen-id30290579.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Union-ist-wieder-staerkste-Kraft-AfD-verliert-an-Zustimmung-id30289075.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Linnemann-erteilt-Teilzeit-Vorstoss-Absage-id30289999.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Bericht-USA-wollen-Garantien-fuer-Ukraine-nur-bei-Gebietsverzicht-geben-id30289510.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/NRW-Ministerin-Paul-tritt-im-Zuge-von-Solingen-Aufarbeitung-zurueck-id30289089.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Bundesregierung-will-Kampfdrohnen-fuer-600-Millionen-Euro-kaufen-id30289034.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Reformen-ohne-Einschnitte-werden-nicht-funktionieren-id30289105.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Experten-beraten-ueber-Zuerst-zum-Hausarzt-Reform-id30288400.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Pariser-Klimaschutzabkommen-muss-ab-sofort-ohne-USA-auskommen-id30288635.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Frankreichs-Parlament-stimmt-fuer-Social-Media-Verbot-unter-15-id30288692.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Trump-wuerdigt-Hamas-Hilfe-bei-Suche-nach-letzter-Geisel-id30288316.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Trump-deutet-Umschwenken-in-Minneapolis-an-id30288393.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Trump-erhoeht-Zoelle-fuer-Suedkorea-auf-25-Prozent-id30288184.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Trump-setzt-auf-Deal-mit-dem-Iran-id30288103.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Grenzschutz-Kommandeur-Bovino-soll-Minneapolis-verlassen-id30287933.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Dobrindt-will-Linksextremisten-staerker-auf-den-Zahn-fuehlen-id30287761.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Nato-Chef-Ohne-USA-braeuchte-Europa-ein-Zehn-Prozent-Ziel-id30287516.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/US-Flugzeugtraeger-Abraham-Lincoln-erreicht-Ziel-im-Nahen-Osten-id30287357.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Die-Ukrainer-draengen-die-Russen-aus-Kupjansk-hinaus-id30286538.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Gregory-Bovino-das-ist-Trumps-Mann-fuers-Grobe-id30287284.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Kommission-will-den-deutschen-Sozialstaat-stark-umbauen-id30287318.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Koalition-einigt-sich-bei-Asyl-und-Migrationspaket-id30287395.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Hubschrauber-attackiert-Russen-schrauben-Elon-Musks-Starlink-System-auf-Drohnen-id30286799.html 
+Exception: name 'link' is not defined in:https://www.n-tv.de/politik/Skandalpolitiker-Krah-steht-vor-Parteiverfahren-id30287241.html 
+###### Scrape Report for ntv at 2026-01-27 17:54:47.906865 #####
+Incomplete article crawls: 30 
+Failed articles: 
+['published_at'] missing in https://www.n-tv.de/politik/50-000-eliminierte-Russen-pro-Monat-Ukraine-plant-Drohnen-Hoelle-id30291954.html
+['published_at'] missing in https://www.n-tv.de/politik/Zensiert-Tiktok-Trump-kritische-Inhalte-id30291673.html
+['published_at'] missing in https://www.n-tv.de/politik/CDU-Politiker-stellt-Bettler-an-den-Pranger-und-entfacht-Diskussion-id30291676.html
+['published_at'] missing in https://www.n-tv.de/politik/Unesco-prangert-Antisemitismus-an-Schulen-in-Europa-an-id30291381.html
+['published_at'] missing in https://www.n-tv.de/politik/Eine-richtige-Reform-ist-das-nicht-aber-genau-das-ist-ihr-Vorteil-id30291483.html
+['published_at'] missing in https://www.n-tv.de/politik/Reiche-ist-jetzt-schon-unbeliebter-als-es-Habeck-je-war-id30289702.html
+['published_at'] missing in https://www.n-tv.de/politik/Hamas-soll-auf-Tausende-Polizisten-in-neuer-Gaza-Verwaltung-dringen-id30290579.html
+['published_at'] missing in https://www.n-tv.de/politik/Union-ist-wieder-staerkste-Kraft-AfD-verliert-an-Zustimmung-id30289075.html
+['published_at'] missing in https://www.n-tv.de/politik/Linnemann-erteilt-Teilzeit-Vorstoss-Absage-id30289999.html
+['published_at'] missing in https://www.n-tv.de/politik/Bericht-USA-wollen-Garantien-fuer-Ukraine-nur-bei-Gebietsverzicht-geben-id30289510.html
+['published_at'] missing in https://www.n-tv.de/politik/NRW-Ministerin-Paul-tritt-im-Zuge-von-Solingen-Aufarbeitung-zurueck-id30289089.html
+['published_at'] missing in https://www.n-tv.de/politik/Bundesregierung-will-Kampfdrohnen-fuer-600-Millionen-Euro-kaufen-id30289034.html
+['published_at'] missing in https://www.n-tv.de/politik/Reformen-ohne-Einschnitte-werden-nicht-funktionieren-id30289105.html
+['published_at'] missing in https://www.n-tv.de/politik/Experten-beraten-ueber-Zuerst-zum-Hausarzt-Reform-id30288400.html
+['published_at'] missing in https://www.n-tv.de/politik/Pariser-Klimaschutzabkommen-muss-ab-sofort-ohne-USA-auskommen-id30288635.html
+['published_at'] missing in https://www.n-tv.de/politik/Frankreichs-Parlament-stimmt-fuer-Social-Media-Verbot-unter-15-id30288692.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-wuerdigt-Hamas-Hilfe-bei-Suche-nach-letzter-Geisel-id30288316.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-deutet-Umschwenken-in-Minneapolis-an-id30288393.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-erhoeht-Zoelle-fuer-Suedkorea-auf-25-Prozent-id30288184.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-setzt-auf-Deal-mit-dem-Iran-id30288103.html
+['published_at'] missing in https://www.n-tv.de/politik/Grenzschutz-Kommandeur-Bovino-soll-Minneapolis-verlassen-id30287933.html
+['published_at'] missing in https://www.n-tv.de/politik/Dobrindt-will-Linksextremisten-staerker-auf-den-Zahn-fuehlen-id30287761.html
+['published_at'] missing in https://www.n-tv.de/politik/Nato-Chef-Ohne-USA-braeuchte-Europa-ein-Zehn-Prozent-Ziel-id30287516.html
+['published_at'] missing in https://www.n-tv.de/politik/US-Flugzeugtraeger-Abraham-Lincoln-erreicht-Ziel-im-Nahen-Osten-id30287357.html
+['published_at'] missing in https://www.n-tv.de/politik/Die-Ukrainer-draengen-die-Russen-aus-Kupjansk-hinaus-id30286538.html
+['published_at'] missing in https://www.n-tv.de/politik/Gregory-Bovino-das-ist-Trumps-Mann-fuers-Grobe-id30287284.html
+['published_at'] missing in https://www.n-tv.de/politik/Kommission-will-den-deutschen-Sozialstaat-stark-umbauen-id30287318.html
+['published_at'] missing in https://www.n-tv.de/politik/Koalition-einigt-sich-bei-Asyl-und-Migrationspaket-id30287395.html
+['published_at'] missing in https://www.n-tv.de/politik/Hubschrauber-attackiert-Russen-schrauben-Elon-Musks-Starlink-System-auf-Drohnen-id30286799.html
+['published_at'] missing in https://www.n-tv.de/politik/Skandalpolitiker-Krah-steht-vor-Parteiverfahren-id30287241.html
+###### Scrape Report for ntv at 2026-01-27 17:55:20.022294 #####
+Incomplete article crawls: 30 
+Failed articles: 
+['published_at'] missing in https://www.n-tv.de/politik/50-000-eliminierte-Russen-pro-Monat-Ukraine-plant-Drohnen-Hoelle-id30291954.html
+['published_at'] missing in https://www.n-tv.de/politik/Zensiert-Tiktok-Trump-kritische-Inhalte-id30291673.html
+['published_at'] missing in https://www.n-tv.de/politik/CDU-Politiker-stellt-Bettler-an-den-Pranger-und-entfacht-Diskussion-id30291676.html
+['published_at'] missing in https://www.n-tv.de/politik/Unesco-prangert-Antisemitismus-an-Schulen-in-Europa-an-id30291381.html
+['published_at'] missing in https://www.n-tv.de/politik/Eine-richtige-Reform-ist-das-nicht-aber-genau-das-ist-ihr-Vorteil-id30291483.html
+['published_at'] missing in https://www.n-tv.de/politik/Reiche-ist-jetzt-schon-unbeliebter-als-es-Habeck-je-war-id30289702.html
+['published_at'] missing in https://www.n-tv.de/politik/Hamas-soll-auf-Tausende-Polizisten-in-neuer-Gaza-Verwaltung-dringen-id30290579.html
+['published_at'] missing in https://www.n-tv.de/politik/Union-ist-wieder-staerkste-Kraft-AfD-verliert-an-Zustimmung-id30289075.html
+['published_at'] missing in https://www.n-tv.de/politik/Linnemann-erteilt-Teilzeit-Vorstoss-Absage-id30289999.html
+['published_at'] missing in https://www.n-tv.de/politik/Bericht-USA-wollen-Garantien-fuer-Ukraine-nur-bei-Gebietsverzicht-geben-id30289510.html
+['published_at'] missing in https://www.n-tv.de/politik/NRW-Ministerin-Paul-tritt-im-Zuge-von-Solingen-Aufarbeitung-zurueck-id30289089.html
+['published_at'] missing in https://www.n-tv.de/politik/Bundesregierung-will-Kampfdrohnen-fuer-600-Millionen-Euro-kaufen-id30289034.html
+['published_at'] missing in https://www.n-tv.de/politik/Reformen-ohne-Einschnitte-werden-nicht-funktionieren-id30289105.html
+['published_at'] missing in https://www.n-tv.de/politik/Experten-beraten-ueber-Zuerst-zum-Hausarzt-Reform-id30288400.html
+['published_at'] missing in https://www.n-tv.de/politik/Pariser-Klimaschutzabkommen-muss-ab-sofort-ohne-USA-auskommen-id30288635.html
+['published_at'] missing in https://www.n-tv.de/politik/Frankreichs-Parlament-stimmt-fuer-Social-Media-Verbot-unter-15-id30288692.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-wuerdigt-Hamas-Hilfe-bei-Suche-nach-letzter-Geisel-id30288316.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-deutet-Umschwenken-in-Minneapolis-an-id30288393.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-erhoeht-Zoelle-fuer-Suedkorea-auf-25-Prozent-id30288184.html
+['published_at'] missing in https://www.n-tv.de/politik/Trump-setzt-auf-Deal-mit-dem-Iran-id30288103.html
+['published_at'] missing in https://www.n-tv.de/politik/Grenzschutz-Kommandeur-Bovino-soll-Minneapolis-verlassen-id30287933.html
+['published_at'] missing in https://www.n-tv.de/politik/Dobrindt-will-Linksextremisten-staerker-auf-den-Zahn-fuehlen-id30287761.html
+['published_at'] missing in https://www.n-tv.de/politik/Nato-Chef-Ohne-USA-braeuchte-Europa-ein-Zehn-Prozent-Ziel-id30287516.html
+['published_at'] missing in https://www.n-tv.de/politik/US-Flugzeugtraeger-Abraham-Lincoln-erreicht-Ziel-im-Nahen-Osten-id30287357.html
+['published_at'] missing in https://www.n-tv.de/politik/Die-Ukrainer-draengen-die-Russen-aus-Kupjansk-hinaus-id30286538.html
+['published_at'] missing in https://www.n-tv.de/politik/Gregory-Bovino-das-ist-Trumps-Mann-fuers-Grobe-id30287284.html
+['published_at'] missing in https://www.n-tv.de/politik/Kommission-will-den-deutschen-Sozialstaat-stark-umbauen-id30287318.html
+['published_at'] missing in https://www.n-tv.de/politik/Koalition-einigt-sich-bei-Asyl-und-Migrationspaket-id30287395.html
+['published_at'] missing in https://www.n-tv.de/politik/Hubschrauber-attackiert-Russen-schrauben-Elon-Musks-Starlink-System-auf-Drohnen-id30286799.html
+['published_at'] missing in https://www.n-tv.de/politik/Skandalpolitiker-Krah-steht-vor-Parteiverfahren-id30287241.html

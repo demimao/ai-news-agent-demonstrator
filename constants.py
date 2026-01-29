@@ -40,6 +40,7 @@ class RSS():
 	sbs_rss = "https://www.sbs.com.au/news/feed"
 	spiegel_rss = "https://www.spiegel.de/schlagzeilen/index.rss"
 	welt_rss = "https://www.welt.de/feeds/topnews.rss"
+	ntv_rss = "https://www.n-tv.de/politik/rss"
 	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():
