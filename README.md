@@ -19,6 +19,7 @@
 - [x] South China Morning Post (economics)
 - [x] South China Morning Post (politics)
 - [ ] Spiegel
+- [x] Stern
 - [ ] Tagesspiegel
 - [x] Tass
 - [x] TeleSur
