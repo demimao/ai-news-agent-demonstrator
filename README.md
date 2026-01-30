@@ -33,7 +33,7 @@
 
 | Field			| Type										| Required		| Description			|
 |---------------|-------------------------------------------|---------------|-----------------------|
-| `url`			| `string`									| yes			| URL					|
+| `id`			| `string`									| yes			| URL					|
 | `title`		| `string`									| yes			| Headline				|
 | `body`		| `string`									| yes			| Full article text		|
 | `language`	| `string`									| yes			| `en` or `de`			|
@@ -45,7 +45,7 @@
 
 ```json
 {
-	"url":"https://www.cnn.com/business/live-news/fox-news-dominion-trial-04-18-23/index.html",
+	"id":"https://www.cnn.com/business/live-news/fox-news-dominion-trial-04-18-23/index.html",
 	"title":"Settlement reached in Fox vs Dominion lawsuit",
 	"body":"Justin Nelson, Dominion's lead counsel, appears on CNN. (CNN)\n\nDominion Voting Systems had two goals in its [...]",
 	"language":"en",

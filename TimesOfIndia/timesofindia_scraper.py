@@ -90,7 +90,7 @@ def get_timesofindia_articles(limit=None):
 			category = Categories.get_category(url)
 
 			article_json = {
-				"url": url,
+				"id": url,
 				"title": title,
 				"body": body,
 				"language": "en",

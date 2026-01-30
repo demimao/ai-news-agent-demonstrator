@@ -39,7 +39,7 @@ def get_thenews_articles(limit=None):
 			# find category from url
 			category = Categories.get_category(url)
 			article_json = {
-				"url": url,
+				"id": url,
 				"title": title,
 				"body": body,
 				"language": "en",
