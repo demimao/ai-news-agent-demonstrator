@@ -43,6 +43,7 @@ class RSS():
 	welt_rss = "https://www.welt.de/feeds/topnews.rss"
 	ntv_rss = "https://www.n-tv.de/politik/rss"
 	stern_rss = "http://www.stern.de/feed/standard/all/"
+	faz_rss = "https://www.faz.net/rss/aktuell/"
 	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():

@@ -34,6 +34,7 @@ from Spiegel.spiegel_scraper import get_spiegel_articles
 from Welt.welt_scraper import get_welt_articles
 from NTV.ntv_scraper import get_ntv_articles
 from Stern.stern_scraper import get_stern_articles
+from FAZ.faz_scraper import get_faz_articles
 from constants import RSS, Static_values
 
 
@@ -86,6 +87,11 @@ def cnn():
 @app.get("/espn")
 def espn():
 	articles = get_espn_articles()
+	return articles
+
+@app.get("/faz")
+def faz():
+	articles = get_faz_articles()
 	return articles
 
 @app.get("/foxnews")
