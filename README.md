@@ -104,14 +104,15 @@ German:
 
 ## Amount of scrapers
 
-Working: 17
+Working: 22
 
-Total: 21
+Total: 28
 
 Per country (working):
 | Country	| Amount	|
 |-----------|-----------|
 | USA		| 7			|
+| Germany	| 5			|
 | UK		| 2			|
 | Japan		| 1			|
 | Australia	| 1			|
