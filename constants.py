@@ -13,15 +13,15 @@ class Article_object:
 		self.category = category
 	
 	def create_json_item(self):
-		        return {
-                'id':self.url,
-                'source':self.source,
-                'title':self.title,
-                'body':self.body,
-                'language':self.language,
-                'published_at':self.published_at, 
-                'category':self.category
-                }
+		return {
+			'id':self.url,
+			'source':self.source,
+			'title':self.title,
+			'body':self.body,
+			'language':self.language,
+			'published_at':self.published_at, 
+			'category':self.category
+		}
 class RSS():
 	bbc_rss = "https://feeds.bbci.co.uk/news/rss.xml"
 	ny_rss = "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
