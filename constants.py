@@ -22,6 +22,7 @@ class Article_object:
 			'published_at':self.published_at, 
 			'category':self.category
 		}
+
 class RSS():
 	bbc_rss = "https://feeds.bbci.co.uk/news/rss.xml"
 	ny_rss = "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml"
@@ -215,31 +216,44 @@ class Utils():
 			links.append(entry.link)
 		return links
 	
-	def process_articles(outlet_name,language,links, scraper_function, paywall_detecter_function=None):
+	def process_articles(outlet_name, language, links, scraper_function, paywall_detecter_function=None, forced_category=None):
 		articles = []
 		failed_articles = []
 		n_unsuccesfull = 0
 		counter = 1
+
 		for link in links:
 			try:
-				if paywall_detecter_function is None or not paywall_detecter_function(link):						
-					content,published_at,title = scraper_function(link)
-					id=link
-					category=Categories.get_category(link)
+				if paywall_detecter_function is None or not paywall_detecter_function(link):
+					content, published_at, title = scraper_function(link)
+					id = link
+
+					# IF CATEGORY PASSED AS STRING: SET AS CATEGORY
+					# ELSE: RUN FIND CATEGORY ROUTINE
+					if forced_category and isinstance(forced_category, str) and forced_category.strip():
+						category = forced_category.strip()
+					else:
+						category = Categories.get_category(link)
+
 					article = Article_object(id, outlet_name, title, content, language, published_at, category)
 					article_json = article.create_json_item()
+
 					missing_fields = [key for key, value in article_json.items() if value is None]
 					if missing_fields:
 						n_unsuccesfull += 1
 						failed_articles.append(f"{missing_fields} missing in {link} \n")
 					else:
 						articles.append(article_json)
+
 					counter += 1
+
 			except Exception as e:
-				n_unsuccesfull+=1
+				n_unsuccesfull += 1
 				failed_articles.append(f"Exception: {e} in:{link} \n")
-		Utils.failure_report(len(links), n_unsuccesfull, outlet_name,failed_articles)
+
+		Utils.failure_report(len(links), n_unsuccesfull, outlet_name, failed_articles)
 		return articles
+
 
 	def process_german_articles(outlet_name,language,links, scraper_function, paywall_detecter_function=None):
 		articles = []

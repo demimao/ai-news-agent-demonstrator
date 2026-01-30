@@ -49,7 +49,8 @@ def get_goal_articles():
         "en",
         links,
         scrape_goal_article,
-        paywall_detecter_function=None)
+        paywall_detecter_function=None,
+        forced_category="sports")
     return articles
 
         

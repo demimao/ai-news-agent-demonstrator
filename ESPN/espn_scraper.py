@@ -32,5 +32,6 @@ def get_espn_articles(limit = None):
         "en",
         links,
         scrape_espn_article,
-        paywall_detecter_function=None)
+        paywall_detecter_function=None,
+        forced_category="sports")
     return articles

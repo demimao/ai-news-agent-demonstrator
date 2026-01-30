@@ -32,7 +32,8 @@ def get_guardiansport_articles(limit = None):
         "en",
         links,
         scrape_guardian_sport_article,
-        paywall_detecter_function=None)
+        paywall_detecter_function=None,
+        forced_category="sports")
     return articles
  
 

@@ -530,3 +530,21 @@ https://www.yahoo.com/news/articles/white-house-scrambles-fix-humiliating-203132
 https://www.yahoo.com/entertainment/celebrity/articles/tiktok-star-sparks-backlash-saying-051608344.html 
 https://www.yahoo.com/entertainment/celebrity/articles/iranian-motorbike-influencer-baby-rider-160046443.html 
 https://www.yahoo.com/news/articles/people-genuinely-surprised-piece-white-191523130.html 
+###### Scrape Report for ESPN at 2026-01-30 14:22:54.253073 #####
+Incomplete article crawls: 1 
+Failed articles: 
+['published_at'] missing in https://www.espn.com/fantasy/baseball/story/_/id/47550193/fantasy-baseball-espn-offseason-news-noise-buzz-prospects-free-agents-trades-injuries-2026 
+###### Scrape Report for Spiegel at 2026-01-30 14:23:17.751668 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-30 14:24:17.529319 #####
+Incomplete article crawls: 9 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/china-supports-cuba-against-us-sanctions/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/unrwa-gaza-funding-crisis-pay-cuts/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/colombia-satena-plane-crash-black-box/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/argentina-fire-emergency-in-4-provinces/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/venezuela-denies-psoe-financing-claims/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/cuba-condemns-u-s-sanctions-oil-supply/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/turkiye-hosts-iran-regional-talks/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/ghana-malaria-vaccines-funding-threat/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/hind-rajab-2-anniversary-war-crimes/ 
