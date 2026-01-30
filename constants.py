@@ -15,10 +15,10 @@ class Article_object:
 	def create_json_item(self):
 		return {
 			'id':self.url,
-			'source':self.source,
 			'title':self.title,
 			'body':self.body,
 			'language':self.language,
+			'source':self.source,
 			'published_at':self.published_at, 
 			'category':self.category
 		}
@@ -125,17 +125,17 @@ class Static_values():
 	months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 	goal_url = "https://www.goal.com/en"
 	journalism_tz_map = {
-    "ET": -5,
-    "EST": -5,
-    "EDT": -4,
-    "CT": -6,
-    "PT": -8,
-    "GMT": 0,
-    "BST": 1,
-    "CET": 1,
-    "CEST": 2,
-    "JST": 9,
-    "HKT": 8,
+	"ET": -5,
+	"EST": -5,
+	"EDT": -4,
+	"CT": -6,
+	"PT": -8,
+	"GMT": 0,
+	"BST": 1,
+	"CET": 1,
+	"CEST": 2,
+	"JST": 9,
+	"HKT": 8,
 }
 
 
@@ -226,6 +226,32 @@ class Utils():
 					content,published_at,title = scraper_function(link)
 					id=link
 					category=Categories.get_category(link)
+					article = Article_object(id, outlet_name, title, content, language, published_at, category)
+					article_json = article.create_json_item()
+					missing_fields = [key for key, value in article_json.items() if value is None]
+					if missing_fields:
+						n_unsuccesfull += 1
+						failed_articles.append(f"{missing_fields} missing in {link} \n")
+					else:
+						articles.append(article_json)
+					counter += 1
+			except Exception as e:
+				n_unsuccesfull+=1
+				failed_articles.append(f"Exception: {e} in:{link} \n")
+		Utils.failure_report(len(links), n_unsuccesfull, outlet_name,failed_articles)
+		return articles
+
+	def process_german_articles(outlet_name,language,links, scraper_function, paywall_detecter_function=None):
+		articles = []
+		failed_articles = []
+		n_unsuccesfull = 0
+		counter = 1
+		for link in links:
+			try:
+				if paywall_detecter_function is None or not paywall_detecter_function(link):						
+					content,published_at,title = scraper_function(link)
+					id=link
+					category=Kategorien.get_category(link)
 					article = Article_object(id, outlet_name, title, content, language, published_at, category)
 					article_json = article.create_json_item()
 					missing_fields = [key for key, value in article_json.items() if value is None]

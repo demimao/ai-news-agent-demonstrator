@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 #local import
-from constants import Static_values, Utils,  RSS
+from constants import Static_values, Utils,  RSS, Kategorien
 
 
 def scrape_spiegel_article(url):
@@ -20,9 +20,14 @@ def scrape_spiegel_article(url):
         content+= elem.get_text(strip=True)
     if content==Static_values.spiegel_paywall:
         return None,None,None
-    return content,title, publish_at_ISO
+    return content, publish_at_ISO, title
 
 def get_spiegel_articles(limit = None):
     links = Utils.fetch_article_links(RSS.spiegel_rss)
-    articles = Utils.process_articles("Spiegel","de",links,scrape_spiegel_article, paywall_detecter_function=None)
+    articles = Utils.process_german_articles(
+        "Spiegel",
+        "de",
+        links,
+        scrape_spiegel_article,
+        paywall_detecter_function=None)
     return articles

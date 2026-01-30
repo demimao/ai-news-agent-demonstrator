@@ -233,3 +233,71 @@ Failed articles:
 ['published_at'] missing in https://www.n-tv.de/politik/Koalition-einigt-sich-bei-Asyl-und-Migrationspaket-id30287395.html
 ['published_at'] missing in https://www.n-tv.de/politik/Hubschrauber-attackiert-Russen-schrauben-Elon-Musks-Starlink-System-auf-Drohnen-id30286799.html
 ['published_at'] missing in https://www.n-tv.de/politik/Skandalpolitiker-Krah-steht-vor-Parteiverfahren-id30287241.html
+###### Scrape Report for Bild at 2026-01-30 13:04:17.486734 #####
+Incomplete article crawls: 12 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/toedlicher-vorfall-in-hamburg-u-bahn-erfasst-zwei-menschen-697bf8d1fa531953d5215640 
+['title', 'body', 'published_at'] missing in https://www.bild.de/politik/ausland-und-internationales/first-lady-mit-exklusiven-einblicken-so-lief-die-melania-premiere-697c6e3cfa531953d5215a9b 
+['title', 'body', 'published_at'] missing in https://www.bild.de/sport/mehr-sport/bild-reporter-steht-direkt-daneben-im-aufzug-brach-zverev-fast-zusammen-697c8d27fa531953d5215db0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/1-geburtstag-baby-pustet-kerze-nicht-aus-sondern-erbricht-sich-auf-den-kuchen-6977658f707d4aa207581cf0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/winter-ohne-ende-in-kamtschatka-zeitraffervideos-begeistern-das-netz-69754073707d4aa2075803d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/muss-ich-schuld-fuehlen-wenn-opa-nazi-war-thilo-mischke-im-interview-697a283918848ea61928a4ad 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/tv-fernsehformate/bauer-patrick-mit-tierquaelerei-im-dschungelcamp-jetzt-greift-rtl-durch-697bcfa00bddf67c8d5e1bd3 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/winterwunderland-deutschland-unser-groesster-binnensee-komplett-zugefroren-6978eb89707d4aa2075838a0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/zu-victoria-beckhams-verteidigung-so-tanzen-andere-muetter-auf-hochzeiten-697b520fe0862a349aeb51d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/arbeiten-trotz-migraene-was-im-buero-wirklich-hilft-6915ee1d7ff132e7560fa7fb 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/symptome-auf-einen-blick-wie-aeussert-sich-migraene-6915e5647ff132e7560fa65b 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/ausland/houston-wir-haben-ein-problem-nasa-flieger-kracht-auf-landebahn-6979c8d2fe9fcdf90e7cbf5f 
+###### Scrape Report for Tagesspiegel at 2026-01-30 13:07:30.893857 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Welt at 2026-01-30 13:07:44.228914 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Bild at 2026-01-30 13:17:34.232326 #####
+Incomplete article crawls: 12 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/toedlicher-vorfall-in-hamburg-u-bahn-erfasst-zwei-menschen-697bf8d1fa531953d5215640 
+['title', 'body', 'published_at'] missing in https://www.bild.de/politik/ausland-und-internationales/first-lady-mit-exklusiven-einblicken-so-lief-die-melania-premiere-697c6e3cfa531953d5215a9b 
+['title', 'body', 'published_at'] missing in https://www.bild.de/sport/mehr-sport/bild-reporter-steht-direkt-daneben-im-aufzug-brach-zverev-fast-zusammen-697c8d27fa531953d5215db0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/1-geburtstag-baby-pustet-kerze-nicht-aus-sondern-erbricht-sich-auf-den-kuchen-6977658f707d4aa207581cf0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/winter-ohne-ende-in-kamtschatka-zeitraffervideos-begeistern-das-netz-69754073707d4aa2075803d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/muss-ich-schuld-fuehlen-wenn-opa-nazi-war-thilo-mischke-im-interview-697a283918848ea61928a4ad 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/tv-fernsehformate/bauer-patrick-mit-tierquaelerei-im-dschungelcamp-jetzt-greift-rtl-durch-697bcfa00bddf67c8d5e1bd3 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/winterwunderland-deutschland-unser-groesster-binnensee-komplett-zugefroren-6978eb89707d4aa2075838a0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/zu-victoria-beckhams-verteidigung-so-tanzen-andere-muetter-auf-hochzeiten-697b520fe0862a349aeb51d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/arbeiten-trotz-migraene-was-im-buero-wirklich-hilft-6915ee1d7ff132e7560fa7fb 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/symptome-auf-einen-blick-wie-aeussert-sich-migraene-6915e5647ff132e7560fa65b 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/ausland/houston-wir-haben-ein-problem-nasa-flieger-kracht-auf-landebahn-6979c8d2fe9fcdf90e7cbf5f 
+###### Scrape Report for Bild at 2026-01-30 13:19:54.337406 #####
+Incomplete article crawls: 12 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/toedlicher-vorfall-in-hamburg-u-bahn-erfasst-zwei-menschen-697bf8d1fa531953d5215640 
+['title', 'body', 'published_at'] missing in https://www.bild.de/politik/ausland-und-internationales/first-lady-mit-exklusiven-einblicken-so-lief-die-melania-premiere-697c6e3cfa531953d5215a9b 
+['title', 'body', 'published_at'] missing in https://www.bild.de/sport/mehr-sport/bild-reporter-steht-direkt-daneben-im-aufzug-brach-zverev-fast-zusammen-697c8d27fa531953d5215db0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/1-geburtstag-baby-pustet-kerze-nicht-aus-sondern-erbricht-sich-auf-den-kuchen-6977658f707d4aa207581cf0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/winter-ohne-ende-in-kamtschatka-zeitraffervideos-begeistern-das-netz-69754073707d4aa2075803d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/muss-ich-schuld-fuehlen-wenn-opa-nazi-war-thilo-mischke-im-interview-697a283918848ea61928a4ad 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/tv-fernsehformate/bauer-patrick-mit-tierquaelerei-im-dschungelcamp-jetzt-greift-rtl-durch-697bcfa00bddf67c8d5e1bd3 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/winterwunderland-deutschland-unser-groesster-binnensee-komplett-zugefroren-6978eb89707d4aa2075838a0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/zu-victoria-beckhams-verteidigung-so-tanzen-andere-muetter-auf-hochzeiten-697b520fe0862a349aeb51d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/arbeiten-trotz-migraene-was-im-buero-wirklich-hilft-6915ee1d7ff132e7560fa7fb 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/symptome-auf-einen-blick-wie-aeussert-sich-migraene-6915e5647ff132e7560fa65b 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/ausland/houston-wir-haben-ein-problem-nasa-flieger-kracht-auf-landebahn-6979c8d2fe9fcdf90e7cbf5f 
+###### Scrape Report for Spiegel at 2026-01-30 13:20:18.156016 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Spiegel at 2026-01-30 13:22:12.880945 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tagesspiegel at 2026-01-30 13:22:42.195855 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Welt at 2026-01-30 13:23:04.431400 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Welt at 2026-01-30 13:25:55.543166 #####
+Incomplete article crawls: 8 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697b27b4e4f9f267aa1181d5/mietwucher-durch-dreiste-vermieter-dieser-populismus-kaschiert-das-eigene-versagen.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697b3740d7ccc21a5b4c6ac0/make-economy-great-again-fuer-diejenigen-die-diesen-sozialstaat-in-anspruch-nehmen-wird-es-noch-einfacher.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697c74bfa58e5b705ac2c9e7/das-ende-des-verbrenner-aus-ist-das-nicht-bosch-chef-warnt-vor-neuem-jobabbau.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/debatte/plus697c6c60fa531953d5215a65/gesundheitsministerin-warken-die-letzte-hoffnung-fuer-radikale-sozialstaatsreformen.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/vermischtes/plus697c5ecea58e5b705ac2c835/elternschaft-paare-die-das-nicht-machen-denen-geht-es-irgendwann-nicht-mehr-gut.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697b7375e0862a349aeb5549/tether-tonnenweise-gold-im-atombunker-der-krypto-gigant-der-den-markt-leerkauft.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/debatte/plus697b63a2f0e62064809de388/verhaeltnis-zu-trump-das-mega-maga-problem.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus69733f59029492de1675a15f/lebenslauf-experte-diesen-satz-will-kein-chef-nach-einem-personalgespraech-hoeren.html 

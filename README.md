@@ -18,14 +18,14 @@
 - [x] SBS
 - [x] South China Morning Post (economics)
 - [x] South China Morning Post (politics)
-- [ ] Spiegel
+- [x] Spiegel
 - [x] Stern
 - [ ] Tagesspiegel
 - [x] Tass
 - [x] TeleSur
 - [x] The News International
 - [x] The Times of India
-- [ ] Welt
+- [x] Welt
 - [x] Yahoo Finance
 - [x] Yahoo News
 

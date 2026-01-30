@@ -1,7 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 #local import
-from constants import Article_object, Static_values, Utils, Categories
+from constants import Article_object, Static_values, Utils, Categories, Kategorien
 
 def scrape_tagesspiegel_article(url):
     try:
@@ -45,5 +45,5 @@ def check_article_existence(link):
   
 def get_all_articles_content(limit = None):
     links = scrape_article_links()
-    articles = Utils.process_articles("Tagesspiegel","de",links,scrape_tagesspiegel_article, check_article_existence)
+    articles = Utils.process_german_articles("Tagesspiegel","de",links,scrape_tagesspiegel_article, check_article_existence)
     return articles
