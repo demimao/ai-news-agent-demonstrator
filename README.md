@@ -1,8 +1,9 @@
 # Web Crawler
 
-## Status of Scrapers
+
+
+## Status of (english) Scrapers
 - [ ] ABC
-- [x] Bild
 - [ ] China Daily
 - [x] CNN
 - [x] ESPN
@@ -14,20 +15,23 @@
 - [x] The Japan Times
 - [x] NBC
 - [ ] News24
-- [x] N-TV
 - [x] SBS
 - [x] South China Morning Post (economics)
 - [x] South China Morning Post (politics)
-- [x] Spiegel
-- [x] Stern
-- [ ] Tagesspiegel
 - [x] Tass
 - [x] TeleSur
 - [x] The News International
 - [x] The Times of India
-- [x] Welt
 - [x] Yahoo Finance
 - [x] Yahoo News
+
+## Status of German Scrapers
+- [x] Bild
+- [x] N-TV
+- [x] Spiegel
+- [x] Stern
+- [ ] Tagesspiegel
+- [x] Welt
 
 ## Current Format
 
