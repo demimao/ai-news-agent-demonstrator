@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 import feedparser
 
 class Article_object:
-	def __init__(self,url, source, title, body, language, published_at, category):
+	def __init__(self, url, source, title, body, language, published_at, category):
 		self.url = url
 		self.source = source
 		self.title = title
@@ -14,7 +14,7 @@ class Article_object:
 	
 	def create_json_item(self):
 		        return {
-                'url':self.url,
+                'id':self.url,
                 'source':self.source,
                 'title':self.title,
                 'body':self.body,
