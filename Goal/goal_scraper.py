@@ -40,11 +40,16 @@ def scrape_goal_article(link):
     except Exception as e:
         print(f"exception in scrape-article: {e}")
         return None, None, None
-    return content, title, publish_at
+    return content, publish_at, title
 
 def get_goal_articles():
     links = get_article_links(Static_values.goal_url)
-    articles = Utils.process_articles("Goal","en",links,scrape_goal_article, paywall_detecter_function=None)
+    articles = Utils.process_articles(
+        "Goal",
+        "en",
+        links,
+        scrape_goal_article,
+        paywall_detecter_function=None)
     return articles
 
         

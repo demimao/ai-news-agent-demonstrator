@@ -22,7 +22,7 @@ def scrape_telesur_article(url):
         content += p.text.strip()
     if content=="":
         return None,None,None
-    return content,title, publish_date
+    return content, publish_date, title
 
 
 def get_telesur_articles(limit = None):

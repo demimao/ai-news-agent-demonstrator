@@ -17,7 +17,7 @@ def scrape_SCMP_econ_article(url):
         content += p.text.strip()
     if content=="":
         return None,None,None
-    return content,title, publish_date
+    return content, publish_date, title
 
 def get_scmp_econ_articles(limit = None):
     links = Utils.fetch_article_links("https://www.scmp.com/rss/318421/feed/")

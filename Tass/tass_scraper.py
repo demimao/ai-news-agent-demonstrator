@@ -20,7 +20,7 @@ def scrape_tass_article(url):
     content = ""
     for p in paragraphs:
         content += p.text.strip()
-    return content, title, publish_date
+    return content, publish_date, title
 
 def get_all_links():
     homepage = "https://tass.com"

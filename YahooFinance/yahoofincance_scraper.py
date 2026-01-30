@@ -20,9 +20,14 @@ def scrape_yahoofinance_article(url):
     content=""
     for p in paragraphs:
         content += p.text.strip()
-    return content,title, publish_at
+    return content, publish_at, title
 
 def get_yahoofinance_articles(limit = None):
     links =Utils.fetch_article_links(RSS.yahoofinance_rss)
-    articles = Utils.process_articles("YahooFinance","en",links,scrape_yahoofinance_article, paywall_detecter_function=None)
+    articles = Utils.process_articles(
+        "YahooFinance",
+        "en",
+        links,
+        scrape_yahoofinance_article,
+        paywall_detecter_function=None)
     return articles

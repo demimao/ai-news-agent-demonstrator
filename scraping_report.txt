@@ -301,3 +301,232 @@ Failed articles:
 ['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697b7375e0862a349aeb5549/tether-tonnenweise-gold-im-atombunker-der-krypto-gigant-der-den-markt-leerkauft.html 
 ['title', 'body', 'published_at'] missing in https://www.welt.de/debatte/plus697b63a2f0e62064809de388/verhaeltnis-zu-trump-das-mega-maga-problem.html 
 ['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus69733f59029492de1675a15f/lebenslauf-experte-diesen-satz-will-kein-chef-nach-einem-personalgespraech-hoeren.html 
+###### Scrape Report for Bild at 2026-01-30 13:32:17.726706 #####
+Incomplete article crawls: 12 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.bild.de/geld/wirtschaft/ceo-der-counder-conference-erklaert-was-macht-die-tech-szene-in-suedafrika-697b9348393ebaf886c7844c 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/toedlicher-vorfall-in-hamburg-u-bahn-erfasst-zwei-menschen-697bf8d1fa531953d5215640 
+['title', 'body', 'published_at'] missing in https://www.bild.de/politik/ausland-und-internationales/first-lady-mit-exklusiven-einblicken-so-lief-die-melania-premiere-697c6e3cfa531953d5215a9b 
+['title', 'body', 'published_at'] missing in https://www.bild.de/sport/mehr-sport/bild-reporter-steht-direkt-daneben-im-aufzug-brach-zverev-fast-zusammen-697c8d27fa531953d5215db0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/1-geburtstag-baby-pustet-kerze-nicht-aus-sondern-erbricht-sich-auf-den-kuchen-6977658f707d4aa207581cf0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/winter-ohne-ende-in-kamtschatka-zeitraffervideos-begeistern-das-netz-69754073707d4aa2075803d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/muss-ich-schuld-fuehlen-wenn-opa-nazi-war-thilo-mischke-im-interview-697a283918848ea61928a4ad 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/tv-fernsehformate/bauer-patrick-mit-tierquaelerei-im-dschungelcamp-jetzt-greift-rtl-durch-697bcfa00bddf67c8d5e1bd3 
+['title', 'body', 'published_at'] missing in https://www.bild.de/news/inland/winterwunderland-deutschland-unser-groesster-binnensee-komplett-zugefroren-6978eb89707d4aa2075838a0 
+['title', 'body', 'published_at'] missing in https://www.bild.de/unterhaltung/stars-und-leute/zu-victoria-beckhams-verteidigung-so-tanzen-andere-muetter-auf-hochzeiten-697b520fe0862a349aeb51d2 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/arbeiten-trotz-migraene-was-im-buero-wirklich-hilft-6915ee1d7ff132e7560fa7fb 
+['title', 'body', 'published_at'] missing in https://www.bild.de/leben-wissen/symptome-auf-einen-blick-wie-aeussert-sich-migraene-6915e5647ff132e7560fa65b 
+###### Scrape Report for CNN at 2026-01-30 13:33:13.274475 #####
+Incomplete article crawls: 1 
+Failed articles: 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/business/live-news/fox-news-dominion-trial-04-18-23/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/business/live-news/fox-news-dominion-trial-04-18-23/h_8d51e3ae2714edaa0dace837305d03b8 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/media/dominion-fox-news-allegations/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/media/fox-dominion-settlement/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/politics/mccarthy-biden-debt-ceiling/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/us/kansas-city-ralph-yarl-shooting-tuesday/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/entertainment/jake-gyllenhaal-jamie-lee-curtis-pandemic-living/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/politics/white-house-toddler/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/entertainment/jamie-foxx-remains-hospitalized/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/us/benadryl-tiktok-challenge-teen-death-wellness/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/media/netflix-dvd-red-envelopes/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/tech/lina-khan-ai-warning/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/health/rise-type-2-diabetes-global-wellness/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/health/teen-misuse-adhd-meds-wellness/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/politics/clarence-thomas-ethics-democrats/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/europe/live-news/russia-ukraine-war-news-04-18-23/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/europe/wagner-commanders-russia-kill-children-intl-hnk/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/politics/schumer-senate-feinstein-vote-cardin/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/us/mccurtain-county-oklahoma-officials-recording/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/politics/us-warns-russia-zaporizhzhia-nuclear-plant/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/health/fda-bivalent-booster-additional-doses/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/us/maine-shooting-bowdoin-yarmouth/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/travel/article/southwest-airlines-flight-delays/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/sport/damar-hamlin-cleared-to-train-nfl-spt-intl/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/politics/gilday-defends-non-binary-sailor/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/politics/fulton-county-trump-fake-electors/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/travel/article/high-speed-rail-us/index.html 
+Exception: name 'link' is not defined in:https://www.cnn.com/audio/podcasts/the-assignment/episodes/42a2f0e2-066a-4675-82ff-afe2016a0bb5 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/success/tax-day-2023-file-irs/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/us/undocumented-immigrants-taxes-cec/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/opinions/us-tax-system-wealthy-disney-pearl/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/travel/article/worlds-longest-cycling-tunnel/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/style/article/ai-photo-win-sony-scli-intl/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/style/article/marilyn-minter-artist-elder-sex/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/economy/china-gdp-q1-2023-intl-hnk/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/16/success/husbands-wives-earning-division-of-labor-pew-survey/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/business/mcdonalds-burgers/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/tech/google-ai-search-engine-stock-drop/index.html 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/reviews/best-bidets?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/reviews/best-bidets?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/reviews/best-bidets?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/home/editors-favorite-sustainable-products?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/home/editors-favorite-sustainable-products?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/home/editors-favorite-sustainable-products?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/gifts/best-mothers-day-gifts-2023?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/gifts/best-mothers-day-gifts-2023?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/gifts/best-mothers-day-gifts-2023?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/fashion/mens-spring-fashion-style-guide?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/fashion/mens-spring-fashion-style-guide?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/fashion/mens-spring-fashion-style-guide?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/travel/amazon-travel-products?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/travel/amazon-travel-products?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/travel/amazon-travel-products?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/money/high-yield-savings-accounts?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/money/high-yield-savings-accounts?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/money/high-yield-savings-accounts?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/money/how-to-file-taxes?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/money/how-to-file-taxes?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/money/how-to-file-taxes?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/home/how-to-compost-at-home?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/home/how-to-compost-at-home?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/home/how-to-compost-at-home?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/reviews/mmmat-silicone-mats?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/reviews/mmmat-silicone-mats?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/reviews/mmmat-silicone-mats?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/deals/dyson-supersonic-sale-2023-04-17?iid=CNNUnderscoredHPcontainer?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/deals/dyson-supersonic-sale-2023-04-17?iid=CNNUnderscoredHPcontainer?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/deals/dyson-supersonic-sale-2023-04-17?iid=CNNUnderscoredHPcontainer?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/deals/wayfair-way-day-2023-04-17?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/deals/wayfair-way-day-2023-04-17?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/deals/wayfair-way-day-2023-04-17?iid=CNNUnderscoredHPcontainer 
+Exception: Article `download()` failed with 403 Client Error: Forbidden for url: https://www.cnn.com/cnn-underscored/deals/best-amazon-deals-2023-04-12?iid=CNNUnderscoredHPcontainer on URL https://www.cnn.com/cnn-underscored/deals/best-amazon-deals-2023-04-12?iid=CNNUnderscoredHPcontainer in:https://www.cnn.com/cnn-underscored/deals/best-amazon-deals-2023-04-12?iid=CNNUnderscoredHPcontainer 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/opinions/medication-abortion-mifepristone-miscarriage-jones-ctpr/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/opinions/2024-presidential-election-alternative-voters-lieberman 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/opinions/jim-jordan-clarence-thomas-judiciary-committee-obeidallah/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/16/opinions/top-secrets-come-spilling-out-opinion-column-galant/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/17/opinions/sudan-revolution-to-civil-war-lynch/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/18/entertainment/michelle-yeoh-star-trek-section-31/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/16/entertainment/succession-season-4-episode-4-recap/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/14/entertainment/yellowjackets-90s-music/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/16/entertainment/jeremy-renner-update/index.html 
+Exception: local variable 'counter' referenced before assignment in:https://www.cnn.com/2023/04/14/entertainment/barry-season-4-review/index.html 
+###### Scrape Report for ESPN at 2026-01-30 13:34:03.611196 #####
+Incomplete article crawls: 2 
+Failed articles: 
+['title'] missing in https://www.espn.com/fantasy/baseball/story/_/id/47550193/fantasy-baseball-espn-offseason-news-noise-buzz-prospects-free-agents-trades-injuries-2026 
+['title'] missing in https://www.espn.com/pll/story/_/id/47767697/2026-pll-wll-championship-series-outlaws-atlas-redwoods-chaos-palms-charm-guard-charging 
+###### Scrape Report for ESPN at 2026-01-30 13:35:08.087555 #####
+Incomplete article crawls: 2 
+Failed articles: 
+['published_at'] missing in https://www.espn.com/fantasy/baseball/story/_/id/47550193/fantasy-baseball-espn-offseason-news-noise-buzz-prospects-free-agents-trades-injuries-2026 
+['published_at'] missing in https://www.espn.com/pll/story/_/id/47767697/2026-pll-wll-championship-series-outlaws-atlas-redwoods-chaos-palms-charm-guard-charging 
+###### Scrape Report for FoxNews at 2026-01-30 13:35:50.791853 #####
+Incomplete article crawls: 0 
+###### Scrape Report for FoxNews at 2026-01-30 13:36:12.748556 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Goal at 2026-01-30 13:36:27.377685 #####
+Incomplete article crawls: 1 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.goal.com/en/en/news/live/transfer-news-and-rumours-live/blt1ccfda38eda06d5a 
+###### Scrape Report for Goal at 2026-01-30 13:36:54.673419 #####
+Incomplete article crawls: 1 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.goal.com/en/en/news/live/transfer-news-and-rumours-live/blt1ccfda38eda06d5a 
+###### Scrape Report for Guardian at 2026-01-30 13:37:22.512209 #####
+Incomplete article crawls: 0 
+###### Scrape Report for GuardianSport at 2026-01-30 13:37:46.255183 #####
+Incomplete article crawls: 7 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2026/jan/26/sign-up-for-the-winter-olympics-2026-daily-briefing-the-best-of-the-olympics-and-paralympics 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2025/oct/01/sign-up-to-the-sport-in-focus-newsletter-the-sporting-week-in-photos 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2016/aug/18/sign-up-to-the-spin 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/sport/2017/may/15/the-recap-sign-up-for-the-best-of-the-guardians-sport-coverage 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/30/cooper-flagg-nba-teen-record-49-mavericks-hornets-knueppel 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.theguardian.com/football/picture/2026/jan/27/david-squires-on-manchester-united-giving-arsenal-the-title-wobbles 
+Exception: 'NoneType' object has no attribute 'find' in:https://www.theguardian.com/sport/2026/jan/23/australian-opens-scenic-riverside-path-symbolises-sports-long-walk-to-equality 
+###### Scrape Report for Japan Times at 2026-01-30 13:38:31.158793 #####
+Incomplete article crawls: 0 
+###### Scrape Report for NBC at 2026-01-30 13:38:57.663946 #####
+Incomplete article crawls: 0 
+###### Scrape Report for SBS at 2026-01-30 13:40:01.610037 #####
+Incomplete article crawls: 0 
+###### Scrape Report for South Morning China Post at 2026-01-30 13:40:52.753172 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/news/china/diplomacy/article/3341814/trump-slams-allies-china-ties-top-generals-fall-cross-strait-talks?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341768/china-seeks-slow-bull-rally?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341714/china-needs-more-education-higher-wages-advance-lawrence-lau-says?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341542/gold-surges-trump-calls-weak-dollar-great?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3340975/china-may-cut-gdp-goal-trump-davos-starmer-visit?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3340954/chinas-divided-economy?utm_source=rss_feed 
+###### Scrape Report for South Morning China Post at 2026-01-30 13:41:27.635319 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/news/china/diplomacy/article/3341814/trump-slams-allies-china-ties-top-generals-fall-cross-strait-talks?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341768/china-seeks-slow-bull-rally?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341714/china-needs-more-education-higher-wages-advance-lawrence-lau-says?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341542/gold-surges-trump-calls-weak-dollar-great?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3340975/china-may-cut-gdp-goal-trump-davos-starmer-visit?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3340954/chinas-divided-economy?utm_source=rss_feed 
+###### Scrape Report for South Morning China Post at 2026-01-30 13:42:09.853904 #####
+Incomplete article crawls: 6 
+Failed articles: 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/news/china/diplomacy/article/3341814/trump-slams-allies-china-ties-top-generals-fall-cross-strait-talks?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341768/china-seeks-slow-bull-rally?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341714/china-needs-more-education-higher-wages-advance-lawrence-lau-says?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3341542/gold-surges-trump-calls-weak-dollar-great?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3340975/china-may-cut-gdp-goal-trump-davos-starmer-visit?utm_source=rss_feed 
+Exception: 'NoneType' object has no attribute 'find_all' in:https://www.scmp.com/plus/economy/china-economy/article/3340954/chinas-divided-economy?utm_source=rss_feed 
+###### Scrape Report for Spiegel at 2026-01-30 13:42:43.877775 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Tass at 2026-01-30 13:43:30.922733 #####
+Incomplete article crawls: 0 
+###### Scrape Report for TeleSur at 2026-01-30 13:45:07.252165 #####
+Incomplete article crawls: 9 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/china-supports-cuba-against-us-sanctions/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/unrwa-gaza-funding-crisis-pay-cuts/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/colombia-satena-plane-crash-black-box/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/argentina-fire-emergency-in-4-provinces/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/venezuela-denies-psoe-financing-claims/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/cuba-condemns-u-s-sanctions-oil-supply/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/turkiye-hosts-iran-regional-talks/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/ghana-malaria-vaccines-funding-threat/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/hind-rajab-2-anniversary-war-crimes/ 
+###### Scrape Report for TeleSur at 2026-01-30 13:46:42.909594 #####
+Incomplete article crawls: 9 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/china-supports-cuba-against-us-sanctions/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/unrwa-gaza-funding-crisis-pay-cuts/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/colombia-satena-plane-crash-black-box/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/argentina-fire-emergency-in-4-provinces/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/venezuela-denies-psoe-financing-claims/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/cuba-condemns-u-s-sanctions-oil-supply/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/turkiye-hosts-iran-regional-talks/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/ghana-malaria-vaccines-funding-threat/ 
+['title', 'body', 'published_at'] missing in https://www.telesurenglish.net/hind-rajab-2-anniversary-war-crimes/ 
+###### Scrape Report for TheNews at 2026-01-30 13:47:22.792120 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Times of India at 2026-01-30 13:52:31.055905 #####
+Incomplete article crawls: 0 
+###### Scrape Report for Welt at 2026-01-30 13:52:58.383602 #####
+Incomplete article crawls: 8 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.welt.de/debatte/plus697c9ae2a3f0a8f7d1899637/berlin-ohne-streusalz-warum-baeume-wichtiger-sind-als-arme-rentnerinnen.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/politik/deutschland/plus697c645aa58e5b705ac2c874/hoehere-tabaksteuer-das-verzerrte-bild-vom-raucher-als-immense-finanzbelastung.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697b27b4e4f9f267aa1181d5/mietwucher-durch-dreiste-vermieter-dieser-populismus-kaschiert-das-eigene-versagen.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697b3740d7ccc21a5b4c6ac0/make-economy-great-again-fuer-diejenigen-die-diesen-sozialstaat-in-anspruch-nehmen-wird-es-noch-einfacher.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697c74bfa58e5b705ac2c9e7/das-ende-des-verbrenner-aus-ist-das-nicht-bosch-chef-warnt-vor-neuem-jobabbau.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus697b7375e0862a349aeb5549/tether-tonnenweise-gold-im-atombunker-der-krypto-gigant-der-den-markt-leerkauft.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/debatte/plus697b63a2f0e62064809de388/verhaeltnis-zu-trump-das-mega-maga-problem.html 
+['title', 'body', 'published_at'] missing in https://www.welt.de/wirtschaft/plus69733f59029492de1675a15f/lebenslauf-experte-diesen-satz-will-kein-chef-nach-einem-personalgespraech-hoeren.html 
+###### Scrape Report for YahooFinance at 2026-01-30 13:53:56.733292 #####
+Incomplete article crawls: 1 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.barrons.com/articles/fed-rates-big-tech-earnings-stocks-d6ca4648?siteid=yhoof2&yptr=yahoo 
+###### Scrape Report for YahooFinance at 2026-01-30 13:55:07.910568 #####
+Incomplete article crawls: 1 
+Failed articles: 
+['title', 'body', 'published_at'] missing in https://www.barrons.com/articles/fed-rates-big-tech-earnings-stocks-d6ca4648?siteid=yhoof2&yptr=yahoo 
+###### Scrape Report for YahooNews at 2026-01-30 13:56:07.341002 #####
+Incomplete article crawls: 30 
+Failed articles: 
+https://www.yahoo.com/news/articles/china-executes-11-members-myanmar-055101444.html 
+https://www.yahoo.com/news/articles/erika-kirk-under-fire-husbands-181551718.html 
+https://www.yahoo.com/news/articles/zohran-mamdani-jacket-just-went-203233009.html 
+https://www.yahoo.com/news/articles/trumps-wide-ambitions-board-peace-164839167.html 
+https://www.yahoo.com/news/articles/were-holding-other-frisco-community-143452942.html 
+https://www.yahoo.com/entertainment/movies/articles/entire-nation-pulls-melania-movie-195450986.html 
+https://www.yahoo.com/news/articles/man-arrested-attack-ilhan-omar-170155769.html 
+https://www.yahoo.com/lifestyle/articles/700-pound-grizzly-sat-inches-185349774.html 
+https://www.yahoo.com/news/articles/conservative-judge-minnesota-tries-keep-204939635.html 
+https://www.yahoo.com/news/articles/republicans-fear-midterm-chances-slipping-020455447.html 
+https://www.yahoo.com/news/articles/elementary-school-assistant-principal-arrested-151013975.html 
+https://www.yahoo.com/news/articles/february-shift-makes-winter-feel-150450251.html 
+https://www.yahoo.com/news/articles/shapiro-suggests-strong-case-made-222835575.html 
+https://www.yahoo.com/news/articles/senator-demands-answers-trump-accepted-180742735.html 
+https://www.yahoo.com/news/articles/kremlin-says-still-waiting-u-101638312.html 
+https://www.yahoo.com/news/articles/weeks-she-killed-monique-tepe-214046355.html 
+https://www.yahoo.com/news/articles/deadly-crans-montana-fire-sends-060300172.html 
+https://www.yahoo.com/news/articles/selfless-lawyer-44-died-plane-182757363.html 
+https://sports.yahoo.com/articles/olympian-dallas-native-sha-carri-230804669.html 
+https://www.yahoo.com/news/articles/dozens-faith-leaders-arrested-washington-011221181.html 
+https://www.yahoo.com/news/articles/moscow-records-heaviest-snowfall-over-173826863.html 
+https://www.yahoo.com/news/articles/donald-trump-skips-over-kristi-201233029.html 
+https://www.yahoo.com/news/articles/liar-trump-official-accidentally-traps-184529245.html 
+https://www.yahoo.com/news/articles/us-appeals-court-says-noems-062712692.html 
+https://www.yahoo.com/lifestyle/articles/woman-shares-moment-she-detained-215407417.html 
+https://www.yahoo.com/news/articles/nicaraguan-mans-death-troubled-texas-201855556.html 
+https://www.yahoo.com/news/articles/white-house-scrambles-fix-humiliating-203132416.html 
+https://www.yahoo.com/entertainment/celebrity/articles/tiktok-star-sparks-backlash-saying-051608344.html 
+https://www.yahoo.com/entertainment/celebrity/articles/iranian-motorbike-influencer-baby-rider-160046443.html 
+https://www.yahoo.com/news/articles/people-genuinely-surprised-piece-white-191523130.html 

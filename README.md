@@ -1,6 +1,34 @@
 # Web Crawler
 
+# For N8N
 
+Working endpoints:
+
+English:
+- /cnn
+- /espn
+- /foxnews
+- /goal
+- /guardian
+- /guardiansport
+- /japantimes
+- /nbc
+- /sbs
+- /southchinamorningpost/economics
+- /southchinamorningpost/politics
+- /tass
+- /telesur
+- /thenews
+- /timesofindia
+- /yahoofinance
+- /yahoonews
+
+German:
+- /bild
+- /ntv
+- /spiegel
+- /stern
+- /welt
 
 ## Status of (english) Scrapers
 - [ ] ABC

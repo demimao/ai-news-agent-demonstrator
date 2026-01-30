@@ -23,9 +23,14 @@ def scrape_espn_article(url):
     content=""
     for p in paragraphs:
         content += p.text.strip()
-    return content,title, publish_date
+    return content, publish_date, title
 
 def get_espn_articles(limit = None):
     links = Utils.fetch_article_links(RSS.espn_rss)
-    articles = Utils.process_articles("ESPN","en",links,scrape_espn_article, paywall_detecter_function=None)
+    articles = Utils.process_articles(
+        "ESPN",
+        "en",
+        links,
+        scrape_espn_article,
+        paywall_detecter_function=None)
     return articles

@@ -19,7 +19,7 @@ def scrape_foxnews_article(url):
         if not p.find("a", recursive=False):
             content += p.text.strip()
     content = Utils.clean_body(content, Static_values.encoding_artifacts, Static_values.foxnews_unrelevant_content)
-    return content,title, publish_at_utc
+    return content, publish_at_utc, title
 
 def get_foxnews_articles(limit = None):
     links = Utils.fetch_article_links(RSS.foxnews_rss)

@@ -17,7 +17,7 @@ def scrape_SCMP_pol_article(url):
         content += p.text.strip()
     if content=="":
         return None,None,None
-    return content,title, publish_date
+    return content, publish_date, title
 
 def get_scmp_pol_articles(limit = None):
     links = Utils.fetch_article_links("https://www.scmp.com/rss/318421/feed/")

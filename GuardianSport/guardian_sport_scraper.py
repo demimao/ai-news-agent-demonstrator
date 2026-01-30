@@ -23,11 +23,16 @@ def scrape_guardian_sport_article(url):
     content=""
     for p in paragraphs:
         content += p.text.strip()
-    return content,title, publish_date
+    return content, publish_date, title
 
 def get_guardiansport_articles(limit = None):
     links = Utils.fetch_article_links(RSS.guardiansport_rss)
-    articles = Utils.process_articles("GuardianSport","en",links,scrape_guardian_sport_article, paywall_detecter_function=None)
+    articles = Utils.process_articles(
+        "GuardianSport",
+        "en",
+        links,
+        scrape_guardian_sport_article,
+        paywall_detecter_function=None)
     return articles
  
 
