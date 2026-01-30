@@ -44,6 +44,7 @@ class RSS():
 	ntv_rss = "https://www.n-tv.de/politik/rss"
 	stern_rss = "http://www.stern.de/feed/standard/all/"
 	faz_rss = "https://www.faz.net/rss/aktuell/"
+	focus_rss = "https://www.focus.de/politik/rss"
 	rss_feeds = [("BBC", bbc_rss)]
 
 class Categories():

@@ -26,6 +26,7 @@ English:
 German:
 - /bild
 - /faz
+- /focus
 - /ntv
 - /spiegel
 - /stern
@@ -57,6 +58,7 @@ German:
 ## Status of German Scrapers
 - [x] Bild
 - [x] FAZ
+- [x] FOCUS
 - [x] N-TV
 - [x] Spiegel
 - [x] Stern
@@ -106,15 +108,15 @@ German:
 
 ## Amount of scrapers
 
-Working: 23
+Working: 24
 
-Total: 29
+Total: 30
 
 Per country (working):
 | Country	| Amount	|
 |-----------|-----------|
 | USA		| 7			|
-| Germany	| 6			|
+| Germany	| 7			|
 | UK		| 2			|
 | Japan		| 1			|
 | Australia	| 1			|

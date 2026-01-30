@@ -43,7 +43,7 @@ def get_faz_articles(limit=None):
 				"published_at": published_at,
 				"category": category
 			}
-			articles_list.append(article_json)t
+			articles_list.append(article_json)
 
 		except Exception as e:
 			print("Failed to parse:", url)
