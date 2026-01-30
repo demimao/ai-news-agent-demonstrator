@@ -238,7 +238,7 @@ def generate_json():
 	articles += foxnews_articles
 
 	print("Goal")
-	goal_articles = get_goal_articles(Static_values.goal_url)
+	goal_articles = get_goal_articles()
 	articles += goal_articles
 
 	print("Guardian")
@@ -265,9 +265,9 @@ def generate_json():
 	# news24_articles = get_news24_articles()
 	# articles += news24_articles
 
-	print("N-TV")
-	ntv_articles = get_ntv_articles(limit = limit_amount)
-	articles += nvt_articles
+	print("SBS")
+	sbs_articles = get_sbs_articles(limit = limit_amount)
+	articles += sbs_articles
 
 	print("SCMP Economics")
 	scmp_econ_articles = get_scmp_econ_articles(limit = limit_amount)
@@ -277,12 +277,6 @@ def generate_json():
 	print("SCMP Politics")
 	scmp_pol_articles = get_scmp_pol_articles(limit = limit_amount)
 	articles += scmp_pol_articles
-
-	print("SBS")
-	sbs_articles = get_sbs_articles(limit = limit_amount)
-	articles += sbs_articles
-
-	# date format is of type datetime, not of type string, thus cant be put in a json, TODO
 
 	print("Tass")
 	tass_articles = get_tass_articles(limit = limit_amount)
@@ -307,6 +301,28 @@ def generate_json():
 	print("Yahoo News")
 	yahoonews_articles = get_yahoonews_articles(limit = limit_amount)
 	articles += yahoonews_articles
+
+
+
+	print("Bild")
+	bild_articles = get_bild_articles(limit = limit_amount)
+	articles += bild_articles
+
+	print("N-TV")
+	ntv_articles = get_ntv_articles(limit = limit_amount)
+	articles += ntv_articles
+
+	print("Spiegel")
+	spiegel_articles = get_spiegel_articles(limit = limit_amount)
+	articles += spiegel_articles
+
+	print("Stern")
+	stern_articles = get_stern_articles(limit = limit_amount)
+	articles += stern_articles
+
+	print("Welt")
+	welt_articles = get_welt_articles(limit = limit_amount)
+	articles += welt_articles
 
 	with open('articles.json','w') as f:
 		json.dump(articles, f, ensure_ascii=False, indent=4)
