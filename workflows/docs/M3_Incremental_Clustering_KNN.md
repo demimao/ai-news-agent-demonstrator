@@ -19,7 +19,11 @@
 ```
 
 ---
+## Visual
 
+![Diagram](../images/M3-IncCluster.png)
+
+---
 ## Technical Details
 
 ### Data Sources
