@@ -1,0 +1,16 @@
+2026-02-01 16:36:35.395 INFO __main__: [RUNNER] Logging enabled. File: /Users/demimao/Desktop/1-SWP/cswspws25/data/debug_speed/debug_speed_http.log
+2026-02-01 16:36:35.401 INFO __main__: [HEARTBEAT] Loaded 544 articles from data/debug_speed/articles.json
+2026-02-01 16:36:35.401 INFO __main__: [HEARTBEAT] Checking server: http://127.0.0.1:8000/docs
+2026-02-01 16:36:39.600 INFO httpx: HTTP Request: GET http://127.0.0.1:8000/docs "HTTP/1.1 200 OK"
+2026-02-01 16:36:39.601 INFO __main__: [HEARTBEAT] Server OK
+2026-02-01 16:36:39.612 INFO __main__: [HEARTBEAT] POST /cluster_create (real HTTP)
+2026-02-01 17:09:14.822 INFO httpx: HTTP Request: POST http://127.0.0.1:8000/cluster_create "HTTP/1.1 200 OK"
+2026-02-01 17:09:14.831 INFO __main__: [HEARTBEAT] Saved /cluster_create output -> data/debug_speed/cluster_create_http_output.json
+2026-02-01 17:09:14.832 INFO __main__: [HEARTBEAT] POST /cluster_summarize for ALL clusters (count=21)
+2026-02-01 17:10:41.059 INFO httpx: HTTP Request: POST http://127.0.0.1:8000/cluster_summarize "HTTP/1.1 200 OK"
+2026-02-01 17:10:41.061 INFO __main__: [HEARTBEAT] Saved /cluster_summarize output -> data/debug_speed/cluster_summarize_http_output.json
+2026-02-01 17:10:41.061 INFO __main__: [HEARTBEAT] Saved HTTP timings -> data/debug_speed/http_timings.json
+2026-02-01 17:10:41.062 INFO __main__: === HTTP timing summary ===
+2026-02-01 17:10:41.062 INFO __main__: /cluster_create:    ttfb=1955.194s total=1955.195s bytes=629234
+2026-02-01 17:10:41.062 INFO __main__: /cluster_summarize: ttfb=86.227s total=86.227s bytes=86749
+2026-02-01 17:10:41.062 INFO __main__: [HEARTBEAT] Done.

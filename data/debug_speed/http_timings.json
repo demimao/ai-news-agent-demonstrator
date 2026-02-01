@@ -1,0 +1,20 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "request_id": "debug_speed_http",
+  "articles": 544,
+  "cluster_create": {
+    "ttfb_seconds": 1955.194239250006,
+    "total_seconds": 1955.1952191659948,
+    "bytes": 629234,
+    "status_code": 200,
+    "total_clusters": 21,
+    "total_articles": 544
+  },
+  "cluster_summarize": {
+    "ttfb_seconds": 86.22660991700832,
+    "total_seconds": 86.22695658402517,
+    "bytes": 86749,
+    "status_code": 200,
+    "cluster_count": 21
+  }
+}
