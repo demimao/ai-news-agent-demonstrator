@@ -162,6 +162,8 @@ Extracts LDA and TF-IDF keywords from cluster or mega summaries.
 {
   "request_id": "req_001",
   "summary": "Cluster or article summary text...",
+  "lda_keywords": {...},
+  "use_lda": true
   "article_count": 1
 }
 ```
