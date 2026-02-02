@@ -1,4 +1,28 @@
-# api/endpoints/translate_cluster_summary.py
+"""
+translate_cluster_summary.py
+============================
+
+Translation endpoint for cluster summaries (English to German).
+
+Purpose
+-------
+Translates cluster summaries from English to German using MarianMT translation model.
+Adds translated summary as `summary_de` field to the cluster summary object.
+
+Processing
+----------
+- Accepts cluster summary JSON object in request payload
+- Extracts `cluster_summary.summary` field (English text)
+- Translates summary to German using translate_en_to_de()
+- Adds `summary_de` field to cluster_summary object
+- Returns same payload structure with translated field added
+
+Notes
+-----
+- If summary is empty or missing, sets `summary_de` to empty string
+- Preserves all other fields in the payload unchanged
+- Translation model: Helsinki-NLP/opus-mt-en-de
+"""
 
 from __future__ import annotations
 

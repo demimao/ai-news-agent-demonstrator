@@ -1,3 +1,46 @@
+"""
+summarizer_llama.py
+===================
+
+LLaMA-based summarization module using Ollama for inference.
+
+Purpose
+-------
+Provides summarization functions using LLaMA 3 via Ollama API. Supports
+hierarchical summarization for long texts and batch processing for multiple
+articles.
+
+Features
+--------
+- Cluster-level summarization (multiple articles on same topic)
+- Category-level summarization (multiple cluster summaries)
+- Mega summary generation (all clusters across categories)
+- Article-level batch summarization (individual 100-word summaries)
+- Hierarchical chunking for texts exceeding context window
+- Configurable length control via llama3.yaml
+
+Processing
+----------
+- Uses LLaMA 3 model via Ollama (local inference)
+- Hierarchical chunking for texts > context window
+- Token-based length control (words → tokens conversion)
+- Soft truncation to respect max word limits
+- Batch processing with parallel execution support
+
+Configuration
+-------------
+- Model config: src/models/llm_configs/llama3.yaml
+- Length control: per_cluster_words, max_words, tokens_per_word
+- Context tokens: 128,000 (default, configurable)
+
+Notes
+-----
+- Requires Ollama service running locally
+- Model selection: llama3:3b (dev) or llama3:8b (prod)
+- Supports English and other languages (via language parameter)
+- Handles empty text gracefully
+"""
+
 from __future__ import annotations
 
 from typing import List, Optional, Dict, Any

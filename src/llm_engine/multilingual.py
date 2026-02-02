@@ -1,4 +1,37 @@
-# src/llm_engine/multilingual.py
+"""
+multilingual.py
+===============
+
+Multilingual translation module for translating articles to English.
+
+Purpose
+-------
+Translates articles from multiple languages (German, French, Spanish, Italian)
+to English for input to the summarization pipeline using MarianMT models. Includes translation caching for performance.
+
+Processing
+----------
+- Detects article language from metadata or content
+- Translates non-English articles to English
+- Caches translations using MD5 hash of content
+- Skips translation for English articles (early exit)
+- Uses MarianMT models with lazy loading and caching
+
+Supported Languages
+-------------------
+- German (de) → English
+- French (fr) → English
+- Spanish (es) → English
+- Italian (it) → English
+- English (en) → No translation needed
+
+Notes
+-----
+- Translation cache: LRU-style cache with max 1000 entries
+- Cache key: MD5 hash of (language:title:body)
+- Max input tokens: 512 (MarianMT limit)
+- Preserves original language metadata in output
+"""
 
 from __future__ import annotations
 

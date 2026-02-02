@@ -1,4 +1,28 @@
-# src/llm_engine/translate_de.py
+"""
+translate_en_to_de.py
+=====================
+
+Translation module for English to German text translation for output to the frontend.
+
+Purpose
+-------
+Translates English text to German using MarianMT (Helsinki-NLP/opus-mt-en-de).
+Designed for translating summaries and other text content to the frontend.
+
+Processing
+----------
+- Uses MarianMT model with lazy loading and caching
+- Chunks long text by sentence boundaries to avoid truncation
+- Handles empty text gracefully
+- Uses GPU if available, falls back to CPU
+
+Notes
+-----
+- Model: Helsinki-NLP/opus-mt-en-de
+- Max input tokens: 512 (MarianMT limit)
+- Chunking: Conservative sentence-based chunking (max 1200 chars per chunk)
+- Translation: Beam search with 4 beams, early stopping enabled
+"""
 
 from __future__ import annotations
 
@@ -40,7 +64,7 @@ def _get_model() -> Tuple[MarianMTModel, MarianTokenizer]:
         model = MarianMTModel.from_pretrained(_MODEL_NAME)
 
         device = _get_device()
-        model.to(device)
+        model.to(device)  # type: ignore[call-overload]
         model.eval()
 
         _model_cache[_MODEL_NAME] = (model, tok)
@@ -105,10 +129,10 @@ def translate_en_to_de(text: str) -> str:
         max_length=_MAX_INPUT_TOKENS,
     )
 
-    input_ids = batch["input_ids"].to(device)
+    input_ids = batch["input_ids"].to(device)  # type: ignore[attr-defined]
     attention_mask = batch.get("attention_mask")
     if attention_mask is not None:
-        attention_mask = attention_mask.to(device)
+        attention_mask = attention_mask.to(device)  # type: ignore[attr-defined]
 
     with torch.no_grad():
         generated = model.generate(

@@ -1,4 +1,28 @@
-# api/endpoints/translate_mega_summary.py
+"""
+translate_mega_summary.py
+=========================
+
+Translation endpoint for mega summaries (English to German).
+
+Purpose
+-------
+Translates mega summaries and associated cluster summaries from English to German
+using MarianMT translation model. Adds translated summaries as `summary_de` fields.
+
+Processing
+----------
+- Accepts mega summary JSON object in request payload
+- Translates `mega_summary.summary` → adds `mega_summary.summary_de`
+- Translates all `cluster_summaries[cluster_id].summary` → adds `cluster_summaries[cluster_id].summary_de`
+- Returns same payload structure with translated fields added
+
+Notes
+-----
+- If summary is empty or missing, sets `summary_de` to empty string
+- If cluster_summaries is missing, still translates mega_summary
+- Preserves all other fields in the payload unchanged
+- Translation model: Helsinki-NLP/opus-mt-en-de
+"""
 
 from __future__ import annotations
 

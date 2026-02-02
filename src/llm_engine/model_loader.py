@@ -1,9 +1,45 @@
 """
 model_loader.py
 ================
-Backend selector between BART (legacy) and LLaMA 3.
 
-- get_summarizer_backend() returns one of them based on env vars.
+Backend selector and factory for summarization models.
+
+Purpose
+-------
+Provides a unified interface for selecting and using summarization backends.
+Supports both BART (legacy) and LLaMA 3 (primary) backends with automatic
+selection based on environment variables.
+
+Backend Selection
+----------------
+Priority order:
+1. LLM_BACKEND environment variable
+2. SUMMARY_BACKEND environment variable
+3. Default: "llama"
+
+Supported Backends
+------------------
+- BART (legacy): facebook/bart-large-cnn via Hugging Face
+- LLaMA 3 (primary): Via Ollama local inference
+
+Backend Interface
+-----------------
+All backends implement the SummarizerBackend protocol:
+- summarize(text, summary_length, language) -> str
+- get_model_name() -> str
+
+LLaMA Backend Features
+----------------------
+- Cluster-level summarization
+- Category-level summarization
+- Mega summary generation
+- Configurable via llama3.yaml
+
+Notes
+-----
+- BART backend uses hierarchical summarization (800 words max)
+- LLaMA backend uses Ollama API for inference
+- Backend selection is done at runtime, not import time
 """
 
 from __future__ import annotations

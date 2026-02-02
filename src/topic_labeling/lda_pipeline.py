@@ -1,12 +1,37 @@
-# Requirements for this module:
-# - gensim
-# - nltk
-#
-# Installation:
-#   pip install gensim nltk
-#
-# After installing nltk, the stopwords resource must be downloaded once:
-#   python -c "import nltk; nltk.download('stopwords')"
+"""
+lda_pipeline.py
+===============
+
+LDA (Latent Dirichlet Allocation) topic modeling pipeline for keyword extraction.
+
+Purpose
+-------
+Extracts topic keywords from article clusters using LDA topic modeling. Each
+cluster is analyzed to identify dominant topics and their associated keywords.
+Used as supporting signals for category classification and topic labeling.
+
+Processing
+----------
+- Preprocesses article text (lowercase, tokenization, stopword removal)
+- Trains LDA model on cluster articles (each article = one document)
+- Extracts top keywords per topic
+- Calculates topic probabilities for the cluster
+- Returns keywords and topic distributions
+
+Requirements
+------------
+- gensim: LDA implementation
+- nltk: Stopword removal
+- Installation: pip install gensim nltk
+- After install: python -c "import nltk; nltk.download('stopwords')"
+
+Notes
+-----
+- Each article in cluster is treated as a separate document
+- Adaptive passes: 3 passes for small clusters (< 5 articles), 5 for larger
+- Returns top keywords per topic (default: 3 topics, 3 words each)
+- Includes topic probabilities for analysis
+"""
 
 from typing import List, Dict, Any
 from gensim import corpora, models

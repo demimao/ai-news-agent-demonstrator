@@ -17,7 +17,6 @@ Design Notes
 ------------
 - Read-only endpoint (no modifications)
 - Fast queries using index when available
-- Compatible with PostgreSQL (can migrate storage layer later)
 """
 
 from datetime import datetime

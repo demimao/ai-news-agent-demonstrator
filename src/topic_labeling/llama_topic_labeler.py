@@ -1,3 +1,32 @@
+"""
+llama_topic_labeler.py
+======================
+
+LLaMA-based topic label generation for cluster summaries.
+
+Purpose
+-------
+Generates short topic labels (max 4 words) for cluster summaries using LLaMA 3
+via Ollama. Topic labels are used for visualization and quick identification
+of cluster themes.
+
+Processing
+----------
+- Truncates summaries to 100 words for faster processing
+- Uses LLaMA to generate concise topic labels
+- Enforces max word limit and formatting rules
+- Includes retry logic with exponential backoff
+- Validates Ollama connection before processing
+
+Notes
+-----
+- Requires Ollama service running locally
+- Timeout: 120 seconds per attempt (topic labels are important)
+- Retries: Up to 3 attempts with exponential backoff
+- Format: Title case, no punctuation, no "news"/"report"/"update"
+- Raises exceptions on failure (does not return fallback values)
+"""
+
 from typing import Optional
 import time
 import requests

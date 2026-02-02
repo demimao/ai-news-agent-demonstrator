@@ -15,7 +15,6 @@ Design Notes
 ------------
 - Can be called manually or scheduled (cron job)
 - Safe operations (creates backups before major changes)
-- Compatible with PostgreSQL (can migrate storage layer later)
 """
 
 from datetime import datetime
