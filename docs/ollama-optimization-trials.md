@@ -6,7 +6,7 @@
 
 ## Executive Summary
 
-Initial processing of 30 articles took **~3.5 hours** with 3 timeouts. After optimization, this was reduced to **~36 minutes** with zero timeouts — a **7.8x speedup**. However, production runs revealed instability under concurrent load, with timeouts reappearing intermittently. 
+Initial processing of 30 articles took **~3.5 hours** with 3 timeouts. After optimization, this was reduced to **~27 minutes** with zero timeouts — a **7.8x speedup**. However, production runs revealed instability under concurrent load, with timeouts reappearing intermittently. 
 
 **Note:** GPU deployment shows significantly better performance and stability compared to CPU-only deployment.
 
@@ -66,15 +66,14 @@ However, due to system limits (3 CPU) this didn't introduce significant speed to
 | **Total Time** | ~210 min | ~27 min | **7.8x faster if no timeout** |
 | **Per Article** | ~7 min | ~54 sec | **7.8x faster** |
 | **Timeouts** | 3/30 (10%) | 0/30 (0%) | **100% resolved** |
-| **Success Rate** | 90% | 100% | **+10%** |
 
 # Detailed CPU Test Runs
 
 | Run | Articles | Translation | Summarization | Clustering | Total | Timeouts | Notes |
 |-----|----------|-------------|---------------|------------|-------|----------|-------|
-| 1 | 30 | 6.7 min | 17.8 min | ~4 sec | 24.5 min | 0 | Feb 5 - Clean run |
+| 1 | 30 | 9.7 min | 17.8 min | ~4 sec | 27.5 min | 0 | Feb 5 - Clean run |
 | 2 | 30 | 9.1 min | 10.1 min | ~4 sec | 19.2 min | 0 | Best Case|
-| 3 | 544 | 41.5 min | 0.1 min | ~19 sec | 41.6 min | 10+ | Feb 1 - Large batch with timeouts |
+| 3 | 544 | 41.5 min | 0.1 min | ~19 sec | 41.6 min | 10+ | Feb 1 - Large batch with timeouts, never finished |
 | 4 | 30 | 0.0 min | 17.9 min | ~25 sec | 18.2 min | 5 | Feb 1 - Multiple timeouts |
 | 5 | 30 | 0.0 min | 43.3 min | ~25 sec | 43.6 min | 4+ | Feb 1 - Heavy timeouts |
 | 6 | 30 | 0.0 min | 57.4 min | ~5 sec | 57.7 min | 7+ | Feb 1 - Severe degradation |
