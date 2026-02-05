@@ -302,9 +302,11 @@ Initial clustering of articles. Returns clusters and article summaries for cachi
 
 ---
 
-## 6. `/cluster_incremental_n8n` --> `/cluster_update`
+## 6. `/cluster_incremental_n8n` --> `/cluster_update` ⚠️ NOT IN USE
 
 **POST** `/cluster_incremental_n8n`
+
+⚠️ **STATUS: NOT IN USE** - n8n now handles cluster updates directly (matching + centroid updates). This endpoint is kept for reference but is not currently used in the workflow.
 
 Match new articles to existing clusters (using centroids from OpenSearch) and create new clusters for unmatched articles. Returns article summaries for caching.
 
@@ -646,6 +648,13 @@ Generate a mega summary from existing cluster summaries.
 
 **POST** `/cluster_maintenance`
 
+Performs maintenance operations on clusters: merging similar clusters, archiving inactive clusters, and cleaning up duplicates.
+
+**Important Design Decision:**
+- **Archived clusters are excluded from matching**: Once a cluster is archived, it is no longer used for article-to-cluster matching (k-NN search).
+- **Reemerging topics create new clusters**: If a topic reemerges after its cluster was archived, a new cluster is created instead of reactivating the archived one.
+- **Rationale**: This ensures that outdated information from archived clusters does not get included in new summaries, maintaining freshness and relevance of the clustering system.
+
 ### Request (Minimal)
 
 ```json
@@ -662,6 +671,7 @@ Generate a mega summary from existing cluster summaries.
 **Optional Fields:**
 - `similarity_threshold` (float): Similarity threshold for merge/cleanup (default: 0.85, range: 0.0-1.0)
 - `days_inactive` (int): Days inactive for archive (default: 30, min: 1)
+  - A cluster is considered inactive if no articles were matched to it for N days (based on `last_updated` timestamp)
 
 ### Response (Minimal)
 
@@ -690,6 +700,11 @@ Generate a mega summary from existing cluster summaries.
   - `total_archived` (int): Number of clusters archived
 - `duplicates_merged` (array): Duplicate merge pairs if operation includes "cleanup"
   - Array of tuples: `[cluster_id_1, cluster_id_2]`
+
+**Notes:**
+- Archived clusters are permanently excluded from article matching to prevent outdated information from appearing in summaries
+- If a topic reemerges, it will create a fresh cluster with current articles only
+- Archive operation checks `last_updated` timestamp: clusters with no new articles for N days are archived
 
 ---
 
@@ -1162,7 +1177,7 @@ All endpoints that accept articles use this minimal schema:
 - **Translation**: Articles are automatically translated to English before processing
 - **Caching**: Consider caching embeddings and summaries when reprocessing
 - **Parallel Processing**: Backend processes articles in parallel (5 workers)
-- **Minimal Centroids**: For `/cluster_update`, only send centroids (not full cluster data)
+- **Minimal Centroids**: For `/cluster_update` ⚠️ **NOT IN USE** - only send centroids (not full cluster data) - kept for reference
 - **Evaluation Latency**: ~2-5 seconds per evaluation (depends on judge model)
 - **Multi-Judge Aggregation**: ~2-5 seconds × number of judges (parallel execution recommended)
 - **Evaluation Caching**: Consider caching evaluation results for identical inputs

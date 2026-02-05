@@ -7,7 +7,8 @@ Generate cluster summaries from existing clusters using cached article summaries
 Purpose
 -------
 This endpoint generates cluster summaries from pre-clustered articles.
-It can use cached article summaries (from /cluster_create or /cluster_update)
+It can use cached article summaries (from /cluster_create)
+# Note: /cluster_update is not in use - n8n handles cluster updates directly
 or generate them on-the-fly if not provided.
 
 Key Features

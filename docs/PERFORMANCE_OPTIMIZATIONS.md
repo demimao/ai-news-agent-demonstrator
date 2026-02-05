@@ -23,10 +23,11 @@ The pipeline has been optimized to handle large-scale article processing efficie
 ---
 
 ## **1. Translation Optimizations**
-
+`
 ### 1.1 Parallel Translation Processing **IMPLEMENTED**
 
-**Location:** `src/api/endpoints/cluster_create.py`, `src/api/endpoints/cluster_update.py`
+**Location:** `src/api/endpoints/cluster_create.py`, 
+`src/api/endpoints/cluster_update.py` ⚠️ **NOT IN USE**
 
 **Implementation:**
 - Uses `ThreadPoolExecutor` with 5 workers
@@ -123,7 +124,7 @@ if lang_norm == "en":
 
 ### 2.1 Parallel Summarization **IMPLEMENTED**
 
-**Location:** `src/api/endpoints/cluster_create.py`, `src/api/endpoints/cluster_update.py`
+**Location:** `src/api/endpoints/cluster_create.py`, `src/api/endpoints/cluster_update.py` ⚠️ **NOT IN USE**
 
 **Implementation:**
 - Uses `asyncio` + `ThreadPoolExecutor` with 5 workers
@@ -154,7 +155,7 @@ with ThreadPoolExecutor(max_workers=5) as executor:
 
 ### 2.2 100-Word Article Summaries **IMPLEMENTED**
 
-**Location:** `src/api/endpoints/cluster_create.py`, `src/api/endpoints/cluster_update.py`
+**Location:** `src/api/endpoints/cluster_create.py`, `src/api/endpoints/cluster_update.py` ⚠️ **NOT IN USE**
 
 **Implementation:**
 - All article summaries standardized to 100 words
@@ -221,14 +222,14 @@ with ThreadPoolExecutor(max_workers=5) as executor:
 
 ### 3.3 Incremental Clustering Architecture **IMPLEMENTED**
 
-**Location:** `src/api/endpoints/cluster_update.py` (currently handled by n8n)
+**Location:** `src/api/endpoints/cluster_update.py` ⚠️ **NOT IN USE** - currently handled by n8n
 
 **How It Works:**
 1. **n8n** receives new articles
 2. **n8n** uses OpenSearch k-NN search to find relevant cluster centroids
 3. **n8n** matches articles to clusters (cosine similarity)
 4. **n8n** updates matched cluster centroids (weighted average)
-5. **n8n** sends only unmatched articles to backend (if `/cluster_update` is used)
+5. **n8n** sends only unmatched articles to backend (if `/cluster_update` is used) ⚠️ **NOT IN USE** - n8n handles updates directly
 6. **Backend** clusters only unmatched articles (much smaller set)
 
 **Performance Benefits:**
@@ -271,11 +272,11 @@ with ThreadPoolExecutor(max_workers=5) as executor:
 
 **Locations:** 
 - `src/api/endpoints/cluster_create.py`
-- `src/api/endpoints/cluster_update.py` 
+- `src/api/endpoints/cluster_update.py` ⚠️ **NOT IN USE** - n8n handles cluster updates directly
 
 **Implementation:**
 - `/cluster_create` uses parallel processing for both translation and summarization
-- `/cluster_update` uses parallel processing for translation and summarization
+- `/cluster_update` ⚠️ **NOT IN USE** - uses parallel processing for translation and summarization (kept for reference)
 - Both endpoints use `ThreadPoolExecutor` with 5 workers
 - Async endpoints with non-blocking parallel execution
 
@@ -491,7 +492,7 @@ with ThreadPoolExecutor(max_workers=5) as executor:
 
 - **Use k-NN Search:** Match new articles to existing clusters
 - **Update Centroids:** Weighted average in n8n (faster than backend)
-- **Send Only Unmatched:** Only send unmatched articles to backend (if using `/cluster_update`)
+- **Send Only Unmatched:** Only send unmatched articles to backend (if using `/cluster_update`) ⚠️ **NOT IN USE** - n8n handles updates directly
 
 ---
 

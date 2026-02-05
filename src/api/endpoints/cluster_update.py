@@ -2,12 +2,17 @@
 cluster_update.py
 ===========================
 
+⚠️ NOT IN USE: n8n now handles cluster updates directly (matching + centroid updates).
+This endpoint is kept for reference but is not currently used in the workflow.
+
 Optimized incremental clustering endpoint for n8n integration.
 
 Purpose
 -------
 This endpoint receives minimal cluster centroids from n8n (instead of loading from file),
 matches new articles to existing clusters, and returns delta updates.
+
+⚠️ STATUS: Currently not in use - n8n handles cluster matching and centroid updates directly.
 
 Key Optimizations
 -----------------
@@ -206,9 +211,14 @@ def update_centroid_running_average(
 # Main Endpoint
 # ============================================================================
 
+# ⚠️ NOT IN USE: n8n now handles cluster updates directly
+# This endpoint is kept for reference but is not currently used in the workflow.
 @router.post("/cluster_update", response_model=IncrementalClusterN8NResponse)
 async def cluster_incremental_n8n_endpoint(payload: IncrementalClusterN8NRequest, response: Response):
     """
+    ⚠️ NOT IN USE: n8n now handles cluster updates directly (matching + centroid updates).
+    This endpoint is kept for reference but is not currently used in the workflow.
+    
     Cluster articles incrementally using cluster centroids provided by n8n.
     
     This is an optimized endpoint for n8n integration that:

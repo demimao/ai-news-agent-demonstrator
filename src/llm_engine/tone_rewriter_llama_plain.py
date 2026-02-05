@@ -163,9 +163,9 @@ def rewrite_summary_plain(
     if tone is None and style is None and fmt is None:
         return text.strip()
 
-    tone_desc = EDITORIAL_TONES.get(tone, EDITORIAL_TONES["neutral"])
-    style_desc = WRITING_STYLES.get(style, WRITING_STYLES["journalistic"])
-    format_desc = OUTPUT_FORMATS.get(fmt, OUTPUT_FORMATS["paragraph"])
+    tone_desc = EDITORIAL_TONES.get(tone or "neutral", EDITORIAL_TONES["neutral"])
+    style_desc = WRITING_STYLES.get(style or "journalistic", WRITING_STYLES["journalistic"])
+    format_desc = OUTPUT_FORMATS.get(fmt or "paragraph", OUTPUT_FORMATS["paragraph"])
 
     prompt = REWRITE_PROMPT_TEMPLATE.format(
         editorial_tone=tone_desc,
