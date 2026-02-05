@@ -1,7 +1,7 @@
 # LLM News Summarization Pipeline
 
 **Milestone 3 — Optimized n8n Integration, Incremental Clustering, OpenSearch Workflow**
-**Branch:** `milestone3-n8n-integration`
+**Branch:** `m3-final`
 
 This repository contains the LLM-pipeline/backend service for a modular news summarization system.
 It powers topic clustering, multi-article summarization, mega summaries, tone rewriting, and evaluation using **LLaMA 3** and **SBERT**, and integrates with a crawler, n8n workflows, OpenSearch, and a frontend application.
@@ -328,7 +328,7 @@ Evaluation uses **LLM-as-Judge** with multiple judges and fallback:
 * **Judges**: qwen, mistral, gemma
 * **Metrics**: coherence, consistency, relevance, fluency
 * **Fallback**: If one judge fails, others continue; `drop_fallbacks` controls aggregation
-* **Scoring**: 0.0-1.0 scale, aggregated across judges
+* **Scoring**: 1.0-5.0 scale, aggregated across judges
 
 Evaluation operates on:
 * Generated summaries (cluster or mega)
@@ -389,9 +389,6 @@ src/
     # Styling
     tone_rewriter_llama.py     # Tone/style rewriter (with warnings)
     tone_rewriter_llama_plain.py  # Plain tone/style rewriter
-    
-    # Source Attribution
-    acc_to_source.py           # "According to <source>..." formatting
     
   clustering/
     cluster_pipeline.py        # HDBSCAN clustering logic
