@@ -73,18 +73,20 @@ However, due to system limits (3 CPU) this didn't introduce significant speed to
 |-----|----------|-------------|---------------|------------|-------|----------|-------|
 | 1 | 30 | 9.7 min | 17.8 min | ~4 sec | 27.5 min | 0 | Feb 5 - Clean run |
 | 2 | 30 | 9.1 min | 10.1 min | ~4 sec | 19.2 min | 0 | Best Case|
-| 3 | 544 | 41.5 min | 0.1 min | ~19 sec | 41.6 min | 10+ | Feb 1 - Large batch with timeouts, never finished |
-| 4 | 30 | 0.0 min | 17.9 min | ~25 sec | 18.2 min | 5 | Feb 1 - Multiple timeouts |
-| 5 | 30 | 0.0 min | 43.3 min | ~25 sec | 43.6 min | 4+ | Feb 1 - Heavy timeouts |
-| 6 | 30 | 0.0 min | 57.4 min | ~5 sec | 57.7 min | 7+ | Feb 1 - Severe degradation |
-| 7 | 30 | 0.0 min | 60.0 min | ~19 sec | 60.3 min | 15+ | Feb 1 - Maximum timeouts |
-| 8 | 30 | 0.0 min | 40.3 min | ~25 sec | 40.6 min | 3+ | Feb 1 - Partial recovery |
+| 3 | 544 | 41.5 min | under 1 min | ~19 sec | 41.6 min | 10+ | Feb 1 - Large batch with timeouts, never finished |
+| 4 | 30 | -1 min* | 17.9 min | ~25 sec | 18.2 min | 5 | Feb 1 - Multiple timeouts |
+| 5 | 30 | -1 min*| 43.3 min | ~25 sec | 43.6 min | 4+ | Feb 1 - Heavy timeouts |
+| 6 | 30 | -1 min* | 57.4 min | ~5 sec | 57.7 min | 7+ | Feb 1 - Severe degradation |
+| 7 | 30 | -1 min* | 60.0 min | ~19 sec | 60.3 min | 15+ | Feb 1 - Maximum timeouts |
+| 8 | 30 | -1 min* | 40.3 min | ~25 sec | 40.6 min | 3+ | Feb 1 - Partial recovery |
+
+*under 1 min. Batch was already consist of English articles. 
 
 ## Summary Statistics
 
 | Metric | Best Case | Worst Case | Average (Clean Runs) |
 |--------|-----------|------------|---------------------|
-| Translation Time | 0.0 min | 41.5 min | ~6.7 min |
+| Translation Time | under 1 min | 41.5 min | ~6.7 min |
 | Summarization Time | 10.1 min | 60.0 min | ~13.9 min |
 | Clustering Time | ~4 sec | ~25 sec | ~14 sec |
 | Total Time (30 articles) | 18.2 min | 60.3 min | ~21.9 min |
