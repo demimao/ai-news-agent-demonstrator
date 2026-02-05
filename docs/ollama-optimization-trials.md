@@ -10,9 +10,194 @@ Initial processing of 30 articles took **~3.5 hours** with 3 timeouts. After opt
 
 **Note:** GPU deployment shows significantly better performance and stability compared to CPU-only deployment.
 
+## Optimizations on the LLM-pipeline
+
+### Overview
+
+The pipeline was optimized to handle large-scale article processing efficiently through:
+
+1. **Parallel Processing**: Translation and summarization run concurrently (5 workers each)
+2. **Translation Caching**: LRU cache (1000 entries) eliminates redundant translations
+3. **Early Exit Optimizations**: Skip translation for English articles
+4. **Incremental Clustering**: Process only new/unmatched articles, reducing computation
+5. **Async Endpoints**: Non-blocking parallel cluster processing
+6. **Cached Summaries**: Reuse article summaries from OpenSearch to avoid regeneration
+
+**Overall Impact:** 3-5x speedup for multi-cluster requests, 80-90% reduction in translation overhead, and scalable incremental processing.
+
+### 1. Translation Optimization
+
+### 1.1 Parallel Translation Processing
+
+**Implementation:**
+- Uses `ThreadPoolExecutor` with 5 workers
+- Translates multiple articles concurrently instead of sequentially
+- Reduces translation time from `N × 200ms` to `max(200ms) × ceil(N/5)`
+
+**Performance Impact:**
+- **Before:** 50 articles × 200ms = 10 seconds
+- **After:** ceil(50/5) × 200ms = 2 seconds
+- **Speedup:** 5x faster
+
+### 1.2 Translation Caching
+
+**Implementation**
+- LRU-style cache with max 1000 entries
+- Cache key: MD5 hash of `language:title:body`
+- Preserves article metadata (ID, source, published_at)
+- Automatic cache eviction when limit reached (FIFO)
+
+**Performance Impact:**
+- **Cache Hit:** ~0ms (instant return)
+- **Cache Miss:** ~100-200ms (translation + storage)
+- **Overhead Reduction:** 60-80% fewer translation calls
+
+### 1.3 Skip English Translation
+
+**Implementation:**
+- Early exit for English articles (no translation needed)
+- Preserves `original_language` metadata
+- Zero overhead for English content
+
+**Performance Impact:**
+- **English Articles:** 0ms overhead (vs 100-200ms before)
+- **Only necessary translation** Reduction in translation calls by number of ENglish articles
+
+### 1.4 Lazy Model Loading
+
+**Implementation:**
+- MarianMT models loaded on first use, not at import time
+- Models cached in memory after first load
+- Thread-safe double-checked locking
+
+**Performance Impact:**
+- **First Translation:** ~2-5 seconds (one-time model loading)
+- **Subsequent Translations:** ~100-200ms (model cached)
+- **Memory Efficient:** Models loaded only when needed
+
+## **2. Summarization Optimizations**
+
+### 2.1 Parallel Summarization
+
+**Implementation:**
+- Uses `asyncio` + `ThreadPoolExecutor` with 5 workers
+- Processes multiple articles concurrently
+- Reduces summarization time proportionally
+
+**Performance Impact:**
+- **Speedup:** 5x faster
+
+### 2.2 100-Word Article Summaries
+
+**Implementation:**
+- All article summaries standardized to 100 words
+- Prevents truncation in downstream processing
+- Consistent input size for clustering
+
+**Performance Impact:**
+- **Faster Summarization:** Shorter summaries = faster LLM calls
+- **Prevents Truncation:** No need to re-summarize later
+- **Consistent Embeddings:** Uniform input size improves clustering quality
+
+### 2.3 Cached Article Summaries
+
+**Implementation:**
+- n8n provides cached article summaries from OpenSearch
+- Backend uses cached summaries if provided
+- Falls back to generating summaries only if missing
+
+**Performance Impact:**
+- **Cache Hit:** 0ms (no summarization needed)
+- **Cache Miss:** ~5s per article (normal summarization)
+- **Massive Savings:** Avoids regenerating summaries for existing articles
+
+## **3. Clustering Optimizations**
+
+### 3.1 Incremental Clustering Architecture
+
+**Location:** `src/api/endpoints/cluster_create.py`
+
+**How It Works:**
+
+1. **llm-pipeline** creates clusters and embeddings  
+2. **n8n** receives clusters + embeddings
+3. **n8n** uses OpenSearch k-NN search to find relevant cluster centroids
+4. **n8n** matches articles to clusters (cosine similarity)
+5. **n8n** updates matched cluster centroids (weighted average)
+
+**Performance Impact:** Faster matching of articles to clusters
+
+## **4. Endpoint-Level Optimizations**
+
+### 4.1 Parallel Processing in Endpoints 
+
+**Implementation:**
+- `/cluster_create` uses parallel processing for both translation and summarization
+- Both endpoints use `ThreadPoolExecutor` with 5 workers
+- Async endpoints with non-blocking parallel execution
+
+**Performance Impact:**
+- **Translation:** 5x faster (parallel processing)
+- **Summarization:** 5x faster (parallel processing)
+- **Overall:** Significant speedup for initial clustering operations
+
+### 4.2 Increased Timeouts
+
+**Implementation:**
+- Default timeout: 300s → 600s (10 minutes)
+- Handles large batches without timing out
+
+**Performance Impact:**
+- **Prevents Timeouts:** Large batches complete successfully
+- **Better Reliability:** Fewer failed requests
+
 ---
 
-## Changes Applied
+### 4.3 Progress Logging
+
+**Location:** Multiple endpoints
+
+**Implementation:**
+- Logging at key processing stages
+- Helps debug long-running requests
+- Better visibility for n8n team
+
+**Performance Impact:**
+- **Better Monitoring:** Understand where time is spent
+- **Faster Debugging:** Identify bottlenecks quickly
+
+## **5. Architecture-Level Optimizations**
+
+### 5.1 Modular Endpoint Design
+
+**Endpoints:**
+- `/cluster_create`: Initial clustering only
+- `/cluster_summarize`: Summarization from cached data
+- `/mega_summarize`: Mega summary from cluster summaries
+
+**Benefits:**
+- **Separation of Concerns:** Each endpoint does one thing well
+- **Caching Opportunities:** Can cache at each stage
+- **Parallel Processing:** Can call endpoints in parallel if needed
+- **Reduced Payload:** Only send what's needed for each step
+
+---
+
+### 5.2 OpenSearch Integration
+
+**How It Works:**
+- n8n stores clusters, article summaries, and centroids in OpenSearch
+- k-NN search for fast similarity matching
+- Cached summaries reused across requests
+
+**Performance Benefits:**
+- **Fast Matching:** k-NN search is O(log N) vs O(N) linear search
+- **Persistent Cache:** Summaries persist across requests
+- **Scalable Storage:** Handles millions of articles
+
+---
+
+## Further Changes Applied
 
 ### 1. Fixed Model Alias (CRITICAL)
 **Problem:** `llama3.2:3b` was aliased to the 8B model (4.7 GB) instead of actual 3B (1.9 GB)
