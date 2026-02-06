@@ -40,7 +40,6 @@ WritingStyle = Literal[
     "journalistic",
     "academic",
     "executive",
-    "linkedin",
 ]
 
 OutputFormat = Literal[
@@ -173,7 +172,7 @@ def summarize_with_style_endpoint(payload: SummarizeWithStyleRequest):
             writing_style = combo.get("writing_style")
             output_format = combo.get("output_format")
             
-            if writing_style not in ["journalistic", "academic", "executive", "linkedin"]:
+            if writing_style not in ["journalistic", "academic", "executive"]:
                 continue
             if output_format not in ["paragraph", "bullet_points", "tldr", "sections"]:
                 continue

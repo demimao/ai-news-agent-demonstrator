@@ -29,6 +29,10 @@ DEFAULT_SCORES: dict[str, int] = {
     "fluency": 3,
 }
 
+# Optional metrics fallback defaults
+DEFAULT_TONE_SCORE: int = 3
+DEFAULT_STYLE_SCORE: int = 3
+
 # Status labels (for aggregation / QA)
 STATUS_SUCCESS = "success"
 STATUS_REPAIRED = "repaired"
@@ -60,6 +64,89 @@ Return ONLY valid JSON in this exact format:
   "consistency": 1|2|3|4|5,
   "relevance": 1|2|3|4|5,
   "fluency": 1|2|3|4|5
+}
+
+IMPORTANT:
+- Output ONLY the JSON object.
+- Do NOT include explanations.
+- Do NOT output reasoning, steps, or any other text.
+- Do NOT use markdown or code fences.
+- If you output anything other than JSON, you fail.
+
+""".strip()
+
+TONE_JUDGE_PROMPT = """
+You are a form-filling evaluator for editorial tone in summaries.
+
+You will be given a SOURCE text and a SUMMARY. Evaluate ONLY the editorial tone of the SUMMARY.
+
+Evaluation Criteria (1–5):
+- Tone: The appropriateness and consistency of the editorial tone. Evaluate whether the tone is:
+  * Neutral/Objective: Balanced, factual, no evaluative language, no editorial emphasis
+  * Institutional: Formal, impersonal, cautious wording, avoids ideological framing, avoids marketing language, no slang, no humor, no emotionally loaded phrasing
+  * Appropriate for the content: The tone should match the nature of the source material and intended audience
+
+Scoring Guidelines:
+- 5: Perfect tone for the content type, highly appropriate and consistent
+- 4: Good tone with minor inconsistencies
+- 3: Acceptable tone but some issues with appropriateness or consistency
+- 2: Poor tone, inappropriate or inconsistent
+- 1: Very poor tone, highly inappropriate or inconsistent
+
+Evaluation Steps:
+1) Read the SOURCE to understand the content type and context.
+2) Read the SUMMARY and evaluate its editorial tone.
+3) Score the tone strictly according to the criteria above.
+4) Use the full 1–5 scale when appropriate; do not default to 3.
+
+Scoring:
+- The score MUST be an integer token in {1,2,3,4,5}.
+
+Return ONLY valid JSON in this exact format:
+{
+  "tone": 1|2|3|4|5
+}
+
+IMPORTANT:
+- Output ONLY the JSON object.
+- Do NOT include explanations.
+- Do NOT output reasoning, steps, or any other text.
+- Do NOT use markdown or code fences.
+- If you output anything other than JSON, you fail.
+
+""".strip()
+
+STYLE_JUDGE_PROMPT = """
+You are a form-filling evaluator for writing style in summaries.
+
+You will be given a SOURCE text and a SUMMARY. Evaluate ONLY the writing style of the SUMMARY.
+
+Evaluation Criteria (1–5):
+- Style: The appropriateness and consistency of the writing style. Evaluate whether the style is:
+  * Journalistic: Clear, factual, inverted pyramid structure, objective reporting
+  * Academic: Careful wording, hedged claims, formal structure
+  * Executive: High-level, decision-focused, concise, strategic perspective
+  * Appropriate for the content: The style should match the nature of the source material and intended audience
+
+Scoring Guidelines:
+- 5: Perfect style for the content type, highly appropriate and consistent
+- 4: Good style with minor inconsistencies
+- 3: Acceptable style but some issues with appropriateness or consistency
+- 2: Poor style, inappropriate or inconsistent
+- 1: Very poor style, highly inappropriate or inconsistent
+
+Evaluation Steps:
+1) Read the SOURCE to understand the content type and context.
+2) Read the SUMMARY and evaluate its writing style.
+3) Score the style strictly according to the criteria above.
+4) Use the full 1–5 scale when appropriate; do not default to 3.
+
+Scoring:
+- The score MUST be an integer token in {1,2,3,4,5}.
+
+Return ONLY valid JSON in this exact format:
+{
+  "style": 1|2|3|4|5
 }
 
 IMPORTANT:
@@ -179,9 +266,85 @@ def _normalize_and_validate_scores(obj: Any) -> dict:
     return out
 
 
+def _normalize_and_validate_tone_score(obj: Any) -> int:
+    """
+    Validates and returns a single tone score (1-5).
+    """
+    if not isinstance(obj, dict):
+        raise ValueError(f"Judge JSON is not an object/dict: {type(obj).__name__}")
+
+    norm: dict[str, Any] = {}
+    for k, v in obj.items():
+        kk = k.strip().lower() if isinstance(k, str) else str(k).strip().lower()
+        norm[kk] = v
+
+    if "tone" not in norm:
+        raise KeyError(f"Missing key: 'tone'. Got keys={list(norm.keys())}")
+
+    v = norm["tone"]
+    if isinstance(v, str):
+        sv = v.strip()
+        if sv.isdigit():
+            v = int(sv)
+
+    if not isinstance(v, int):
+        raise ValueError(f"Value for 'tone' is not int: {repr(norm['tone'])}")
+
+    if v not in (1, 2, 3, 4, 5):
+        raise ValueError(f"Value for 'tone' not in 1..5: {v}")
+
+    return v
+
+
+def _normalize_and_validate_style_score(obj: Any) -> int:
+    """
+    Validates and returns a single style score (1-5).
+    """
+    if not isinstance(obj, dict):
+        raise ValueError(f"Judge JSON is not an object/dict: {type(obj).__name__}")
+
+    norm: dict[str, Any] = {}
+    for k, v in obj.items():
+        kk = k.strip().lower() if isinstance(k, str) else str(k).strip().lower()
+        norm[kk] = v
+
+    if "style" not in norm:
+        raise KeyError(f"Missing key: 'style'. Got keys={list(norm.keys())}")
+
+    v = norm["style"]
+    if isinstance(v, str):
+        sv = v.strip()
+        if sv.isdigit():
+            v = int(sv)
+
+    if not isinstance(v, int):
+        raise ValueError(f"Value for 'style' is not int: {repr(norm['style'])}")
+
+    if v not in (1, 2, 3, 4, 5):
+        raise ValueError(f"Value for 'style' not in 1..5: {v}")
+
+    return v
+
+
 def _build_prompt(source_text: str, summary_text: str) -> str:
     return (
         f"{JUDGE_PROMPT}\n\n"
+        f"SOURCE:\n{source_text.strip()}\n\n"
+        f"SUMMARY:\n{summary_text.strip()}"
+    )
+
+
+def _build_tone_prompt(source_text: str, summary_text: str) -> str:
+    return (
+        f"{TONE_JUDGE_PROMPT}\n\n"
+        f"SOURCE:\n{source_text.strip()}\n\n"
+        f"SUMMARY:\n{summary_text.strip()}"
+    )
+
+
+def _build_style_prompt(source_text: str, summary_text: str) -> str:
+    return (
+        f"{STYLE_JUDGE_PROMPT}\n\n"
         f"SOURCE:\n{source_text.strip()}\n\n"
         f"SUMMARY:\n{summary_text.strip()}"
     )
@@ -522,3 +685,366 @@ def judge_with_mistral(source_text: str, summary_text: str, **kwargs: Any) -> di
 
 def judge_with_gemma(source_text: str, summary_text: str, **kwargs: Any) -> dict:
     return _judge(OLLAMA_GEMMA_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+
+
+def _judge_tone(
+    model: str,
+    source_text: str,
+    summary_text: str,
+    *,
+    temperature: float = 0,
+    max_tokens: int = 100,
+    use_system: bool = True,
+    repair_max_tokens: int = 80,
+    run_name: Optional[str] = None,
+    level: Optional[str] = None,
+    article_batch_id: Optional[str] = None,
+    cluster_id: Optional[str] = None,
+    category: Optional[str] = None,
+    return_meta: bool = False,
+) -> Union[int, Dict[str, Any]]:
+    """
+    Judge tone independently. Returns a single score (1-5) or dict with meta.
+    """
+    prompt = _build_tone_prompt(source_text, summary_text)
+
+    def _call(messages: list[dict], *, t: float, mt: int, stage: str) -> str:
+        try:
+            return _ollama_chat(model=model, messages=messages, temperature=t, max_tokens=mt)
+        except Exception as e:
+            dbg_path = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage=f"{stage}_request_error",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=f"{type(e).__name__}: {e}",
+            )
+            raise RuntimeError(f"{e} (debug saved to {dbg_path})") from e
+
+    messages: list[dict[str, str]] = []
+    if use_system:
+        messages.append({"role": "system", "content": "You are a strict, rubric-based evaluator. Output JSON only."})
+    messages.append({"role": "user", "content": prompt})
+
+    try:
+        text = _call(messages, t=temperature, mt=max_tokens, stage="attempt1")
+    except Exception as e_call:
+        dbg = _write_debug_output(
+            backend="ollama",
+            model=model,
+            stage="final_fallback_used_call_error",
+            run_name=run_name,
+            level=level,
+            article_batch_id=article_batch_id,
+            cluster_id=cluster_id,
+            category=category,
+            text=f"CALL ERROR: {type(e_call).__name__}: {e_call}\nReturning DEFAULT_TONE_SCORE={DEFAULT_TONE_SCORE}",
+        )
+        score = DEFAULT_TONE_SCORE
+        if return_meta:
+            return {"score": score, "status": STATUS_FALLBACK, "debug": {"call_error": dbg}, "error": str(e_call)}
+        return score
+
+    try:
+        parsed = _parse_json_strict(text)
+        score = _normalize_and_validate_tone_score(parsed)
+        if return_meta:
+            return {"score": score, "status": STATUS_SUCCESS, "debug": {}, "error": None}
+        return score
+    except Exception as e1:
+        dbg_path1 = _write_debug_output(
+            backend="ollama",
+            model=model,
+            stage="attempt1_raw_output",
+            run_name=run_name,
+            level=level,
+            article_batch_id=article_batch_id,
+            cluster_id=cluster_id,
+            category=category,
+            text=text,
+        )
+
+        repair_prompt = (
+            "Convert the following text into VALID JSON with EXACTLY this key:\n"
+            "tone\n"
+            "The value must be an integer in {1,2,3,4,5}.\n"
+            "Output ONLY the JSON object. No other text.\n\n"
+            f"TEXT:\n{text}"
+        )
+        repair_messages: list[dict[str, str]] = []
+        if use_system:
+            repair_messages.append({"role": "system", "content": "Output JSON only."})
+        repair_messages.append({"role": "user", "content": repair_prompt})
+
+        try:
+            text2 = _call(repair_messages, t=0, mt=repair_max_tokens, stage="repair")
+        except Exception as e_call2:
+            dbg = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage="final_fallback_used_repair_call_error",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=(
+                    f"REPAIR CALL ERROR: {type(e_call2).__name__}: {e_call2}\n"
+                    f"attempt1_debug={dbg_path1}\nReturning DEFAULT_TONE_SCORE={DEFAULT_TONE_SCORE}"
+                ),
+            )
+            score = DEFAULT_TONE_SCORE
+            if return_meta:
+                return {
+                    "score": score,
+                    "status": STATUS_FALLBACK,
+                    "debug": {"attempt1": dbg_path1, "repair_call_error": dbg},
+                    "error": str(e_call2),
+                }
+            return score
+
+        try:
+            parsed2 = _parse_json_strict(text2)
+            score = _normalize_and_validate_tone_score(parsed2)
+            if return_meta:
+                return {"score": score, "status": STATUS_REPAIRED, "debug": {"attempt1": dbg_path1}, "error": None}
+            return score
+        except Exception as e2:
+            dbg_path2 = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage="repair_raw_output",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=text2,
+            )
+
+            dbg_final = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage="final_fallback_used",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=(
+                    "FINAL FALLBACK USED. Returning DEFAULT_TONE_SCORE.\n\n"
+                    f"attempt1_debug={dbg_path1}\n"
+                    f"repair_debug={dbg_path2}\n"
+                    f"attempt1_error={type(e1).__name__}: {e1}\n"
+                    f"repair_error={type(e2).__name__}: {e2}\n"
+                    f"DEFAULT_TONE_SCORE={DEFAULT_TONE_SCORE}\n"
+                ),
+            )
+
+            score = DEFAULT_TONE_SCORE
+            if return_meta:
+                return {
+                    "score": score,
+                    "status": STATUS_FALLBACK,
+                    "debug": {"attempt1": dbg_path1, "repair": dbg_path2, "final": dbg_final},
+                    "error": f"attempt1={type(e1).__name__}: {e1} | repair={type(e2).__name__}: {e2}",
+                }
+            return score
+
+
+def _judge_style(
+    model: str,
+    source_text: str,
+    summary_text: str,
+    *,
+    temperature: float = 0,
+    max_tokens: int = 100,
+    use_system: bool = True,
+    repair_max_tokens: int = 80,
+    run_name: Optional[str] = None,
+    level: Optional[str] = None,
+    article_batch_id: Optional[str] = None,
+    cluster_id: Optional[str] = None,
+    category: Optional[str] = None,
+    return_meta: bool = False,
+) -> Union[int, Dict[str, Any]]:
+    """
+    Judge style independently. Returns a single score (1-5) or dict with meta.
+    """
+    prompt = _build_style_prompt(source_text, summary_text)
+
+    def _call(messages: list[dict], *, t: float, mt: int, stage: str) -> str:
+        try:
+            return _ollama_chat(model=model, messages=messages, temperature=t, max_tokens=mt)
+        except Exception as e:
+            dbg_path = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage=f"{stage}_request_error",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=f"{type(e).__name__}: {e}",
+            )
+            raise RuntimeError(f"{e} (debug saved to {dbg_path})") from e
+
+    messages: list[dict[str, str]] = []
+    if use_system:
+        messages.append({"role": "system", "content": "You are a strict, rubric-based evaluator. Output JSON only."})
+    messages.append({"role": "user", "content": prompt})
+
+    try:
+        text = _call(messages, t=temperature, mt=max_tokens, stage="attempt1")
+    except Exception as e_call:
+        dbg = _write_debug_output(
+            backend="ollama",
+            model=model,
+            stage="final_fallback_used_call_error",
+            run_name=run_name,
+            level=level,
+            article_batch_id=article_batch_id,
+            cluster_id=cluster_id,
+            category=category,
+            text=f"CALL ERROR: {type(e_call).__name__}: {e_call}\nReturning DEFAULT_STYLE_SCORE={DEFAULT_STYLE_SCORE}",
+        )
+        score = DEFAULT_STYLE_SCORE
+        if return_meta:
+            return {"score": score, "status": STATUS_FALLBACK, "debug": {"call_error": dbg}, "error": str(e_call)}
+        return score
+
+    try:
+        parsed = _parse_json_strict(text)
+        score = _normalize_and_validate_style_score(parsed)
+        if return_meta:
+            return {"score": score, "status": STATUS_SUCCESS, "debug": {}, "error": None}
+        return score
+    except Exception as e1:
+        dbg_path1 = _write_debug_output(
+            backend="ollama",
+            model=model,
+            stage="attempt1_raw_output",
+            run_name=run_name,
+            level=level,
+            article_batch_id=article_batch_id,
+            cluster_id=cluster_id,
+            category=category,
+            text=text,
+        )
+
+        repair_prompt = (
+            "Convert the following text into VALID JSON with EXACTLY this key:\n"
+            "style\n"
+            "The value must be an integer in {1,2,3,4,5}.\n"
+            "Output ONLY the JSON object. No other text.\n\n"
+            f"TEXT:\n{text}"
+        )
+        repair_messages: list[dict[str, str]] = []
+        if use_system:
+            repair_messages.append({"role": "system", "content": "Output JSON only."})
+        repair_messages.append({"role": "user", "content": repair_prompt})
+
+        try:
+            text2 = _call(repair_messages, t=0, mt=repair_max_tokens, stage="repair")
+        except Exception as e_call2:
+            dbg = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage="final_fallback_used_repair_call_error",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=(
+                    f"REPAIR CALL ERROR: {type(e_call2).__name__}: {e_call2}\n"
+                    f"attempt1_debug={dbg_path1}\nReturning DEFAULT_STYLE_SCORE={DEFAULT_STYLE_SCORE}"
+                ),
+            )
+            score = DEFAULT_STYLE_SCORE
+            if return_meta:
+                return {
+                    "score": score,
+                    "status": STATUS_FALLBACK,
+                    "debug": {"attempt1": dbg_path1, "repair_call_error": dbg},
+                    "error": str(e_call2),
+                }
+            return score
+
+        try:
+            parsed2 = _parse_json_strict(text2)
+            score = _normalize_and_validate_style_score(parsed2)
+            if return_meta:
+                return {"score": score, "status": STATUS_REPAIRED, "debug": {"attempt1": dbg_path1}, "error": None}
+            return score
+        except Exception as e2:
+            dbg_path2 = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage="repair_raw_output",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=text2,
+            )
+
+            dbg_final = _write_debug_output(
+                backend="ollama",
+                model=model,
+                stage="final_fallback_used",
+                run_name=run_name,
+                level=level,
+                article_batch_id=article_batch_id,
+                cluster_id=cluster_id,
+                category=category,
+                text=(
+                    "FINAL FALLBACK USED. Returning DEFAULT_STYLE_SCORE.\n\n"
+                    f"attempt1_debug={dbg_path1}\n"
+                    f"repair_debug={dbg_path2}\n"
+                    f"attempt1_error={type(e1).__name__}: {e1}\n"
+                    f"repair_error={type(e2).__name__}: {e2}\n"
+                    f"DEFAULT_STYLE_SCORE={DEFAULT_STYLE_SCORE}\n"
+                ),
+            )
+
+            score = DEFAULT_STYLE_SCORE
+            if return_meta:
+                return {
+                    "score": score,
+                    "status": STATUS_FALLBACK,
+                    "debug": {"attempt1": dbg_path1, "repair": dbg_path2, "final": dbg_final},
+                    "error": f"attempt1={type(e1).__name__}: {e1} | repair={type(e2).__name__}: {e2}",
+                }
+            return score
+
+
+# Public wrappers for tone and style evaluation
+def judge_tone_with_qwen(source_text: str, summary_text: str, **kwargs: Any) -> Union[int, Dict[str, Any]]:
+    return _judge_tone(OLLAMA_QWEN_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+
+
+def judge_tone_with_mistral(source_text: str, summary_text: str, **kwargs: Any) -> Union[int, Dict[str, Any]]:
+    return _judge_tone(OLLAMA_MISTRAL_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+
+
+def judge_tone_with_gemma(source_text: str, summary_text: str, **kwargs: Any) -> Union[int, Dict[str, Any]]:
+    return _judge_tone(OLLAMA_GEMMA_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+
+
+def judge_style_with_qwen(source_text: str, summary_text: str, **kwargs: Any) -> Union[int, Dict[str, Any]]:
+    return _judge_style(OLLAMA_QWEN_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+
+
+def judge_style_with_mistral(source_text: str, summary_text: str, **kwargs: Any) -> Union[int, Dict[str, Any]]:
+    return _judge_style(OLLAMA_MISTRAL_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)
+
+
+def judge_style_with_gemma(source_text: str, summary_text: str, **kwargs: Any) -> Union[int, Dict[str, Any]]:
+    return _judge_style(OLLAMA_GEMMA_MODEL, source_text, summary_text, temperature=0, use_system=True, **kwargs)

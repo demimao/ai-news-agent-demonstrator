@@ -65,7 +65,16 @@ def match_to_existing_clusters(
     clusters_file: Optional[Path] = None,
 ) -> Tuple[Optional[str], List[Dict[str, Any]]]:
     """
-    Match a new article embedding to existing clusters.
+    Match a new article embedding to existing clusters from local JSON file storage.
+    
+    ⚠️ MAINTENANCE ONLY: This function operates on local JSON file storage
+    (data/clusters/clusters.json) and is NOT part of the n8n/OpenSearch workflow.
+    n8n handles article-to-cluster matching directly in OpenSearch using k-NN queries
+    with status-based filtering. This function is only used by cluster_articles_incremental(),
+    which itself is not called by the active n8n workflow.
+    
+    Used by:
+    - cluster_articles_incremental() (legacy function, not used in n8n workflow)
     
     Parameters
     ----------

@@ -614,7 +614,6 @@ Generate a single summary and rewrite it using:
 journalistic
 academic
 executive
-linkedin
 ```
 
 ### Allowed Output Formats

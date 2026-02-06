@@ -297,7 +297,24 @@ def update_cluster(
 def get_active_clusters(
     clusters: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Dict[str, Any]]:
-    """Get only active clusters."""
+    """
+    Get only active clusters from local JSON file storage.
+    
+    ⚠️ MAINTENANCE ONLY: This function is used for backend maintenance operations
+    on local JSON file storage (data/clusters/clusters.json). It is NOT part of the
+    n8n/OpenSearch workflow, which handles cluster filtering directly in OpenSearch
+    queries using status-based filters.
+    
+    Used by:
+    - /cluster_stats endpoint for reporting statistics
+    - /cluster_maintenance endpoint for finding/merging/archiving clusters
+    - scheduled_maintenance.py for maintenance scripts
+    
+    Returns
+    -------
+    Dict[str, Dict[str, Any]]
+        Dictionary of active clusters filtered by status == "active"
+    """
     return {
         cluster_id: cluster
         for cluster_id, cluster in clusters.items()

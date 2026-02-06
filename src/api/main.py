@@ -166,8 +166,7 @@ class BatchRequest(BaseModel):
         Literal[
             "journalistic",
             "academic",
-            "executive",
-            "linkedin"
+            "executive"
         ]
     ] = "journalistic"
     output_format: Optional[

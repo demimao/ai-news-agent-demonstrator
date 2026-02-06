@@ -34,7 +34,7 @@ def validate_tone_style_combo(
         return True, [], editorial_tone
     
     # Rule 2: institutional + conversational styles = soften
-    conversational_styles = ["linkedin"]  # Could add "conversational" if added later
+    conversational_styles = []  
     if editorial_tone == "institutional" and writing_style in conversational_styles:
         warnings.append(
             f"Institutional tone with {writing_style} style may be too formal. "
@@ -77,7 +77,8 @@ def get_tone_adjustment_hint(
     hints = []
     
     # Rule 2: Institutional + conversational = soften
-    if editorial_tone == "institutional" and writing_style == "linkedin":
+    # LinkedIn style removed - no longer checking for it
+    if False:  # Removed LinkedIn check
         hints.append("While maintaining institutional authority, use a slightly more approachable tone")
     
     # Rule 3: Institutional + bullet points = reduce formality
@@ -129,7 +130,7 @@ def validate_and_adjust_tone_combo(
         return adjusted_tone, warnings, adjustment_hint
     
     # Rule 2: institutional + conversational = soften
-    conversational_styles = ["linkedin"]
+    conversational_styles = []  # LinkedIn style removed
     if editorial_tone == "institutional" and writing_style in conversational_styles:
         warnings.append(
             "Institutional tone with conversational writing style: "
@@ -295,10 +296,7 @@ def get_tone_warnings(
         return warnings  # No warnings for neutral
     
     if editorial_tone == "institutional":
-        if writing_style == "linkedin":
-            warnings.append(
-                "Institutional tone with LinkedIn style: Tone will be softened for readability."
-            )
+        # LinkedIn style removed - no longer checking for it
         if output_format == "bullet_points":
             warnings.append(
                 "Institutional tone with bullet points: Formality will be slightly reduced."

@@ -48,7 +48,6 @@ WRITING_STYLES = {
     "journalistic": "journalistic style, clear and factual, inverted pyramid",
     "academic": "academic style, careful wording, hedged claims",
     "executive": "executive briefing style, high-level and decision-focused",
-    "linkedin": "LinkedIn-style writing, professional, engaging, and concise",
 }
 
 

@@ -72,10 +72,10 @@ def _classify_article(text: str, article_id: str) -> Tuple[str, bool]:
     prompt = _build_prompt(text)
 
     try:
-    raw = llama_client.generate_raw(
-        prompt=prompt,
+        raw = llama_client.generate_raw(
+            prompt=prompt,
             max_tokens=16,
-    )
+        )
 
         predicted = _normalize_category(raw.strip().split("\n")[0])
         
@@ -123,8 +123,8 @@ def run_evaluation(
     
     results: List[Result] = []
     
-    for idx, row in df.iterrows():
-        article_id = str(row.get("ArticleId", idx))
+    for counter, (idx, row) in enumerate(df.iterrows(), start=1):
+        article_id = str(row.get("ArticleId", str(idx)))
         text = str(row.get("Text", ""))
         true_category = _normalize_category(str(row.get("Category", "")))
 
@@ -141,7 +141,7 @@ def run_evaluation(
             correct=correct,
         ))
         
-        print(f"[{idx+1}/{len(df)}] Article {article_id}: {true_category} -> {predicted_category} ({'✓' if correct else '✗'})")
+        print(f"[{counter}/{len(df)}] Article {article_id}: {true_category} -> {predicted_category} ({'✓' if correct else '✗'})")
     
     # Save results
     output_data = {

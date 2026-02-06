@@ -192,7 +192,7 @@ Generate mega summary from existing cluster summaries.
 Rewrites summaries with writing style, output format, and institutional tone.
 
 **Options:**
-- **Writing Style**: journalistic, academic, executive, linkedin
+- **Writing Style**: journalistic, academic, executive
 - **Output Format**: paragraph, bullet_points, tldr, sections
 - **Institutional Tone**: boolean flag
 

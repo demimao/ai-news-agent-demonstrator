@@ -27,7 +27,6 @@ WritingStyle = Literal[
     "journalistic",
     "academic",
     "executive",
-    "linkedin",
 ]
 
 OutputFormat = Literal[

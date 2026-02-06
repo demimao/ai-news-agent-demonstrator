@@ -27,7 +27,7 @@ Styles cluster or mega summaries with requested writing style, output format, an
 - `summary` (string): Cluster or mega summary text to style (min 1 character)
 
 **Optional Fields:**
-- `writing_style` (string): "journalistic" | "academic" | "executive" | "linkedin" (default: none)
+- `writing_style` (string): "journalistic" | "academic" | "executive" (default: none)
 - `output_format` (string): "paragraph" | "bullet_points" | "tldr" | "sections" (default: none)
 - `institutional` (boolean): Use institutional tone (default: false, frontend uses as switch)
 - `article_ids` (array): Article IDs associated with summary
@@ -768,7 +768,7 @@ GET /cluster_stats?request_id=req_001
 
 **POST** `/evaluate/cluster`
 
-Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
+Evaluates cluster summaries using LLM judges. Returns 4 standard metrics on a 1-5 scale, plus 2 optional metrics (tone and style) when requested.
 
 ### Request (Minimal)
 
@@ -781,7 +781,9 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
     "Second article text...",
     "Third article text..."
   ],
-  "drop_fallbacks": true
+  "drop_fallbacks": true,
+  "evaluate_tone": false,
+  "evaluate_style": false
 }
 ```
 
@@ -792,11 +794,16 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 **Optional Fields:**
 - `drop_fallbacks` (boolean): Exclude fallback judges from aggregation (default: true)
+- `evaluate_tone` (boolean): Evaluate tone metric (5th metric, independent evaluation) (default: false)
+- `evaluate_style` (boolean): Evaluate style metric (6th metric, independent evaluation) (default: false)
 - `cluster_id` (string): Cluster ID for tracking
 - `category` (string): Category name
 - `article_ids` (array): Article IDs corresponding to source_articles
 
-**Note:** Always uses all 3 judges (qwen, mistral, gemma) automatically. Scores are aggregated across successful judges.
+**Note:** 
+- Always uses all 3 judges (qwen, mistral, gemma) automatically. Scores are aggregated across successful judges.
+- Optional metrics (tone, style) are evaluated independently and do not affect the standard 4 metrics.
+- When `evaluate_tone=true` or `evaluate_style=true`, additional judge calls are made for those metrics separately.
 
 ### Response (Minimal)
 
@@ -812,6 +819,12 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
     "relevance": 4.0,
     "fluency": 4.75
   },
+  "tone_score": null,
+  "style_score": null,
+  "tone_status": null,
+  "style_status": null,
+  "tone_num_judges_used": null,
+  "style_num_judges_used": null,
   "individual_results": [
     {
       "model": "qwen",
@@ -822,6 +835,8 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
         "relevance": 4,
         "fluency": 5
       },
+      "tone_score": null,
+      "style_score": null,
       "error": null
     },
     {
@@ -833,12 +848,16 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
         "relevance": 4,
         "fluency": 4
       },
+      "tone_score": null,
+      "style_score": null,
       "error": null
     },
     {
       "model": "gemma",
       "status": "fallback",
       "scores": null,
+      "tone_score": null,
+      "style_score": null,
       "error": "Model unavailable"
     }
   ],
@@ -850,16 +869,22 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 **Response Fields:**
 - `request_id` (string): Echo of request ID
-- `status` (string): "success" | "partial" | "fallback"
-- `num_judges_used` (int): Number of judges used in aggregation (0-3, always attempts 3)
+- `status` (string): "success" | "partial" | "fallback" (status for standard 4 metrics)
+- `num_judges_used` (int): Number of judges used in aggregation for standard metrics (0-3, always attempts 3)
 - `scores` (object): Averaged scores (float, 1-5 scale) - always present (aggregated or fallback 3.0)
   - `coherence` (float): Logical flow and structure
   - `consistency` (float): Factual consistency with source
   - `relevance` (float): Relevance to source articles
   - `fluency` (float): Language quality and readability
+- `tone_score` (float, optional): Tone score (1-5 scale) - only present if `evaluate_tone=true`
+- `style_score` (float, optional): Style score (1-5 scale) - only present if `evaluate_style=true`
+- `tone_status` (string, optional): Status for tone evaluation ("success" | "partial" | "fallback") - only present if `evaluate_tone=true`
+- `style_status` (string, optional): Status for style evaluation ("success" | "partial" | "fallback") - only present if `evaluate_style=true`
+- `tone_num_judges_used` (int, optional): Number of judges used for tone aggregation (0-3) - only present if `evaluate_tone=true`
+- `style_num_judges_used` (int, optional): Number of judges used for style aggregation (0-3) - only present if `evaluate_style=true`
 - `individual_results` (array): Per-judge results (always present, 3 judges)
-  - Each item contains: `model`, `status` ("success" | "repaired" | "fallback"), `scores`, `error`
-- `error_reasons` (array, optional): List of error messages from failed judges (format: `["model: error"]`)
+  - Each item contains: `model`, `status` ("success" | "repaired" | "fallback"), `scores`, `tone_score` (optional), `style_score` (optional), `error`
+- `error_reasons` (array, optional): List of error messages from failed judges (format: `["model: error"]` or `["tone-model: error"]` or `["style-model: error"]`)
 - `article_ids` (array, optional): Article IDs if provided
 - `processed_at` (string): ISO timestamp
 
@@ -869,7 +894,7 @@ Evaluates cluster summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 **POST** `/evaluate/mega`
 
-Evaluates mega summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
+Evaluates mega summaries using LLM judges. Returns 4 standard metrics on a 1-5 scale, plus 2 optional metrics (tone and style) when requested.
 
 ### Request (Minimal)
 
@@ -882,7 +907,9 @@ Evaluates mega summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
     "cluster_2": "Second cluster summary...",
     "cluster_3": "Third cluster summary..."
   },
-  "drop_fallbacks": true
+  "drop_fallbacks": true,
+  "evaluate_tone": false,
+  "evaluate_style": false
 }
 ```
 
@@ -893,9 +920,14 @@ Evaluates mega summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 **Optional Fields:**
 - `drop_fallbacks` (boolean): Exclude fallback judges from aggregation (default: true)
+- `evaluate_tone` (boolean): Evaluate tone metric (5th metric, independent evaluation) (default: false)
+- `evaluate_style` (boolean): Evaluate style metric (6th metric, independent evaluation) (default: false)
 - `cluster_article_ids` (object): Map cluster_id -> article_ids (e.g., `{"cluster_1": ["article_1", "article_2"]}`)
 
-**Note:** Always uses all 3 judges (qwen, mistral, gemma) automatically. Scores are aggregated across successful judges.
+**Note:** 
+- Always uses all 3 judges (qwen, mistral, gemma) automatically. Scores are aggregated across successful judges.
+- Optional metrics (tone, style) are evaluated independently and do not affect the standard 4 metrics.
+- When `evaluate_tone=true` or `evaluate_style=true`, additional judge calls are made for those metrics separately.
 
 ### Response (Minimal)
 
@@ -949,16 +981,22 @@ Evaluates mega summaries using LLM judges. Returns 4 metrics on a 1-5 scale.
 
 **Response Fields:**
 - `request_id` (string): Echo of request ID
-- `status` (string): "success" | "partial" | "fallback"
-- `num_judges_used` (int): Number of judges used in aggregation (0-3, always attempts 3)
+- `status` (string): "success" | "partial" | "fallback" (status for standard 4 metrics)
+- `num_judges_used` (int): Number of judges used in aggregation for standard metrics (0-3, always attempts 3)
 - `scores` (object): Averaged scores (float, 1-5 scale) - always present (aggregated or fallback 3.0)
   - `coherence` (float): Logical flow and structure across clusters
   - `consistency` (float): Factual consistency with cluster summaries
   - `relevance` (float): Relevance to cluster summaries
   - `fluency` (float): Language quality and readability
+- `tone_score` (float, optional): Tone score (1-5 scale) - only present if `evaluate_tone=true`
+- `style_score` (float, optional): Style score (1-5 scale) - only present if `evaluate_style=true`
+- `tone_status` (string, optional): Status for tone evaluation ("success" | "partial" | "fallback") - only present if `evaluate_tone=true`
+- `style_status` (string, optional): Status for style evaluation ("success" | "partial" | "fallback") - only present if `evaluate_style=true`
+- `tone_num_judges_used` (int, optional): Number of judges used for tone aggregation (0-3) - only present if `evaluate_tone=true`
+- `style_num_judges_used` (int, optional): Number of judges used for style aggregation (0-3) - only present if `evaluate_style=true`
 - `individual_results` (array): Per-judge results (always present, 3 judges)
-  - Each item contains: `model`, `status` ("success" | "repaired" | "fallback"), `scores`, `error`
-- `error_reasons` (array, optional): List of error messages from failed judges (format: `["model: error"]`)
+  - Each item contains: `model`, `status` ("success" | "repaired" | "fallback"), `scores`, `tone_score` (optional), `style_score` (optional), `error`
+- `error_reasons` (array, optional): List of error messages from failed judges (format: `["model: error"]` or `["tone-model: error"]` or `["style-model: error"]`)
 - `cluster_article_ids` (object, optional): Map cluster_id -> article_ids if provided
 - `processed_at` (string): ISO timestamp
 
@@ -1118,6 +1156,31 @@ Translates mega summaries and their constituent cluster summaries from English t
 - **2**: Poor language quality
 - **1**: Very poor, unreadable
 
+### Tone (1-5) - Optional 5th Metric
+- **5**: Perfect tone for the content type, highly appropriate and consistent
+- **4**: Good tone with minor inconsistencies
+- **3**: Acceptable tone but some issues with appropriateness or consistency
+- **2**: Poor tone, inappropriate or inconsistent
+- **1**: Very poor tone, highly inappropriate or inconsistent
+
+**Evaluation Criteria:**
+- Neutral/Objective: Balanced, factual, no evaluative language, no editorial emphasis
+- Institutional: Formal, impersonal, cautious wording, avoids ideological framing, avoids marketing language, no slang, no humor, no emotionally loaded phrasing
+- Appropriate for content: The tone should match the nature of the source material and intended audience
+
+### Style (1-5) - Optional 6th Metric
+- **5**: Perfect style for the content type, highly appropriate and consistent
+- **4**: Good style with minor inconsistencies
+- **3**: Acceptable style but some issues with appropriateness or consistency
+- **2**: Poor style, inappropriate or inconsistent
+- **1**: Very poor style, highly inappropriate or inconsistent
+
+**Evaluation Criteria:**
+- Journalistic: Clear, factual, inverted pyramid structure, objective reporting
+- Academic: Careful wording, hedged claims, formal structure
+- Executive: High-level, decision-focused, concise, strategic perspective
+- Appropriate for content: The style should match the nature of the source material and intended audience
+
 ### Judge Models
 - **qwen** Qwen model
 - **mistral**: Mistral model
@@ -1129,6 +1192,9 @@ Translates mega summaries and their constituent cluster summaries from English t
 - Always uses all 3 judges automatically: qwen, mistral, gemma
 - Scores are averaged across successful judges
 - Each judge returns individual status: `success`, `repaired`, or `fallback`
+- Standard 4 metrics (coherence, consistency, relevance, fluency) are always evaluated
+- Optional metrics (tone, style) are evaluated independently when requested via `evaluate_tone` or `evaluate_style` flags
+- Optional metrics use separate judge calls and do not affect standard metric evaluation
 
 **Fallback Handling:**
 - If `drop_fallbacks=true` (default): Judges with `status="fallback"` are excluded from aggregation

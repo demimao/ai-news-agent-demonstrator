@@ -56,7 +56,6 @@ WRITING_STYLES = {
     "journalistic": "journalistic style, clear and factual, inverted pyramid",
     "academic": "academic style, careful wording, hedged claims",
     "executive": "executive briefing style, high-level and decision-focused",
-    "linkedin": "LinkedIn-style writing, professional, engaging, and concise",
 }
 
 
@@ -182,18 +181,6 @@ def _normalize_request(
     # Rules derived from slides
     # Any writing style + neutral: always allowed (no adjustment)
 
-    # Any writing style + institutional: allowed, but softened for conversational outputs
-    # Here: linkedin is the most "conversational/engaging" among the implemented styles.
-    if tone == "institutional" and style == "linkedin":
-        warnings.append(
-            "Institutional tone with an engaging style may conflict. "
-            "Tone will be softened to keep readability."
-        )
-        tone_adjustment = (
-            "Soften the institutional tone to keep readability. "
-            "Prefer neutral wording when institutional phrasing would sound forced."
-        )
-
     # Bullet points + institutional: slightly reduce formality
     if tone == "institutional" and fmt == "bullet_points":
         warnings.append(
@@ -204,15 +191,6 @@ def _normalize_request(
             tone_adjustment = "Slightly reduce formality. Keep bullets concise and clear."
         else:
             tone_adjustment += " Also slightly reduce formality for bullet points."
-
-    # Conflicts (clarity vs tone): fall back to neutral
-    # Conservative heuristic: institutional + linkedin + bullet_points is most likely to reduce clarity.
-    if tone == "institutional" and style == "linkedin" and fmt == "bullet_points":
-        warnings.append(
-            "Requested combination may reduce clarity. Falling back to neutral tone."
-        )
-        tone = "neutral"
-        tone_adjustment = "None."
 
     return tone, style, fmt, tone_adjustment, warnings
 
@@ -286,7 +264,7 @@ def rewrite_summary(
     editorial_tone : str
         One of: neutral, institutional.
     writing_style : str
-        One of: journalistic, academic, executive, linkedin.
+        One of: journalistic, academic, executive.
     output_format : str
         One of: paragraph, bullet_points, tldr, sections.
     language : str
