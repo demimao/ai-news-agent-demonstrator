@@ -1,6 +1,8 @@
 # Ollama News Clustering Pipeline - Optimization Report
 
-**Hardware:** 4 CPU cores, 15.6 GB RAM  / (12 CPU cores, 24GB RAM, 16 core GPU)
+**Hardware:** 4 CPU cores, 15.6 GB RAM  / (12 CPU cores, 24GB RAM, 16 core GPU*)
+
+*Since the device is Apple silicon processor based, only cpu development used.
 
 ---
 
@@ -8,7 +10,21 @@
 
 Initial processing of 30 articles took **~3.5 hours** with 3 timeouts. After optimization, this was reduced to **~27 minutes** with zero timeouts — a **7.8x speedup**. However, production runs revealed instability under concurrent load, with timeouts reappearing intermittently. 
 
-**Note:** GPU deployment shows significantly better performance and stability compared to CPU-only deployment.
+**Note:** 12 CPU deployment shows significantly better performance and stability compared to 4 CPU deployment.
+
+---
+## Pipeline Flow
+
+Translation - Individual Summarisation - Clustering
+
+
+| Pipeline | Complexity Calculation | Notes |
+|--------|---------------|-------------|
+| **Translation** | O(N × (1 + C) × L × B) | Chunk, Lenght of the translation, Beams |
+| **Summarisation** | O(N × W × L) | N article count, L output tokens per generation (169), Word count in the input prompt  |
+
+---
+
 
 ## Optimizations on the LLM-pipeline
 
@@ -121,9 +137,10 @@ The pipeline was optimized to handle large-scale article processing efficiently 
 
 1. **llm-pipeline** creates clusters and embeddings  
 2. **n8n** receives clusters + embeddings
-3. **n8n** uses OpenSearch k-NN search to find relevant cluster centroids
-4. **n8n** matches articles to clusters (cosine similarity)
-5. **n8n** updates matched cluster centroids (weighted average)
+3. **n8n** uses OpenSearch k-NN search to find relevant cluster centroids and matches
+4. **n8n** updates matched cluster centroids (weighted average)
+
+See: [M3 Incremental Clustering (KNN)](https://gitlab.fokus.fraunhofer.de/dana/cswspws25/-/blob/n8n-pipeline/workflows/docs/M3_Incremental_Clustering_KNN.md)
 
 **Performance Impact:** Faster matching of articles to clusters
 
@@ -152,6 +169,7 @@ The pipeline was optimized to handle large-scale article processing efficiently 
 - **Better Reliability:** Fewer failed requests
 
 ---
+## Pipeline Flow
 
 ### 4.3 Progress Logging
 
@@ -244,7 +262,7 @@ However, due to system limits (3 CPU) this didn't introduce significant speed to
 
 ## Results
 
-### Performance Comparison - CPU
+### Performance Comparison - 4 CPU
 
 | Metric | Before | After | Improvement |
 |--------|--------|-------|-------------|
@@ -252,7 +270,7 @@ However, due to system limits (3 CPU) this didn't introduce significant speed to
 | **Per Article** | ~7 min | ~54 sec | **7.8x faster** |
 | **Timeouts** | 3/30 (10%) | 0/30 (0%) | **100% resolved** |
 
-# Detailed CPU Test Runs
+# Detailed 4 CPU Test Runs
 
 | Run | Articles | Translation | Summarization | Clustering | Total | Timeouts | Notes |
 |-----|----------|-------------|---------------|------------|-------|----------|-------|
@@ -282,9 +300,9 @@ However, due to system limits (3 CPU) this didn't introduce significant speed to
 
 **Root Cause:** Ollama has no internal timeout. When one generation hangs (rare token sequence, memory pressure, etc.), it occupies a slot indefinitely. Subsequent requests pile up and timeout after 600s, but the stuck generation continues running. However, introducing internal timeout would result in no result in CPU.
 
-### Performance Comparison - GPU
+### Performance Comparison - 12 CPU
 
-**Detailed GPU Test Runs**
+**Detailed 12 CPU Test Runs**
 
 | Run | Articles | Total Time | Per Article | Status |
 |-----|----------|------------|-------------|--------|
@@ -300,21 +318,21 @@ However, due to system limits (3 CPU) this didn't introduce significant speed to
 
 ## Performance Summary
 
-### CPU Deployment (4 cores, 15.6 GB RAM)
+### 4 CPU Deployment (4 cores, 15.6 GB RAM)
 - **Best Case:** 19 minutes, 0 timeouts
 - **Average:**  21.9 min (clean runs), 35.2 min (all runs)
 - **Per Article:** ~0.73 min/article (clean), ~1.17 min/article (all runs)
 - **Success Rate:** 74.6% (282 successful / 378 total articles)
 - **Stability:** Good in controlled tests, occasional issues under heavy concurrent load
 
-### GPU Deployment (12 CPU cores, 24GB RAM, 16 core GPU)
+### 12 CPU Deployment (12 CPU cores, 24GB RAM, 16 core GPU)
 - **Best Case:** 1.84 minutes
 - **Average:** 2.03 minutes per 30 articles  
 - **Per Article:** 4.1 seconds
 - **Success Rate:** 100% (zero timeouts)
 - **Stability:** No issues under concurrent load
 
-**Key Insight:** GPU provides both speed and stability improvements, making it the clear choice for production deployment.
+**Key Insight:** More CPU provides both speed and stability improvements, making it the clear choice for production deployment.
 
 ---
 
@@ -336,5 +354,5 @@ However, due to system limits (3 CPU) this didn't introduce significant speed to
 - CPU-bound operations in MarianMT
 - Not bottlenecked by beam search
 
-**Recommendation:** test on GPU
+**Recommendation:** test on GPU might change the result
 
