@@ -1,0 +1,35 @@
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.9.0
+    container_name: opensearch
+    environment:
+      - discovery.type=single-node
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+
+  dashboard:
+    build: ./dashboard
+    container_name: dashboard
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    volumes:
+      - ./dashboard:/app
+
+  api:
+    build: ./api
+    container_name: opensearch-python-api
+    working_dir: /app
+    volumes:
+      - ./api:/app
+    ports:
+      - "8002:8002"
+    depends_on:
+      - opensearch
+
+volumes:
+  opensearch-data:
