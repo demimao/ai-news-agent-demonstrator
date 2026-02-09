@@ -5,39 +5,26 @@
 name: llama3
 backend: ollama
 
-# Which variant to use by default:
 default_variant: dev_3b
 
 variants:
   dev_3b:
     model_name: llama3.2:3b
-    # 128K tokens context window (approx)
-    context_tokens: 131072
+    # 8K tokens context window
+    context_tokens: 8192
 
-  prod_8b:
-    model_name: llama3.1:8b
-    # Same 128K context budget (adjust if your backend differs)
-    context_tokens: 131072
+  # prod_8b:
+  #   model_name: llama3.1:8b
+  #   # 8K tokens context window
+  #   context_tokens: 8192
 
 generation:
-  # temperature = 0.0 → fully deterministic output
   temperature: 0.0
-
-  # top_p = 1.0 → no nucleus sampling cutoff (with temp=0.0 ≈ greedy)
   top_p: 1.0
-
-  # top_k = 0 → backend default (usually "no explicit top-k restriction")
   top_k: 0
-
   seed: 42
 
-  # Dynamic length control used by summarizer_llama.py
   length_control:
-    # Words per cluster summary (cluster/category/mega all基于这个乘以 cluster 数)
     per_cluster_words: 150
-
-    # Soft cap for total words (for category / mega summaries)
     max_words: 1200
-
-    # Rough conversion from words → tokens
     tokens_per_word: 1.3
