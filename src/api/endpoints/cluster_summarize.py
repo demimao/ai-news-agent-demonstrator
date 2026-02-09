@@ -26,6 +26,9 @@ from pydantic import BaseModel
 import logging
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from typing import List, Optional, Dict, Union
+from pydantic import BaseModel, field_validator
+
 
 from api.schemas import Article
 from llm_engine.summarizer_llama import summarize_cluster_with_llama, summarize_articles_batch
@@ -37,9 +40,19 @@ router = APIRouter(tags=["clustering", "n8n"])
 
 
 class ClusterInput(BaseModel):
-    """Minimal cluster input."""
-    cluster_id: str
+    """Minimal cluster input.
+
+    cluster_id can be:
+    - int: local cluster index from /cluster_create (0,1,2,...)
+    - str: OpenSearch UUID / external cluster identifier
+    """
+    cluster_id: Union[str, int]
     article_ids: List[str]
+
+    @field_validator("cluster_id")
+    @classmethod
+    def coerce_cluster_id_to_str(cls, v):
+        return str(v)
 
 
 class ClusterSummaryOutput(BaseModel):
