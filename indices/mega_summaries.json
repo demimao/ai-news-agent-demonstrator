@@ -25,7 +25,9 @@
         },
         "request_id" : {
           "type" : "keyword"
-        }
+        },
+        "category_name": {
+        "type": "keyword"
       }
     }
   }
