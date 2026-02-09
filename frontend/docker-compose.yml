@@ -13,6 +13,7 @@ services:
     environment:
       - OPENSEARCH_USER=admin
       - OPENSEARCH_PASS=admin
+      - N8N_WEBHOOK_URL=http://host.docker.internal:5678/webhook/cluster-summary
     networks:
       - opensearch_internal_net
       - n8n-network

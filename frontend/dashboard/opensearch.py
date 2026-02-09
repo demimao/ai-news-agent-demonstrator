@@ -4,7 +4,7 @@ import sys
 from requests.auth import HTTPBasicAuth
 from config import OPENSEARCH_URLS, OPENSEARCH_USER, OPENSEARCH_PASS
 
-@st.cache_data(ttl=300)  # Cache for 5 minutes
+@st.cache_data(ttl=300)
 def fetch_categories_from_opensearch():
     """Fetch unique categories from clusters index"""
 
@@ -71,7 +71,6 @@ def fetch_subcategories_from_opensearch(category, opensearch_url):
         return []
     
     try:
-        # First get cluster_ids for this category from clusters index
         cluster_query = {
             "size": 1000,
             "query": {
@@ -98,7 +97,6 @@ def fetch_subcategories_from_opensearch(category, opensearch_url):
         if not cluster_ids:
             return []
         
-        # Now get topic_labels from cluster_summaries
         summary_query = {
             "size": 0,
             "query": {
@@ -153,7 +151,6 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
     try:
         print(f"[DEBUG] Fetching clusters for category='{category}', subcategory='{subcategory}', language={language}", file=sys.stderr)
         
-        # Step 1: Get clusters for this category from clusters index
         cluster_query = {
             "size": 1000,
             "query": {
@@ -196,7 +193,6 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
             print(f"[INFO] No clusters found for category: {category}", file=sys.stderr)
             return [], None
 
-        # Extract cluster info - convert cluster_id to string for matching
         cluster_info = {}
         all_cluster_ids_str = []
         
@@ -205,7 +201,6 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
             cluster_id = source.get("cluster_id")
             
             if cluster_id is not None:
-                # Convert to string for matching with cluster_summaries
                 cluster_id_str = str(cluster_id)
                 cluster_info[cluster_id_str] = {
                     "article_ids": source.get("article_ids", []),
@@ -218,7 +213,6 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
         print(f"[DEBUG] Found {len(all_cluster_ids_str)} clusters for category '{category}'", file=sys.stderr)
         print(f"[DEBUG] Sample cluster_ids (as strings): {all_cluster_ids_str[:5]}", file=sys.stderr)
 
-        # Step 2: Get ALL cluster summaries (we'll filter by cluster_id match)
         summary_query = {
             "size": 1000,
             "sort": [{"processed_at": {"order": "desc"}}]
@@ -248,16 +242,14 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
             matched_count = 0
             for hit in summary_hits:
                 source = hit.get("_source", {})
-                cluster_id = str(source.get("cluster_id", ""))  # Convert to string
+                cluster_id = str(source.get("cluster_id", ""))
                 request_id = source.get("request_id")
                 
-                # Only keep summaries that match our cluster_ids
                 if cluster_id in all_cluster_ids_str:
                     matched_count += 1
                     if request_id:
                         request_ids.add(request_id)
                     
-                    # Filter by subcategory (topic_label) if specified
                     topic_label = source.get("topic_label", "")
                     if subcategory and topic_label != subcategory:
                         continue
@@ -280,48 +272,51 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
 
         print(f"[DEBUG] Request IDs found: {request_ids}", file=sys.stderr)
 
-        # Step 3: Get mega summary for this category
         mega_summary_data = None
-        if request_ids:
-            mega_query = {
-                "size": 1,
-                "query": {
-                    "terms": {"request_id": list(request_ids)}
-                },
-                "sort": [{"processed_at": {"order": "desc"}}]
-            }
+        mega_query = {
+            "size": 1,
+            "query": {
+                "bool": {
+                    "must": [
+                        {"term": {"category_name": category}}
+                    ]
+                }
+            },
+            "sort": [{"processed_at": {"order": "desc"}}]
+        }
 
-            url = f"{opensearch_url}/mega_summaries/_search"
-            print(f"[DEBUG] Querying mega_summaries index", file=sys.stderr)
-            
-            response = requests.post(
-                url,
-                json=mega_query,
-                auth=HTTPBasicAuth(OPENSEARCH_USER, OPENSEARCH_PASS),
-                verify=False,
-                timeout=5
-            )
+        url = f"{opensearch_url}/mega_summaries/_search"
+        print(f"[DEBUG] Querying mega_summaries index for category: {category}", file=sys.stderr)
+        
+        response = requests.post(
+            url,
+            json=mega_query,
+            auth=HTTPBasicAuth(OPENSEARCH_USER, OPENSEARCH_PASS),
+            verify=False,
+            timeout=5
+        )
 
-            print(f"[DEBUG] Mega summaries response status: {response.status_code}", file=sys.stderr)
+        print(f"[DEBUG] Mega summaries response status: {response.status_code}", file=sys.stderr)
 
-            if response.status_code == 200:
-                mega_data = response.json()
-                hits = mega_data.get("hits", {}).get("hits", [])
-                if hits:
-                    source = hits[0].get("_source", {})
-                    mega_summary_data = {
-                        "original": source.get("mega_summary"),
-                        "translated": source.get("mega_summary_translated"),
-                        "translated_language": source.get("mega_summary_translated_language")
-                    }
-                    print(f"[DEBUG] Found mega summary", file=sys.stderr)
+        if response.status_code == 200:
+            mega_data = response.json()
+            hits = mega_data.get("hits", {}).get("hits", [])
+            if hits:
+                source = hits[0].get("_source", {})
+                mega_summary_data = {
+                    "original": source.get("mega_summary"),
+                    "translated": source.get("mega_summary_translated"),
+                    "translated_language": source.get("mega_summary_translated_language"),
+                    "request_id": source.get("request_id")
+                }
+                print(f"[DEBUG] Found mega summary for category: {category}", file=sys.stderr)
+            else:
+                print(f"[DEBUG] No mega summary found for category: {category}", file=sys.stderr)
 
-        # Step 4: Fetch articles for each cluster
         all_article_ids = []
         for info in cluster_info.values():
             all_article_ids.extend(info.get("article_ids", []))
 
-        # Remove duplicates
         all_article_ids = list(set(all_article_ids))
         print(f"[DEBUG] Total unique article IDs to fetch: {len(all_article_ids)}", file=sys.stderr)
 
@@ -365,26 +360,21 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
                             "published_at": source.get("published_at")
                         }
 
-        # Step 5: Build final cluster objects (only for clusters that have summaries OR articles)
         clusters = []
         for cluster_id_str, info in cluster_info.items():
             summary_data = summaries_by_cluster.get(cluster_id_str, {})
             
-            # Get articles for this cluster
             article_ids = info.get("article_ids", [])
             articles = [articles_by_id[aid] for aid in article_ids if aid in articles_by_id]
 
-            # Skip clusters with no summary AND no articles
             if not summary_data and not articles:
                 continue
             
-            # Apply subcategory filter if specified
             if subcategory:
                 topic_label = summary_data.get("topic_label", "")
                 if topic_label != subcategory:
                     continue
 
-            # Use topic_label from summary if available, otherwise from clusters
             topic_label = summary_data.get("topic_label") or info.get("topic_label", "")
 
             cluster = {
@@ -402,7 +392,6 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
             }
             clusters.append(cluster)
 
-        # Sort by processed_at
         clusters.sort(key=lambda x: x.get("processed_at", ""), reverse=True)
 
         print(f"[INFO] Returning {len(clusters)} clusters with {len(articles_by_id)} total articles", file=sys.stderr)

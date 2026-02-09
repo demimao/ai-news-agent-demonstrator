@@ -2,6 +2,7 @@ import os
 
 # CONFIGURATION
 N8N_WEBHOOK_URL = os.getenv("N8N_WEBHOOK_URL", "http://localhost:5678/webhook/cluster-summary")
+N8N_STYLE_WEBHOOK_URL = os.getenv("N8N_STYLE_WEBHOOK_URL", "http://localhost:5678/webhook/style")
 
 # OpenSearch configuration
 OPENSEARCH_URLS = [

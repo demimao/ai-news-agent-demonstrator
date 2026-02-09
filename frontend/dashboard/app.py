@@ -29,6 +29,7 @@ except ImportError:
     def fetch_categories_from_opensearch(): return [], None, []
     def fetch_subcategories_from_opensearch(c, u): return []
     def fetch_clusters_from_opensearch(c, s, u, language="en"): return [], None
+
 #Summary Translation
 def get_localized_field(original, translated, translated_language, selected_language):
     if translated and translated_language == selected_language:
@@ -277,47 +278,70 @@ with right_col:
     if validation_res["warning"]:
         st.warning(validation_res["warning"])
 
+    # Apply button - works for both Browse and Generate modes
     apply_clicked = st.button(translate("btn_apply", st.session_state.language), key="apply_prefs")
     if apply_clicked:
-        lang_code = "en" if st.session_state.language == "EN" else "de"
-        norm = validation_res["normalized_selection"]
+        # Check if there's any summary available (either browsed or generated)
+        current_summary = st.session_state.get('current_display_summary')
         
-        ws_payload = None if norm["writing_style"] == "Default" else norm["writing_style"]
-        of_payload = None if norm["output_format"] == "Default" else norm["output_format"]
-        et_payload = None if norm["editorial_tone"] == "Default" else norm["editorial_tone"]
+        if not current_summary:
+            st.warning("Please browse a category or generate a summary first before applying styles.")
+        else:
+            lang_code = "en" if st.session_state.language == "EN" else "de"
+            norm = validation_res["normalized_selection"]
+            
+            ws_payload = None if norm["writing_style"] == "Default" else norm["writing_style"]
+            of_payload = None if norm["output_format"] == "Default" else norm["output_format"]
+            et_payload = None if norm["editorial_tone"] == "Default" else norm["editorial_tone"]
 
-        payload = {
-            "action": "apply_preferences",
-            "language": lang_code,
-            "category": selected_category,
-            "subcategory": selected_subcategory,
-            "time_window": time_window,
-            "keywords": selected_keywords,
-            "size": size,
-            "style_version": style_version,
-            "sentiment_target": sentiment_target,
-            "writing_style": ws_payload,
-            "output_format": of_payload,
-            "editorial_tone": et_payload
-        }
+            # Send the existing summary to be restyled
+            payload = {
+                "action": "apply_style",
+                "summary": current_summary,
+                "request_id": st.session_state.get('current_request_id'),
+                "language": lang_code,
+                "writing_style": ws_payload,
+                "output_format": of_payload,
+                "editorial_tone": et_payload,
+                "original_filters": {
+                    "category": selected_category,
+                    "subcategory": selected_subcategory,
+                    "time_window": time_window,
+                    "keywords": selected_keywords
+                }
+            }
 
-        print(f"[DEBUG] Apply payload: {json.dumps(payload)}", file=sys.stderr)
-        try:
-            with st.spinner(translate("msg_processing", st.session_state.language)):
-                resp = requests.post(N8N_WEBHOOK_URL, json=payload, timeout=900)
+            print(f"[DEBUG] Apply style payload: {json.dumps(payload)}", file=sys.stderr)
+            
+            # Use style webhook endpoint
+            STYLE_WEBHOOK_URL = N8N_WEBHOOK_URL.replace('/webhook/cluster-summary', '/webhook/style')
+            print(f"[INFO] Sending to style webhook: {STYLE_WEBHOOK_URL}", file=sys.stderr)
+            
+            try:
+                with st.spinner(translate("msg_processing", st.session_state.language)):
+                    resp = requests.post(STYLE_WEBHOOK_URL, json=payload, timeout=900)
 
-            if getattr(resp, "status_code", None) == 200:
-                st.success(translate("msg_apply_sent", st.session_state.language))
-            else:
-                st.error(f"{translate('err_apply', st.session_state.language)}: {getattr(resp, 'status_code', 'no-status')}")
-        except requests.exceptions.Timeout:
-            st.error(translate("err_timeout", st.session_state.language))
-        except requests.exceptions.ConnectionError:
-            st.error(translate("err_connect", st.session_state.language))
-        except Exception as e:
-            st.error(translate("err_unexpected", st.session_state.language).format(e))
+                if resp.status_code == 200:
+                    styled_data = resp.json()
+                    styled_summary = styled_data.get("styled_summary", "")
+                    
+                    if styled_summary:
+                        # Update the displayed summary with the styled version
+                        st.session_state.current_display_summary = styled_summary
+                        st.success(translate("msg_apply_sent", st.session_state.language))
+                        st.rerun()  # Refresh to show the styled summary
+                    else:
+                        st.error("No styled summary returned from server")
+                else:
+                    st.error(f"{translate('err_apply', st.session_state.language)}: {resp.status_code}")
+            except requests.exceptions.Timeout:
+                st.error(translate("err_timeout", st.session_state.language))
+            except requests.exceptions.ConnectionError:
+                st.error(translate("err_connect", st.session_state.language))
+            except Exception as e:
+                st.error(translate("err_unexpected", st.session_state.language).format(e))
 
-# Browse Mode
+# Browse Mode (showing existing clusters and mega summary)
 if opensearch_url and not run_btn:
     st.markdown("---")
     display_cat = translate(selected_category, st.session_state.language, fallback=selected_category)
@@ -334,7 +358,7 @@ if opensearch_url and not run_btn:
             .format(len(clusters))
         )
 
-        # --- Mega Summary (sprachabhängig, korrekt) ---
+        # --- Mega Summary (category-level overview) ---
         if mega_summary_data:
             mega_text = get_localized_field(
                 original=mega_summary_data.get("original"),
@@ -344,6 +368,11 @@ if opensearch_url and not run_btn:
             )
 
             if mega_text:
+                # Store mega summary for Apply button
+                st.session_state.current_display_summary = mega_text
+                st.session_state.current_request_id = mega_summary_data.get("request_id", "browse_mode")
+                st.session_state.summary_source = "browse"
+                
                 with st.expander(
                     translate("lbl_mega_summary", st.session_state.language),
                     expanded=True
@@ -351,11 +380,13 @@ if opensearch_url and not run_btn:
                     st.markdown(
                         f"**{translate('lbl_global_overview', st.session_state.language)}**"
                     )
-                    st.markdown(mega_text)
+                    # Display the current summary (either original or styled)
+                    st.markdown(st.session_state.current_display_summary)
                     st.caption(f"Based on {len(clusters)} clusters")
 
         st.markdown("---")
 
+        # --- Individual Clusters ---
         clusters_by_request = {}
         for cluster in clusters:
             request_id = cluster.get("request_id", "unknown")
@@ -415,8 +446,10 @@ if opensearch_url and not run_btn:
                 st.markdown("---")
     else:
         st.warning(translate("warn_no_clusters", st.session_state.language))
+        # Clear summary if no clusters
+        st.session_state.current_display_summary = None
 
-# Generate Mode
+# Generate Mode (creating new summary via webhook)
 if run_btn:
     display_cat = translate(selected_category, st.session_state.language, fallback=selected_category)
     print(f"[INFO] User requested summary for category: '{selected_category}'", file=sys.stderr)
@@ -474,6 +507,12 @@ if run_btn:
                 st.warning(f"{data.get('message', 'No articles found matching your filters')}")
             else:
                 summary_text = data.get("final_summary", data.get("summary", ""))
+                
+                # STORE IN SESSION STATE for Apply button
+                st.session_state.current_display_summary = summary_text
+                st.session_state.current_request_id = data.get("request_id")
+                st.session_state.summary_source = "generated"
+                
                 st.success(translate("msg_success", st.session_state.language))
 
                 col1, col2, col3 = st.columns(3)
@@ -482,7 +521,8 @@ if run_btn:
                 with col3: st.metric(translate("metric_category", st.session_state.language), translate(selected_category, st.session_state.language, fallback=selected_category))
 
                 st.markdown(translate("header_summary", st.session_state.language))
-                st.markdown(summary_text)
+                # Display the current summary (either original or styled)
+                st.markdown(st.session_state.current_display_summary)
 
                 all_clusters = data.get("all_clusters", [])
                 if all_clusters:
