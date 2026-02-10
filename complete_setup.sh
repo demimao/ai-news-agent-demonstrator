@@ -279,6 +279,109 @@ EOF
 }
 
 # =============================================================================
+# CREATE RESTORE INDICES SCRIPT
+# =============================================================================
+
+create_restore_indices_script() {
+    local opensearch_scripts_dir="$DIR_OPENSEARCH/scripts"
+    
+    if [ ! -d "$opensearch_scripts_dir" ]; then
+        mkdir -p "$opensearch_scripts_dir"
+    fi
+    
+    print_step "Creating restore_indices.sh script..."
+    
+    cat > "$opensearch_scripts_dir/restore_indices.sh" << 'EOF'
+#!/bin/bash
+
+set -e
+
+OPENSEARCH_URL="https://localhost:9200"
+OPENSEARCH_USER="admin"
+OPENSEARCH_PASS="admin"
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Indices directory is one level up from scripts, then into indices
+INDICES_DIR="$SCRIPT_DIR/../indices"
+
+echo "Waiting for OpenSearch..."
+
+# Wait for OpenSearch
+while ! curl -k -s -u ${OPENSEARCH_USER}:${OPENSEARCH_PASS} ${OPENSEARCH_URL} >/dev/null 2>&1; do
+    sleep 2
+done
+
+echo "OpenSearch is up."
+echo ""
+
+# Check if indices directory exists
+if [ ! -d "$INDICES_DIR" ]; then
+    echo "Error: Indices directory not found: $INDICES_DIR"
+    echo "Expected path: $INDICES_DIR"
+    exit 1
+fi
+
+echo "Using indices directory: $INDICES_DIR"
+echo ""
+
+# Process each JSON file
+for json_file in "$INDICES_DIR"/*.json; do
+    if [ -f "$json_file" ]; then
+        # Extract index name from filename (without .json extension)
+        index_name=$(basename "$json_file" .json)
+        
+        echo "Creating index: $index_name"
+        
+        # Extract just the inner content (remove the wrapper with index name)
+        # The files have format: { "index_name": { "mappings": ... } }
+        # We need to extract just: { "mappings": ... }
+        index_def=$(cat "$json_file" | python3 -c "import sys, json; data=json.load(sys.stdin); print(json.dumps(list(data.values())[0]))" 2>/dev/null)
+        
+        if [ -z "$index_def" ]; then
+            # If python extraction fails, try jq
+            index_def=$(cat "$json_file" | jq -c '.[]' 2>/dev/null)
+        fi
+        
+        if [ -z "$index_def" ]; then
+            echo "  ✗ Could not extract index definition"
+            continue
+        fi
+        
+        response=$(curl -k -s -w "\n%{http_code}" -u ${OPENSEARCH_USER}:${OPENSEARCH_PASS} \
+            -X PUT "${OPENSEARCH_URL}/${index_name}" \
+            -H "Content-Type: application/json" \
+            -d "$index_def")
+        
+        http_code=$(echo "$response" | tail -n1)
+        
+        if [ "$http_code" = "200" ] || [ "$http_code" = "201" ]; then
+            echo "  ✓ Created successfully"
+        elif [ "$http_code" = "400" ]; then
+            if echo "$response" | grep -q "resource_already_exists_exception"; then
+                echo "  ⚠ Already exists"
+            else
+                echo "  ✗ Error creating index"
+            fi
+        else
+            echo "  ✗ HTTP $http_code"
+        fi
+        
+        echo ""
+    fi
+done
+
+echo "All indices processed."
+echo ""
+echo "Current indices:"
+curl -k -s -u ${OPENSEARCH_USER}:${OPENSEARCH_PASS} "${OPENSEARCH_URL}/_cat/indices?v" | grep -v "^\."
+EOF
+
+    chmod +x "$opensearch_scripts_dir/restore_indices.sh"
+    print_success "restore_indices.sh created"
+}
+
+# =============================================================================
 # UPDATE EXISTING REPOSITORY
 # =============================================================================
 
@@ -461,6 +564,10 @@ setup_repositories() {
                 
                 # Create config files
                 create_config_files
+                
+                # Create restore indices script
+                create_restore_indices_script
+                
                 return 0
                 ;;
             3)
@@ -468,6 +575,10 @@ setup_repositories() {
                 echo ""
                 # Still create config files
                 create_config_files
+                
+                # Create restore indices script
+                create_restore_indices_script
+                
                 return 0
                 ;;
             4)
@@ -507,6 +618,9 @@ setup_repositories() {
     
     # Create config files after cloning
     create_config_files
+    
+    # Create restore indices script
+    create_restore_indices_script
     
     # Show directory structure
     print_info "Directory structure:"
@@ -549,12 +663,43 @@ setup_networks() {
 # OPENSEARCH SETUP
 # =============================================================================
 
+# =============================================================================
+# OPENSEARCH SETUP
+# =============================================================================
+
 setup_opensearch() {
     print_section "SETTING UP OPENSEARCH"
     
     # Check if already running
     if docker ps | grep -q "$OPENSEARCH_CONTAINER"; then
         print_success "OpenSearch is already running"
+        
+        # Check if indices exist, if not create them
+        print_step "Checking for OpenSearch indices..."
+        if curl -k -s -u admin:admin https://localhost:$OPENSEARCH_PORT/_cat/indices 2>/dev/null | grep -q "articles\|clusters"; then
+            print_success "OpenSearch indices already exist"
+        else
+            print_warning "Indices not found, running restoration script..."
+            cd "$DIR_OPENSEARCH"
+            if [ -d "scripts" ]; then
+                cd scripts
+                if [ -f "restore_indices.sh" ]; then
+                    print_step "Running restore_indices.sh..."
+                    chmod +x restore_indices.sh
+                    bash restore_indices.sh || print_warning "Index restoration had issues"
+                elif [ -f "restore_indices.cmd" ]; then
+                    print_step "Running restore_indices.cmd..."
+                    bash restore_indices.cmd 2>/dev/null || sh restore_indices.cmd 2>/dev/null || print_warning "Could not run script automatically"
+                else
+                    print_warning "No restore script found in scripts/"
+                fi
+                cd "$BASE_DIR"
+            else
+                print_warning "No scripts/ directory found"
+            fi
+        fi
+        
+        echo ""
         print_info "Access points:"
         echo "  • OpenSearch: https://localhost:$OPENSEARCH_PORT"
         echo "  • Dashboards: http://localhost:$OPENSEARCH_DASHBOARD_PORT"
@@ -623,6 +768,32 @@ setup_opensearch() {
     fi
     
     echo ""
+    
+    # NEW: Create indices after OpenSearch is ready
+    print_step "Setting up OpenSearch indices..."
+    if [ -d "scripts" ]; then
+        cd scripts
+        if [ -f "restore_indices.sh" ]; then
+            print_info "Running restore_indices.sh..."
+            chmod +x restore_indices.sh
+            bash restore_indices.sh || print_warning "Index restoration had issues"
+        elif [ -f "restore_indices.cmd" ]; then
+            print_info "Running restore_indices.cmd..."
+            bash restore_indices.cmd 2>/dev/null || sh restore_indices.cmd 2>/dev/null || print_warning "Could not run script automatically"
+        else
+            print_warning "No index restoration script found in scripts/"
+            print_info "You may need to manually create indices"
+        fi
+        cd "$DIR_OPENSEARCH"
+    else
+        print_warning "No scripts/ directory found"
+    fi
+    
+    echo ""
+    print_info "Verifying indices..."
+    curl -k -s -u admin:admin https://localhost:$OPENSEARCH_PORT/_cat/indices?v 2>/dev/null | grep -v "^\." || print_warning "Could not retrieve indices"
+    echo ""
+    
     print_info "Access points:"
     echo "  • OpenSearch: https://localhost:$OPENSEARCH_PORT"
     echo "  • Dashboards: http://localhost:$OPENSEARCH_DASHBOARD_PORT"
