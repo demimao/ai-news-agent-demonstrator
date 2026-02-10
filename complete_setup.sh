@@ -1,0 +1,963 @@
+#!/bin/bash
+
+# SWP News Summary - Master Setup Script (Fixed)
+# Compatible with bash 3.x and above
+
+set -e
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+BLUE='\033[0;34m'
+BOLD='\033[1m'
+NC='\033[0m'
+
+# =============================================================================
+# CONFIGURATION
+# =============================================================================
+
+REPO_URL="https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git"
+BASE_DIR="$HOME/SWP-News-Summary"
+
+# Branch configuration
+BRANCH_OPENSEARCH="Opensearch"
+BRANCH_N8N="n8n-pipeline"
+BRANCH_CRAWLER="WebCrawlerMain"
+BRANCH_LLM="m3-final"
+BRANCH_DASHBOARD="frontend/dashboard-ui"
+
+# Directory configuration
+DIR_OPENSEARCH="$BASE_DIR/opensearch"
+DIR_N8N="$BASE_DIR/n8n"
+DIR_CRAWLER="$BASE_DIR/cswspws25-WebCrawlerMain"
+DIR_LLM="$BASE_DIR/cswspws25-m3-final"
+DIR_DASHBOARD="$BASE_DIR/frontend"
+
+# Setup script locations (ALL in n8n/docker/)
+SETUP_N8N="$DIR_N8N/docker/n8n/setup_n8n.sh"
+SETUP_LLM="$DIR_N8N/docker/llm-service/setup-llm-service.sh"
+SETUP_CRAWLER="$DIR_N8N/docker/crawler/setup-crawler-service.sh"
+SETUP_DASHBOARD="$DIR_N8N/docker/streamlit-frontend/setup-frontend-service.sh"
+
+# Docker networks
+OPENSEARCH_NETWORK="opensearch_internal_net"
+N8N_NETWORK="n8n-network"
+
+# Container names
+OPENSEARCH_CONTAINER="opensearch"
+OPENSEARCH_DASHBOARD_CONTAINER="opensearch-dashboards"
+OPENSEARCH_API_CONTAINER="opensearch-python-api"
+N8N_CONTAINER="n8n"
+OLLAMA_CONTAINER="ollama"
+LLM_CONTAINER="llm-service"
+CRAWLER_CONTAINER="crawler-api"
+DASHBOARD_CONTAINER="dashboard"
+
+# Ports
+OPENSEARCH_PORT="9200"
+OPENSEARCH_DASHBOARD_PORT="5601"
+OPENSEARCH_API_PORT="8002"
+N8N_PORT="5678"
+OLLAMA_PORT="11434"
+LLM_PORT="8001"
+CRAWLER_PORT="8003"
+DASHBOARD_PORT="8501"
+
+# Other settings
+TIMEZONE="Europe/Berlin"
+OLLAMA_MODEL="llama3:latest"
+OLLAMA_NUM_PARALLEL="2"
+OLLAMA_CONTEXT_LENGTH="8192"
+
+# =============================================================================
+# HELPER FUNCTIONS
+# =============================================================================
+
+print_header() {
+    clear
+    echo ""
+    echo "╔══════════════════════════════════════════════════════════════╗"
+    echo "║                                                              ║"
+    echo "║       SWP NEWS SUMMARY - COMPLETE SYSTEM SETUP               ║"
+    echo "║                                                              ║"
+    echo "╚══════════════════════════════════════════════════════════════╝"
+    echo ""
+    echo -e "${CYAN}Repository:${NC} ${REPO_URL}"
+    echo -e "${CYAN}Base Directory:${NC} ${BASE_DIR}"
+    echo ""
+}
+
+print_section() {
+    echo ""
+    echo -e "${BOLD}${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${BOLD}${CYAN}  $1${NC}"
+    echo -e "${BOLD}${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+}
+
+print_step() {
+    echo -e "${BLUE}▶${NC} $1"
+}
+
+print_success() {
+    echo -e "${GREEN}✓${NC} $1"
+}
+
+print_warning() {
+    echo -e "${YELLOW}⚠${NC} $1"
+}
+
+print_error() {
+    echo -e "${RED}✗${NC} $1"
+}
+
+print_info() {
+    echo -e "${CYAN}ℹ${NC} $1"
+}
+
+# =============================================================================
+# PREREQUISITE CHECKS
+# =============================================================================
+
+check_prerequisites() {
+    print_section "CHECKING PREREQUISITES"
+    
+    local all_good=true
+    
+    # Check bash version
+    print_step "Checking bash version..."
+    bash_version=$(bash --version | head -n1 | grep -oE '[0-9]+\.[0-9]+' | head -n1)
+    print_success "Bash version: $bash_version"
+    
+    # Check Docker
+    print_step "Checking Docker..."
+    if ! command -v docker &> /dev/null; then
+        print_error "Docker is not installed"
+        echo "       Install from: https://docs.docker.com/get-docker/"
+        all_good=false
+    else
+        docker_version=$(docker --version | cut -d' ' -f3 | tr -d ',')
+        print_success "Docker installed ($docker_version)"
+    fi
+    
+    # Check Docker daemon
+    if command -v docker &> /dev/null; then
+        print_step "Checking Docker daemon..."
+        if ! docker info &> /dev/null; then
+            print_error "Docker daemon is not running"
+            echo "       Please start Docker Desktop or Docker service"
+            all_good=false
+        else
+            print_success "Docker daemon is running"
+        fi
+    fi
+    
+    # Check Docker Compose
+    print_step "Checking Docker Compose..."
+    if command -v docker-compose &> /dev/null; then
+        compose_version=$(docker-compose --version | cut -d' ' -f3 | tr -d ',')
+        print_success "Docker Compose installed ($compose_version)"
+    elif docker compose version &> /dev/null 2>&1; then
+        print_success "Docker Compose (plugin) installed"
+    else
+        print_error "Docker Compose is not installed"
+        echo "       Required for OpenSearch and Dashboard setup"
+        all_good=false
+    fi
+    
+    # Check Git
+    print_step "Checking Git..."
+    if ! command -v git &> /dev/null; then
+        print_error "Git is not installed"
+        all_good=false
+    else
+        git_version=$(git --version | cut -d' ' -f3)
+        print_success "Git installed ($git_version)"
+    fi
+    
+    echo ""
+    
+    if [ "$all_good" = false ]; then
+        print_error "Prerequisites check failed. Please install missing components."
+        exit 1
+    fi
+    
+    print_success "All prerequisites satisfied!"
+    echo ""
+}
+
+# =============================================================================
+# CONFIG FILE GENERATION
+# =============================================================================
+
+create_config_files() {
+    print_section "CREATING CONFIGURATION FILES"
+    
+    # Create config.sh for LLM service
+    local llm_config_dir="$DIR_N8N/docker/llm-service"
+    
+    if [ ! -d "$llm_config_dir" ]; then
+        mkdir -p "$llm_config_dir"
+    fi
+    
+    print_step "Creating LLM config: $llm_config_dir/config.sh"
+    cat > "$llm_config_dir/config.sh" << 'EOF'
+#!/bin/bash
+
+# LLM Service Configuration
+
+# Base directory
+BASE_DIR="$HOME/SWP-News-Summary"
+
+# Paths
+LLM_PATH="${BASE_DIR}/cswspws25-m3-final"
+
+# Container names
+OLLAMA_CONTAINER="ollama"
+LLM_CONTAINER="llm-service"
+
+# Docker network
+DOCKER_NETWORK="n8n-network"
+
+# Ports
+OLLAMA_PORT="11434"
+LLM_PORT="8001"
+
+# Ollama settings
+OLLAMA_MODEL="llama3:latest"
+OLLAMA_NUM_PARALLEL="2"
+OLLAMA_CONTEXT_LENGTH="8192"
+OLLAMA_BASE_URL="http://${OLLAMA_CONTAINER}:${OLLAMA_PORT}"
+EOF
+    chmod +x "$llm_config_dir/config.sh"
+    print_success "LLM config created"
+    
+    # Create config_m2.sh for n8n
+    local n8n_config_dir="$DIR_N8N/docker/n8n"
+    
+    if [ ! -d "$n8n_config_dir" ]; then
+        mkdir -p "$n8n_config_dir"
+    fi
+    
+    print_step "Creating n8n config: $n8n_config_dir/config_m2.sh"
+    cat > "$n8n_config_dir/config_m2.sh" << 'EOF'
+#!/bin/bash
+
+# n8n Configuration
+
+# Base directory
+BASE_DIR="$HOME/SWP-News-Summary"
+
+# Paths
+CRAWLER_PATH="${BASE_DIR}/cswspws25-WebCrawlerMain"
+LLM_PATH="${BASE_DIR}/cswspws25-m3-final"
+DASH_PATH="${BASE_DIR}/frontend"
+
+# Container names
+N8N_CONTAINER="n8n"
+OLLAMA_CONTAINER="ollama"
+
+# Docker network
+DOCKER_NETWORK="n8n-network"
+
+# Ports
+N8N_PORT="5678"
+OLLAMA_PORT="11434"
+
+# Timezone
+TIMEZONE="Europe/Berlin"
+
+# Ollama settings
+OLLAMA_BASE_URL="http://${OLLAMA_CONTAINER}:${OLLAMA_PORT}"
+OLLAMA_MODEL="llama3:latest"
+EOF
+    chmod +x "$n8n_config_dir/config_m2.sh"
+    print_success "n8n config created"
+    
+    echo ""
+}
+
+# =============================================================================
+# UPDATE EXISTING REPOSITORY
+# =============================================================================
+
+update_repository() {
+    local service_name=$1
+    local service_dir=$2
+    local branch=$3
+    
+    print_section "UPDATING $service_name"
+    
+    if [ ! -d "$service_dir" ]; then
+        print_warning "Directory not found: $service_dir"
+        return 1
+    fi
+    
+    cd "$service_dir" || return 1
+    
+    # Check if it's a git repository
+    if [ ! -d ".git" ]; then
+        print_warning "Not a git repository: $service_dir"
+        print_info "Skipping update"
+        return 0
+    fi
+    
+    print_info "Repository: $service_dir"
+    
+    # Check for uncommitted changes
+    if ! git diff-index --quiet HEAD -- 2>/dev/null || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+        echo ""
+        print_warning "Git repository has local changes or untracked files"
+        echo ""
+        echo -e "${YELLOW}Options:${NC}"
+        echo -e "  ${CYAN}1)${NC} Discard all changes and pull latest (RECOMMENDED)"
+        echo -e "  ${CYAN}2)${NC} Stash changes and pull latest"
+        echo -e "  ${CYAN}3)${NC} Keep current files and skip git update"
+        echo -e "  ${CYAN}4)${NC} Exit and handle manually"
+        echo ""
+        read -p "Choose option [1-4]: " -n 1 -r
+        echo
+        
+        case $REPLY in
+            1)
+                print_step "Discarding all local changes..."
+                git reset --hard
+                git clean -fd
+                
+                local current_branch=$(git branch --show-current 2>/dev/null || git rev-parse --abbrev-ref HEAD)
+                if [ "$current_branch" != "$branch" ]; then
+                    print_step "Switching to $branch branch..."
+                    git fetch origin
+                    git checkout "$branch"
+                    git reset --hard origin/"$branch"
+                else
+                    print_step "Pulling latest changes..."
+                    git fetch origin
+                    git reset --hard origin/"$branch"
+                fi
+                print_success "Repository updated"
+                ;;
+            2)
+                print_step "Stashing local changes..."
+                git stash save "Auto-stash by setup script $(date)"
+                
+                local current_branch=$(git branch --show-current 2>/dev/null || git rev-parse --abbrev-ref HEAD)
+                if [ "$current_branch" != "$branch" ]; then
+                    print_step "Switching to $branch branch..."
+                    git fetch origin
+                    git checkout "$branch"
+                    git pull origin "$branch"
+                else
+                    print_step "Pulling latest changes..."
+                    git pull origin "$branch"
+                fi
+                print_success "Repository updated (changes stashed)"
+                print_info "To restore stashed changes: git stash pop"
+                ;;
+            3)
+                print_info "Using existing files without git update"
+                ;;
+            4)
+                print_info "Exiting. You can manually handle git changes with:"
+                echo "  cd $service_dir"
+                echo "  git stash  # or git reset --hard"
+                echo "  git checkout $branch"
+                echo "  git pull"
+                exit 0
+                ;;
+            *)
+                print_error "Invalid option"
+                exit 1
+                ;;
+        esac
+    else
+        # No local changes
+        print_step "No local changes detected"
+        echo ""
+        read -p "Pull latest changes from git? [Y/n]: " -n 1 -r
+        echo
+        
+        if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+            local current_branch=$(git branch --show-current 2>/dev/null || git rev-parse --abbrev-ref HEAD)
+            if [ "$current_branch" != "$branch" ]; then
+                print_step "Switching to $branch branch..."
+                git fetch origin
+                git checkout "$branch"
+                git pull origin "$branch"
+            else
+                print_step "Pulling latest changes..."
+                git pull origin "$branch"
+            fi
+            print_success "Repository updated"
+        else
+            print_info "Using existing directory without updates"
+        fi
+    fi
+    
+    echo ""
+    cd "$BASE_DIR"
+    return 0
+}
+
+# =============================================================================
+# REPOSITORY SETUP
+# =============================================================================
+
+clone_branch() {
+    local service=$1
+    local branch=$2
+    local target_dir=$3
+    
+    print_step "Cloning ${service} (branch: ${branch})..."
+    
+    if [ -d "$target_dir" ]; then
+        print_warning "Directory exists: ${target_dir}"
+        return 0
+    fi
+    
+    # Clone
+    if git clone --single-branch --branch "$branch" "$REPO_URL" "$target_dir" 2>&1 | tail -n 2; then
+        print_success "${service} cloned successfully"
+        return 0
+    else
+        print_error "Failed to clone ${service}"
+        return 1
+    fi
+}
+
+setup_repositories() {
+    print_section "STEP 1: REPOSITORY SETUP"
+    
+    # Check if base directory exists
+    if [ -d "$BASE_DIR" ]; then
+        print_warning "Base directory already exists: ${BASE_DIR}"
+        echo ""
+        echo -e "${YELLOW}Choose an option:${NC}"
+        echo -e "  ${CYAN}1)${NC} Delete and re-clone everything (fresh start)"
+        echo -e "  ${CYAN}2)${NC} Update existing repositories (pull latest)"
+        echo -e "  ${CYAN}3)${NC} Use existing without updates"
+        echo -e "  ${CYAN}4)${NC} Exit setup"
+        echo ""
+        read -p "Enter choice [1-4]: " choice
+        
+        case $choice in
+            1)
+                print_step "Removing existing directory..."
+                rm -rf "$BASE_DIR"
+                print_success "Directory removed"
+                # Will proceed to clone below
+                ;;
+            2)
+                print_info "Updating existing repositories..."
+                echo ""
+                
+                # Update each repository
+                update_repository "OpenSearch" "$DIR_OPENSEARCH" "$BRANCH_OPENSEARCH"
+                update_repository "n8n" "$DIR_N8N" "$BRANCH_N8N"
+                update_repository "Crawler" "$DIR_CRAWLER" "$BRANCH_CRAWLER"
+                update_repository "LLM" "$DIR_LLM" "$BRANCH_LLM"
+                update_repository "Dashboard" "$DIR_DASHBOARD" "$BRANCH_DASHBOARD"
+                
+                # Create config files
+                create_config_files
+                return 0
+                ;;
+            3)
+                print_info "Using existing directories without updates"
+                echo ""
+                # Still create config files
+                create_config_files
+                return 0
+                ;;
+            4)
+                print_info "Setup cancelled by user"
+                exit 0
+                ;;
+            *)
+                print_error "Invalid choice"
+                exit 1
+                ;;
+        esac
+    fi
+    
+    # Create base directory
+    mkdir -p "$BASE_DIR"
+    print_success "Created base directory: ${BASE_DIR}"
+    echo ""
+    
+    # Clone all branches
+    local failed=0
+    
+    clone_branch "opensearch" "$BRANCH_OPENSEARCH" "$DIR_OPENSEARCH" || failed=1
+    clone_branch "n8n" "$BRANCH_N8N" "$DIR_N8N" || failed=1
+    clone_branch "crawler" "$BRANCH_CRAWLER" "$DIR_CRAWLER" || failed=1
+    clone_branch "llm" "$BRANCH_LLM" "$DIR_LLM" || failed=1
+    clone_branch "dashboard" "$BRANCH_DASHBOARD" "$DIR_DASHBOARD" || failed=1
+    
+    echo ""
+    
+    if [ $failed -eq 1 ]; then
+        print_error "Some repositories failed to clone"
+        exit 1
+    fi
+    
+    print_success "All branches cloned successfully!"
+    echo ""
+    
+    # Create config files after cloning
+    create_config_files
+    
+    # Show directory structure
+    print_info "Directory structure:"
+    echo ""
+    ls -la "$BASE_DIR"
+    echo ""
+}
+
+# =============================================================================
+# NETWORK SETUP
+# =============================================================================
+
+setup_networks() {
+    print_section "DOCKER NETWORK SETUP"
+    
+    # Create OpenSearch network
+    print_step "Creating network: ${OPENSEARCH_NETWORK}"
+    if docker network inspect "$OPENSEARCH_NETWORK" >/dev/null 2>&1; then
+        print_warning "Network already exists"
+    else
+        docker network create "$OPENSEARCH_NETWORK" >/dev/null
+        print_success "Network created"
+    fi
+    
+    # Create n8n network
+    print_step "Creating network: ${N8N_NETWORK}"
+    if docker network inspect "$N8N_NETWORK" >/dev/null 2>&1; then
+        print_warning "Network already exists"
+    else
+        docker network create "$N8N_NETWORK" >/dev/null
+        print_success "Network created"
+    fi
+    
+    echo ""
+    print_success "Network setup complete!"
+    echo ""
+}
+
+# =============================================================================
+# OPENSEARCH SETUP
+# =============================================================================
+
+setup_opensearch() {
+    print_section "SETTING UP OPENSEARCH"
+    
+    # Check if already running
+    if docker ps | grep -q "$OPENSEARCH_CONTAINER"; then
+        print_success "OpenSearch is already running"
+        print_info "Access points:"
+        echo "  • OpenSearch: https://localhost:$OPENSEARCH_PORT"
+        echo "  • Dashboards: http://localhost:$OPENSEARCH_DASHBOARD_PORT"
+        echo "  • API Docs: http://localhost:$OPENSEARCH_API_PORT/docs"
+        echo ""
+        return 0
+    fi
+    
+    if [ ! -d "$DIR_OPENSEARCH" ]; then
+        print_error "OpenSearch directory not found: $DIR_OPENSEARCH"
+        return 1
+    fi
+    
+    cd "$DIR_OPENSEARCH" || return 1
+    print_info "Working directory: $(pwd)"
+    echo ""
+    
+    # Clean start
+    print_step "Cleaning up any stopped containers..."
+    if command -v docker-compose &> /dev/null; then
+        docker-compose down -v --remove-orphans 2>/dev/null || true
+    else
+        docker compose down -v --remove-orphans 2>/dev/null || true
+    fi
+    
+    # Check for docker-compose.yml
+    if [ ! -f "docker-compose.yml" ]; then
+        print_error "docker-compose.yml not found in $DIR_OPENSEARCH"
+        return 1
+    fi
+    
+    print_step "Starting OpenSearch services with docker-compose..."
+    print_info "This may take 1-3 minutes..."
+    echo ""
+    
+    # Start services
+    if command -v docker-compose &> /dev/null; then
+        docker-compose up -d
+    else
+        docker compose up -d
+    fi
+    
+    echo ""
+    print_success "Docker Compose started"
+    echo ""
+    
+    # Wait for OpenSearch to be ready
+    print_step "Waiting for OpenSearch to be ready..."
+    local max_attempts=30
+    local attempt=0
+    
+    while [ $attempt -lt $max_attempts ]; do
+        if curl -k -s -u admin:admin https://localhost:$OPENSEARCH_PORT >/dev/null 2>&1; then
+            echo ""
+            print_success "OpenSearch is ready!"
+            break
+        fi
+        attempt=$((attempt + 1))
+        echo -n "."
+        sleep 2
+    done
+    
+    if [ $attempt -eq $max_attempts ]; then
+        echo ""
+        print_warning "OpenSearch health check timed out, but continuing..."
+    fi
+    
+    echo ""
+    print_info "Access points:"
+    echo "  • OpenSearch: https://localhost:$OPENSEARCH_PORT"
+    echo "  • Dashboards: http://localhost:$OPENSEARCH_DASHBOARD_PORT"
+    echo "  • API Docs: http://localhost:$OPENSEARCH_API_PORT/docs"
+    echo ""
+    
+    # Return to base directory
+    cd "$BASE_DIR"
+    
+    return 0
+}
+
+# =============================================================================
+# N8N SETUP
+# =============================================================================
+
+setup_n8n() {
+    print_section "SETTING UP N8N"
+    
+    # Check if already running
+    if docker ps | grep -q "$N8N_CONTAINER"; then
+        print_success "n8n is already running"
+        print_info "Access n8n at: http://localhost:$N8N_PORT"
+        echo ""
+        return 0
+    fi
+    
+    if [ ! -f "$SETUP_N8N" ]; then
+        print_error "n8n setup script not found: $SETUP_N8N"
+        return 1
+    fi
+    
+    local script_dir=$(dirname "$SETUP_N8N")
+    local script_name=$(basename "$SETUP_N8N")
+    
+    print_step "Running setup from: $script_dir"
+    cd "$script_dir" || return 1
+    chmod +x "$script_name"
+    
+    echo ""
+    if bash "./$script_name"; then
+        print_success "n8n setup completed!"
+        print_info "Access n8n at: http://localhost:$N8N_PORT"
+    else
+        print_error "n8n setup failed!"
+        return 1
+    fi
+    
+    echo ""
+    cd "$BASE_DIR"
+    return 0
+}
+
+# =============================================================================
+# LLM SERVICE SETUP
+# =============================================================================
+
+setup_llm() {
+    print_section "SETTING UP LLM SERVICE"
+    
+    if [ ! -f "$SETUP_LLM" ]; then
+        print_error "LLM setup script not found: $SETUP_LLM"
+        echo ""
+        print_info "Expected location: $SETUP_LLM"
+        print_info "Please ensure n8n repository is cloned properly"
+        return 1
+    fi
+    
+    local script_dir=$(dirname "$SETUP_LLM")
+    local script_name=$(basename "$SETUP_LLM")
+    
+    print_step "Running setup from: $script_dir"
+    print_info "Script: $script_name"
+    
+    cd "$script_dir" || return 1
+    chmod +x "$script_name"
+    
+    echo ""
+    if bash "./$script_name"; then
+        print_success "LLM service setup completed!"
+    else
+        print_error "LLM service setup failed"
+        return 1
+    fi
+    
+    echo ""
+    cd "$BASE_DIR"
+    return 0
+}
+
+# =============================================================================
+# CRAWLER SETUP
+# =============================================================================
+
+setup_crawler() {
+    print_section "SETTING UP CRAWLER"
+    
+    if [ ! -f "$SETUP_CRAWLER" ]; then
+        print_error "Crawler setup script not found: $SETUP_CRAWLER"
+        echo ""
+        print_info "Expected location: $SETUP_CRAWLER"
+        print_info "Please ensure n8n repository is cloned properly"
+        return 1
+    fi
+    
+    local script_dir=$(dirname "$SETUP_CRAWLER")
+    local script_name=$(basename "$SETUP_CRAWLER")
+    
+    print_step "Running setup from: $script_dir"
+    print_info "Script: $script_name"
+    
+    cd "$script_dir" || return 1
+    chmod +x "$script_name"
+    
+    echo ""
+    if bash "./$script_name"; then
+        print_success "Crawler setup completed!"
+    else
+        print_error "Crawler setup failed"
+        return 1
+    fi
+    
+    echo ""
+    cd "$BASE_DIR"
+    return 0
+}
+
+# =============================================================================
+# DASHBOARD SETUP
+# =============================================================================
+
+setup_dashboard() {
+    print_section "SETTING UP DASHBOARD"
+    
+    if [ ! -f "$SETUP_DASHBOARD" ]; then
+        print_error "Dashboard setup script not found: $SETUP_DASHBOARD"
+        echo ""
+        print_info "Expected location: $SETUP_DASHBOARD"
+        print_info "Please ensure n8n repository is cloned properly"
+        return 1
+    fi
+    
+    local script_dir=$(dirname "$SETUP_DASHBOARD")
+    local script_name=$(basename "$SETUP_DASHBOARD")
+    
+    print_step "Running setup from: $script_dir"
+    print_info "Script: $script_name"
+    
+    cd "$script_dir" || return 1
+    chmod +x "$script_name"
+    
+    echo ""
+    if bash "./$script_name"; then
+        print_success "Dashboard setup completed!"
+    else
+        print_error "Dashboard setup failed"
+        return 1
+    fi
+    
+    echo ""
+    cd "$BASE_DIR"
+    return 0
+}
+
+# =============================================================================
+# SERVICE ORCHESTRATION
+# =============================================================================
+
+setup_all_services() {
+    print_section "SERVICE SETUP ORCHESTRATION"
+    
+    print_info "Setup order: OpenSearch → n8n → LLM → Crawler → Dashboard"
+    print_info "All setup scripts are in: $DIR_N8N/docker/"
+    echo ""
+    
+    # OpenSearch (required)
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    read -p "Setup OpenSearch? [Y/n]: " -n 1 -r
+    echo
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    
+    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+        setup_opensearch || print_warning "OpenSearch setup had issues"
+        sleep 2
+    else
+        print_info "Skipping OpenSearch"
+    fi
+    
+    # n8n (required)
+    echo ""
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    read -p "Setup n8n? [Y/n]: " -n 1 -r
+    echo
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    
+    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+        setup_n8n || print_warning "n8n setup had issues"
+        sleep 2
+    else
+        print_info "Skipping n8n"
+    fi
+    
+    # LLM
+    echo ""
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    read -p "Setup LLM service? [Y/n]: " -n 1 -r
+    echo
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    
+    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+        setup_llm || print_warning "LLM setup had issues"
+        sleep 2
+    else
+        print_info "Skipping LLM"
+    fi
+    
+    # Crawler
+    echo ""
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    read -p "Setup Crawler API? [Y/n]: " -n 1 -r
+    echo
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    
+    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+        setup_crawler || print_warning "Crawler setup had issues"
+        sleep 2
+    else
+        print_info "Skipping Crawler"
+    fi
+    
+    # Dashboard
+    echo ""
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    read -p "Setup Dashboard? [Y/n]: " -n 1 -r
+    echo
+    echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    
+    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+        setup_dashboard || print_warning "Dashboard setup had issues"
+    else
+        print_info "Skipping Dashboard"
+    fi
+    
+    echo ""
+    print_success "Service setup orchestration complete!"
+}
+
+# =============================================================================
+# FINAL SUMMARY
+# =============================================================================
+
+print_summary() {
+    clear
+    print_section "🎉 SETUP COMPLETE!"
+    
+    echo -e "${GREEN}╔══════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${GREEN}║                    CURRENTLY RUNNING                         ║${NC}"
+    echo -e "${GREEN}╚══════════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+    echo ""
+    
+    echo -e "${GREEN}╔══════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${GREEN}║                    SERVICE URLS                              ║${NC}"
+    echo -e "${GREEN}╚══════════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    echo -e "${BOLD}${CYAN}OpenSearch Stack:${NC}"
+    echo "  • OpenSearch API:    https://localhost:$OPENSEARCH_PORT"
+    echo "  • OpenSearch UI:     http://localhost:$OPENSEARCH_DASHBOARD_PORT"
+    echo "  • SoPro API:         http://localhost:$OPENSEARCH_API_PORT"
+    echo "  • API Docs:          http://localhost:$OPENSEARCH_API_PORT/docs"
+    echo "  • Credentials:       admin / admin"
+    echo ""
+    
+    echo -e "${BOLD}${CYAN}n8n Workflow Automation:${NC}"
+    echo "  • n8n UI:            http://localhost:$N8N_PORT"
+    echo ""
+    
+    # Check if services are running
+    if docker ps | grep -q "$OLLAMA_CONTAINER\|$LLM_CONTAINER"; then
+        echo -e "${BOLD}${CYAN}LLM Services:${NC}"
+        echo "  • LLM API:           http://localhost:$LLM_PORT"
+        echo "  • LLM Docs:          http://localhost:$LLM_PORT/docs"
+        echo "  • Ollama:            http://localhost:$OLLAMA_PORT"
+        echo "  • Model:             $OLLAMA_MODEL"
+        echo ""
+    fi
+    
+    if docker ps | grep -q "$CRAWLER_CONTAINER"; then
+        echo -e "${BOLD}${CYAN}Crawler API:${NC}"
+        echo "  • Crawler API:       http://localhost:$CRAWLER_PORT"
+        echo "  • Crawler Docs:      http://localhost:$CRAWLER_PORT/docs"
+        echo ""
+    fi
+    
+    if docker ps | grep -q "$DASHBOARD_CONTAINER"; then
+        echo -e "${BOLD}${CYAN}Dashboard:${NC}"
+        echo "  • Dashboard UI:      http://localhost:$DASHBOARD_PORT"
+        echo ""
+    fi
+    
+    echo -e "${GREEN}╔══════════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${GREEN}║                    USEFUL COMMANDS                           ║${NC}"
+    echo -e "${GREEN}╚══════════════════════════════════════════════════════════════╝${NC}"
+    echo ""
+    
+    echo "View all containers:  docker ps"
+    echo "View logs:            docker logs -f <container-name>"
+    echo "Stop all services:    docker stop \$(docker ps -q)"
+    echo "Test OpenSearch:      curl -k -u admin:admin https://localhost:9200"
+    echo ""
+    
+    print_success "System is ready to use!"
+    print_info "Project directory: $BASE_DIR"
+    echo ""
+}
+
+# =============================================================================
+# MAIN EXECUTION
+# =============================================================================
+
+main() {
+    print_header
+    check_prerequisites
+    setup_repositories
+    setup_networks
+    setup_all_services
+    print_summary
+}
+
+# Run main function
+main "$@"
