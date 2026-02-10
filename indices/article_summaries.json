@@ -24,7 +24,7 @@
         },
         "summary" : {
           "type" : "text",
-          "analyzer" : "en_analyzer"
+          "analyzer" : "english"
         }
       }
     }

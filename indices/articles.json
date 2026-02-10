@@ -6,7 +6,7 @@
         },
         "body" : {
           "type" : "text",
-          "analyzer" : "en_analyzer"
+          "analyzer" : "english"
         },
         "category_id" : {
           "type" : "keyword"
@@ -47,7 +47,7 @@
         },
         "title" : {
           "type" : "text",
-          "analyzer" : "en_analyzer"
+          "analyzer" : "english"
         },
         "url" : {
           "type" : "keyword"
