@@ -202,15 +202,28 @@ docker pull ollama/ollama:latest
 echo ""
 
 echo "→ Creating Ollama container..."
-docker run -d --name ${OLLAMA_CONTAINER} \
+docker run -d --name ${LLM_CONTAINER} \
     --network ${DOCKER_NETWORK} \
-    -p ${OLLAMA_PORT}:11434 \
-    -v ~/.ollama:/root/.ollama \
+    --add-host=localhost:${OLLAMA_IP} \
+    -p ${LLM_PORT}:${LLM_PORT} \
+    -v "${LLM_PATH}:/app" \
     --restart unless-stopped \
-    -e OLLAMA_NUM_PARALLEL=${OLLAMA_NUM_PARALLEL} \
-    -e OLLAMA_CONTEXT_LENGTH=${OLLAMA_CONTEXT_LENGTH} \
-    ollama/ollama:latest
-
+    -e PYTHONPATH=/app/src:/app \
+    -e CUDA_VISIBLE_DEVICES="" \
+    -e OLLAMA_BASE_URL="http://localhost:11434" \
+    -e OLLAMA_MODEL="${OLLAMA_MODEL}" \
+    -e NLTK_DATA=/app/data/nltk_data \
+    python:3.10-slim \
+    bash -c "
+        apt-get update && apt-get install -y gcc g++ && \
+        cd /app && \
+        echo 'Installing packages...' && \
+        pip install --quiet --break-system-packages -r /app/requirements.txt && \
+        echo 'Downloading NLTK data...' && \
+        python -c \"import nltk; nltk.download('stopwords'); nltk.download('punkt'); print('NLTK data ready')\" && \
+        echo 'Starting FastAPI server...' && \
+        exec python -m uvicorn src.api.main:app --host 0.0.0.0 --port ${LLM_PORT} --log-level info
+    "
 echo "→ Waiting for Ollama..."
 sleep 5
 

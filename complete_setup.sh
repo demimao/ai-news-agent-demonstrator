@@ -663,10 +663,6 @@ setup_networks() {
 # OPENSEARCH SETUP
 # =============================================================================
 
-# =============================================================================
-# OPENSEARCH SETUP
-# =============================================================================
-
 setup_opensearch() {
     print_section "SETTING UP OPENSEARCH"
     
@@ -848,6 +844,91 @@ setup_n8n() {
 }
 
 # =============================================================================
+# CONNECT N8N TO OPENSEARCH NETWORK
+# =============================================================================
+
+connect_n8n_to_opensearch() {
+    print_section "CONNECTING N8N TO OPENSEARCH"
+    
+    # Check if n8n is running
+    if ! docker ps | grep -q "$N8N_CONTAINER"; then
+        print_warning "n8n container is not running, skipping network connection"
+        return 0
+    fi
+    
+    # Check if OpenSearch is running
+    if ! docker ps | grep -q "$OPENSEARCH_CONTAINER"; then
+        print_warning "OpenSearch container is not running, skipping network connection"
+        return 0
+    fi
+    
+    # Detect which network OpenSearch is actually on
+    print_step "Detecting OpenSearch network..."
+    local opensearch_networks=$(docker inspect "$OPENSEARCH_CONTAINER" --format '{{range $key, $value := .NetworkSettings.Networks}}{{$key}} {{end}}')
+    
+    print_info "OpenSearch is on networks: $opensearch_networks"
+    
+    # Find a common network or connect to the first OpenSearch network
+    local target_network=""
+    for network in $opensearch_networks; do
+        # Prefer opensearch_internal_net or opensearch_default
+        if [ "$network" = "$OPENSEARCH_NETWORK" ] || [ "$network" = "opensearch_default" ] || [ "$network" = "opensearch_internal_net" ]; then
+            target_network="$network"
+            break
+        fi
+    done
+    
+    # If no preferred network found, use the first one
+    if [ -z "$target_network" ]; then
+        target_network=$(echo $opensearch_networks | awk '{print $1}')
+    fi
+    
+    if [ -z "$target_network" ]; then
+        print_error "Could not determine OpenSearch network"
+        return 1
+    fi
+    
+    print_step "Connecting n8n to OpenSearch network: $target_network"
+    
+    # Check if n8n is already on this network
+    if docker network inspect "$target_network" 2>/dev/null | grep -q "$N8N_CONTAINER"; then
+        print_info "n8n is already connected to $target_network"
+    else
+        if docker network connect "$target_network" "$N8N_CONTAINER" 2>/dev/null; then
+            print_success "n8n connected to $target_network"
+        else
+            print_warning "Could not connect n8n to $target_network"
+            return 1
+        fi
+    fi
+    
+    # Restart n8n to refresh DNS
+    print_step "Restarting n8n to refresh network settings..."
+    docker restart "$N8N_CONTAINER" >/dev/null 2>&1
+    sleep 5
+    print_success "n8n restarted"
+    
+    # Test connectivity
+    print_step "Testing OpenSearch connectivity from n8n..."
+    sleep 2
+    
+    if docker exec "$N8N_CONTAINER" sh -c "timeout 2 cat < /dev/tcp/opensearch/9200" >/dev/null 2>&1; then
+        print_success "n8n can reach OpenSearch at opensearch:9200"
+    else
+        print_warning "Could not verify connectivity (this may be normal)"
+        print_info "If workflows fail, try using: https://host.docker.internal:9200"
+    fi
+    
+    echo ""
+    
+    print_info "Network configuration:"
+    echo "  • n8n can access OpenSearch at: https://opensearch:9200"
+    echo "  • Alternative URL: https://host.docker.internal:9200"
+    echo "  • Credentials: admin / admin"
+    echo ""
+}
+
+# =============================================================================
 # LLM SERVICE SETUP
 # =============================================================================
 
@@ -993,6 +1074,10 @@ setup_all_services() {
     
     if [[ ! $REPLY =~ ^[Nn]$ ]]; then
         setup_n8n || print_warning "n8n setup had issues"
+        
+        # Connect n8n to OpenSearch network for workflow communication
+        connect_n8n_to_opensearch || print_warning "Network connection had issues"
+        
         sleep 2
     else
         print_info "Skipping n8n"
@@ -1076,6 +1161,7 @@ print_summary() {
     
     echo -e "${BOLD}${CYAN}n8n Workflow Automation:${NC}"
     echo "  • n8n UI:            http://localhost:$N8N_PORT"
+    echo "  • OpenSearch URL:    https://opensearch:9200"
     echo ""
     
     # Check if services are running
