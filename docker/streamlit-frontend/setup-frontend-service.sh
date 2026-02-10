@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Dashboard Setup Script - Fixed for cloned branch structure
+# Dashboard Setup Script - Fixed for actual directory structure
 
 set -e
 
@@ -18,7 +18,8 @@ echo ""
 
 # Configuration
 BASE_DIR="$HOME/SWP-News-Summary"
-FRONTEND_DIR="$BASE_DIR/frontend"
+FRONTEND_DIR="$BASE_DIR/frontend/frontend"  # Note: nested frontend/frontend
+DASHBOARD_DIR="$FRONTEND_DIR/dashboard"
 DASHBOARD_PORT="8501"
 CONTAINER_NAME="dashboard"
 OLD_CONTAINER_NAME="streamlit-frontend"
@@ -33,8 +34,8 @@ fi
 echo -e "${GREEN}✓ Docker is running${NC}"
 echo ""
 
-# Check for old container using port 8501
-echo -e "${YELLOW}→ Checking for existing containers on port ${DASHBOARD_PORT}...${NC}"
+# Check for old containers
+echo -e "${YELLOW}→ Checking for existing containers...${NC}"
 OLD_CONTAINERS=$(docker ps -a --filter "publish=${DASHBOARD_PORT}" --format "{{.Names}}")
 
 if [ ! -z "$OLD_CONTAINERS" ]; then
@@ -51,80 +52,106 @@ fi
 
 echo ""
 
-# Check if frontend directory exists
+# Verify directory structure
 if [ ! -d "$FRONTEND_DIR" ]; then
     echo -e "${RED}✗ Frontend directory not found: $FRONTEND_DIR${NC}"
     exit 1
 fi
 
-cd "$FRONTEND_DIR" || exit 1
-echo -e "${GREEN}✓ Found frontend directory${NC}"
-echo -e "${CYAN}ℹ Working directory: $(pwd)${NC}"
-echo ""
-
-# Show directory structure
-echo -e "${YELLOW}→ Frontend directory contents:${NC}"
-ls -la
-echo ""
-
-# Check for dashboard directory
-if [ ! -d "dashboard" ]; then
-    echo -e "${RED}✗ dashboard/ directory not found${NC}"
+if [ ! -d "$DASHBOARD_DIR" ]; then
+    echo -e "${RED}✗ Dashboard directory not found: $DASHBOARD_DIR${NC}"
     exit 1
 fi
 
-echo -e "${GREEN}✓ Dashboard directory found${NC}"
+echo -e "${GREEN}✓ Found dashboard directory${NC}"
+echo -e "${CYAN}ℹ Dashboard path: $DASHBOARD_DIR${NC}"
 echo ""
 
-# Check for main dashboard file
-echo -e "${YELLOW}→ Checking dashboard files...${NC}"
-cd dashboard
-ls -la
-echo ""
-
-DASHBOARD_FILE=""
-if [ -f "app.py" ]; then
-    DASHBOARD_FILE="app.py"
-elif [ -f "app1.py" ]; then
-    DASHBOARD_FILE="app1.py"
-else
-    echo -e "${YELLOW}⚠ No app.py or app1.py found${NC}"
-    read -p "Enter the main dashboard Python file name: " DASHBOARD_FILE
-    if [ ! -f "$DASHBOARD_FILE" ]; then
-        echo -e "${RED}✗ File not found: $DASHBOARD_FILE${NC}"
-        exit 1
-    fi
+# Check for app.py
+if [ ! -f "$DASHBOARD_DIR/app.py" ]; then
+    echo -e "${RED}✗ app.py not found in dashboard directory${NC}"
+    exit 1
 fi
 
-echo -e "${GREEN}✓ Using dashboard file: $DASHBOARD_FILE${NC}"
+echo -e "${GREEN}✓ Found app.py${NC}"
 echo ""
 
-cd "$FRONTEND_DIR"
+# Create Dockerfile if it doesn't exist
+echo -e "${YELLOW}→ Creating Dockerfile...${NC}"
+cat > "$DASHBOARD_DIR/Dockerfile" << 'EOF'
+FROM python:3.11-slim
 
-# Create docker-compose.yml for dashboard
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application files
+COPY . .
+
+# Expose Streamlit port
+EXPOSE 8501
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl --fail http://localhost:8501/_stcore/health || exit 1
+
+# Run Streamlit
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+EOF
+
+echo -e "${GREEN}✓ Dockerfile created${NC}"
+echo ""
+
+# Create requirements.txt if it doesn't exist
+if [ ! -f "$DASHBOARD_DIR/requirements.txt" ]; then
+    echo -e "${YELLOW}→ Creating requirements.txt...${NC}"
+    cat > "$DASHBOARD_DIR/requirements.txt" << 'EOF'
+streamlit>=1.28.0
+opensearch-py>=2.3.0
+pandas>=2.0.0
+plotly>=5.17.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+EOF
+    echo -e "${GREEN}✓ requirements.txt created${NC}"
+else
+    echo -e "${GREEN}✓ requirements.txt already exists${NC}"
+fi
+
+echo ""
+
+# Create docker-compose.yml (FIXED - removed depends_on)
 echo -e "${YELLOW}→ Creating docker-compose.yml...${NC}"
-
-cat > docker-compose.yml << EOF
-version: '3.8'
-
+cat > "$FRONTEND_DIR/docker-compose.yml" << EOF
 services:
   dashboard:
     build:
       context: ./dashboard
+      dockerfile: Dockerfile
     container_name: ${CONTAINER_NAME}
     ports:
       - "${DASHBOARD_PORT}:8501"
     volumes:
-      - ./dashboard/${DASHBOARD_FILE}:/app/${DASHBOARD_FILE}
       - ./dashboard:/app
     environment:
       - OPENSEARCH_USER=admin
       - OPENSEARCH_PASS=admin
+      - OPENSEARCH_HOST=opensearch
+      - OPENSEARCH_PORT=9200
     networks:
       - opensearch_internal_net
       - n8n-network
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
 networks:
@@ -135,13 +162,6 @@ networks:
 EOF
 
 echo -e "${GREEN}✓ docker-compose.yml created${NC}"
-echo ""
-
-# Show docker-compose.yml
-echo -e "${YELLOW}→ Docker compose configuration:${NC}"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-cat docker-compose.yml
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""
 
 # Check if required networks exist
@@ -162,25 +182,19 @@ if [ ${#MISSING_NETWORKS[@]} -gt 0 ]; then
         echo "  - $network"
     done
     echo ""
-    read -p "Create missing networks? [Y/n]: " -n 1 -r
-    echo
-    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
-        for network in "${MISSING_NETWORKS[@]}"; do
-            echo -e "${YELLOW}→ Creating network: $network${NC}"
-            docker network create "$network"
-        done
-        echo -e "${GREEN}✓ Networks created${NC}"
-    else
-        echo -e "${RED}✗ Cannot continue without required networks${NC}"
-        exit 1
-    fi
+    echo "Creating missing networks..."
+    for network in "${MISSING_NETWORKS[@]}"; do
+        docker network create "$network"
+    done
+    echo -e "${GREEN}✓ Networks created${NC}"
 fi
 
 echo -e "${GREEN}✓ All required networks exist${NC}"
 echo ""
 
-# Clean up any existing dashboard container from docker-compose
-echo -e "${YELLOW}→ Cleaning up any existing dashboard deployment...${NC}"
+# Clean up existing containers
+cd "$FRONTEND_DIR"
+echo -e "${YELLOW}→ Cleaning up existing containers...${NC}"
 if command -v docker-compose &> /dev/null; then
     docker-compose down --remove-orphans 2>/dev/null || true
 else
@@ -189,13 +203,16 @@ fi
 
 echo ""
 echo -e "${YELLOW}→ Building and starting dashboard...${NC}"
-echo "  This may take 1-3 minutes on first run..."
+echo "  This may take 2-5 minutes on first run..."
 echo ""
 
+# Build and start
 if command -v docker-compose &> /dev/null; then
-    docker-compose up -d --build
+    docker-compose build --no-cache 2>&1 | grep -v "WARN"
+    docker-compose up -d 2>&1 | grep -v "WARN"
 else
-    docker compose up -d --build
+    docker compose build --no-cache 2>&1 | grep -v "WARN"
+    docker compose up -d 2>&1 | grep -v "WARN"
 fi
 
 if [ $? -ne 0 ]; then
@@ -203,9 +220,9 @@ if [ $? -ne 0 ]; then
     echo ""
     echo -e "${YELLOW}→ Checking logs...${NC}"
     if command -v docker-compose &> /dev/null; then
-        docker-compose logs --tail 50
+        docker-compose logs
     else
-        docker compose logs --tail 50
+        docker compose logs
     fi
     exit 1
 fi
@@ -215,9 +232,9 @@ echo ""
 
 # Wait for service
 echo -e "${YELLOW}→ Waiting for dashboard to initialize...${NC}"
-sleep 5
+sleep 10
 
-# Check container
+# Check container status
 echo ""
 echo -e "${YELLOW}→ Container status:${NC}"
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep -E "NAME|${CONTAINER_NAME}"
@@ -225,48 +242,50 @@ echo ""
 
 # Check Dashboard
 echo -e "${YELLOW}→ Verifying Dashboard...${NC}"
-for i in {1..15}; do
-    if curl -s http://localhost:${DASHBOARD_PORT} > /dev/null 2>&1; then
-        echo -e "${GREEN}✓ Dashboard is ready${NC}"
+for i in {1..20}; do
+    if curl -s http://localhost:${DASHBOARD_PORT}/_stcore/health > /dev/null 2>&1; then
+        echo -e "${GREEN}✓ Dashboard is ready!${NC}"
         break
     fi
-    if [ $i -eq 15 ]; then
-        echo -e "${YELLOW}⚠ Dashboard may still be initializing${NC}"
+    if [ $i -eq 20 ]; then
+        echo -e "${YELLOW}⚠ Dashboard health check timed out${NC}"
         echo ""
         echo -e "${YELLOW}→ Recent logs:${NC}"
         if command -v docker-compose &> /dev/null; then
-            docker-compose logs --tail 30 dashboard
+            docker-compose logs --tail 50 dashboard
         else
-            docker compose logs --tail 30 dashboard
+            docker compose logs --tail 50 dashboard
         fi
+        echo ""
+        echo -e "${CYAN}You can still try accessing: http://localhost:${DASHBOARD_PORT}${NC}"
     fi
-    sleep 2
+    echo -n "."
+    sleep 3
 done
 
+echo ""
 echo ""
 echo "╔════════════════════════════════════════════════════════════╗"
 echo "║                    SETUP COMPLETE                          ║"
 echo "╚════════════════════════════════════════════════════════════╝"
 echo ""
-echo -e "${GREEN}Dashboard:      http://localhost:${DASHBOARD_PORT}${NC}"
+echo -e "${GREEN}Dashboard URL:  http://localhost:${DASHBOARD_PORT}${NC}"
 echo ""
-echo "Project path:   ${FRONTEND_DIR}"
-echo "Dashboard file: dashboard/${DASHBOARD_FILE}"
-echo ""
-echo -e "${CYAN}External dependencies (must be running separately):${NC}"
-echo "  OpenSearch:   opensearch_internal_net network"
-echo "  n8n:          n8n-network"
+echo "Project paths:"
+echo "  Frontend:   $FRONTEND_DIR"
+echo "  Dashboard:  $DASHBOARD_DIR"
 echo ""
 echo "Useful commands:"
+echo "  cd $FRONTEND_DIR"
 if command -v docker-compose &> /dev/null; then
-    echo "  - View logs:       docker-compose logs -f dashboard"
-    echo "  - Stop:            docker-compose down"
-    echo "  - Restart:         docker-compose restart dashboard"
-    echo "  - Rebuild:         docker-compose up -d --build dashboard"
+    echo "  docker-compose logs -f dashboard    # View logs"
+    echo "  docker-compose restart dashboard    # Restart"
+    echo "  docker-compose down                 # Stop"
+    echo "  docker-compose up -d --build        # Rebuild"
 else
-    echo "  - View logs:       docker compose logs -f dashboard"
-    echo "  - Stop:            docker compose down"
-    echo "  - Restart:         docker compose restart dashboard"
-    echo "  - Rebuild:         docker compose up -d --build dashboard"
+    echo "  docker compose logs -f dashboard    # View logs"
+    echo "  docker compose restart dashboard    # Restart"
+    echo "  docker compose down                 # Stop"
+    echo "  docker compose up -d --build        # Rebuild"
 fi
 echo ""
