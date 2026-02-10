@@ -1,5 +1,4 @@
 {
-  "articles_request" : {
     "mappings" : {
       "properties" : {
         "attempt" : {
@@ -151,4 +150,3 @@
       }
     }
   }
-}

@@ -1,5 +1,4 @@
 {
-  "article_embeddings" : {
     "mappings" : {
       "properties" : {
         "article_id" : {
@@ -18,4 +17,3 @@
       }
     }
   }
-}

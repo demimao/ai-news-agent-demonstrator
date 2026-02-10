@@ -1,5 +1,4 @@
 {
-  "summarize_with_style_plain" : {
     "mappings" : {
       "properties" : {
         "article_ids" : {
@@ -29,4 +28,3 @@
       }
     }
   }
-}

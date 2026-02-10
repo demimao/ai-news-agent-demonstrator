@@ -1,5 +1,4 @@
 {
-  "article_summaries" : {
     "mappings" : {
       "properties" : {
         "article_id" : {
@@ -30,4 +29,3 @@
       }
     }
   }
-}

@@ -1,5 +1,4 @@
 {
-  "evaluate_mega" : {
     "mappings" : {
       "properties" : {
         "cluster_article_ids" : {
@@ -82,4 +81,3 @@
       }
     }
   }
-}

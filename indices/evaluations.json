@@ -1,5 +1,4 @@
 {
-  "evaluations" : {
     "mappings" : {
       "properties" : {
         "article_ids" : {
@@ -84,4 +83,3 @@
       }
     }
   }
-}

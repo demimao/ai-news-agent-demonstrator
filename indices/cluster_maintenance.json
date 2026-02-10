@@ -1,5 +1,4 @@
 {
-  "cluster_maintenance" : {
     "mappings" : {
       "properties" : {
         "archived" : {
@@ -56,4 +55,3 @@
       }
     }
   }
-}

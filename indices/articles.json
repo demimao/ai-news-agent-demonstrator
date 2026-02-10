@@ -1,5 +1,4 @@
 {
-  "articles" : {
     "mappings" : {
       "properties" : {
         "author_id" : {
@@ -59,4 +58,3 @@
       }
     }
   }
-}

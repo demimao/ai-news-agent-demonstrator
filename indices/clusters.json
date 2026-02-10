@@ -1,5 +1,4 @@
 {
-  "clusters" : {
     "mappings" : {
       "properties" : {
         "archived_at" : {
@@ -48,4 +47,3 @@
       }
     }
   }
-}

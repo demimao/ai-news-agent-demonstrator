@@ -1,5 +1,4 @@
 {
-  "news_cluster_summaries" : {
     "mappings" : {
       "properties" : {
         "article_count" : {
@@ -215,4 +214,3 @@
       }
     }
   }
-}
