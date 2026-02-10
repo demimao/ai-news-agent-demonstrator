@@ -1,4 +1,10 @@
 {
+  "settings": {
+  "index": {
+    "knn": true
+  }
+},
+
     "mappings" : {
       "properties" : {
         "article_id" : {
