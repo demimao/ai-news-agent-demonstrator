@@ -361,7 +361,6 @@ with right_col:
                 st.error(translate("err_unexpected", st.session_state.language).format(e))
                 import traceback
                 st.code(traceback.format_exc())
-                
 # Browse Mode (showing existing clusters and mega summary)
 if opensearch_url and not run_btn:
     st.markdown("---")
@@ -381,37 +380,45 @@ if opensearch_url and not run_btn:
 
         # --- Mega Summary (category-level overview) ---
         if mega_summary_data:
-            # First, get the original/translated mega summary from OpenSearch
-            # (This should update whenever category changes)
-            mega_text_from_db = get_localized_field(
-                original=mega_summary_data.get("original"),
-                translated=mega_summary_data.get("translated"),
-                translated_language=mega_summary_data.get("translated_language"),
-                selected_language=lang_code
-            )
-            
-            # Check if we should use a styled version OR the fresh DB version
-            # Only use styled version if it's for the SAME category/request
+            # Get the current request ID and language from the database
             current_request = mega_summary_data.get("request_id", "browse_mode")
             stored_request = st.session_state.get('current_request_id')
+            stored_language = st.session_state.get('current_language')
             
-            if (st.session_state.get('current_display_summary') and 
-                st.session_state.get('summary_source') == 'browse' and
-                stored_request == current_request):
-                # Use the styled version (same category, user applied styling)
-                mega_text = st.session_state.current_display_summary
-            else:
-                # Use fresh translation from database (category changed or first load)
-                mega_text = mega_text_from_db
-                # Update session state with the new summary
-                st.session_state.current_display_summary = mega_text
-                st.session_state.current_request_id = current_request
-                st.session_state.summary_source = "browse"
-                # Clear style metadata when loading fresh data
+            # Check if the category/request OR language has changed
+            category_changed = (stored_request != current_request)
+            language_changed = (stored_language != lang_code)
+            
+            # If category or language changed, clear the old styled version and use fresh translation
+            if category_changed or language_changed:
+                mega_text = get_localized_field(
+                    original=mega_summary_data.get("original"),
+                    translated=mega_summary_data.get("translated"),
+                    translated_language=mega_summary_data.get("translated_language"),
+                    selected_language=lang_code
+                )
+                # Clear old styling metadata when category/language changes
                 if 'current_style_metadata' in st.session_state:
                     del st.session_state.current_style_metadata
+            # If same category AND language and we have a styled version, use it
+            elif st.session_state.get('current_display_summary') and st.session_state.get('summary_source') == 'browse':
+                mega_text = st.session_state.current_display_summary
+            # Otherwise, use fresh translation
+            else:
+                mega_text = get_localized_field(
+                    original=mega_summary_data.get("original"),
+                    translated=mega_summary_data.get("translated"),
+                    translated_language=mega_summary_data.get("translated_language"),
+                    selected_language=lang_code
+                )
 
             if mega_text:
+                # Store mega summary for Apply button
+                st.session_state.current_display_summary = mega_text
+                st.session_state.current_request_id = current_request
+                st.session_state.current_language = lang_code  # STORE LANGUAGE TOO
+                st.session_state.summary_source = "browse"
+                
                 with st.expander(
                     translate("lbl_mega_summary", st.session_state.language),
                     expanded=True
