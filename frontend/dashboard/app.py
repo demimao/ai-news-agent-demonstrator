@@ -278,6 +278,8 @@ with right_col:
     if validation_res["warning"]:
         st.warning(validation_res["warning"])
 
+# Find the Apply button section (around line 268) and replace it with this updated version:
+
     # Apply button - works for both Browse and Generate modes
     apply_clicked = st.button(translate("btn_apply", st.session_state.language), key="apply_prefs")
     if apply_clicked:
@@ -323,24 +325,43 @@ with right_col:
 
                 if resp.status_code == 200:
                     styled_data = resp.json()
-                    styled_summary = styled_data.get("styled_summary", "")
+                    
+                    # Handle both array and single object responses
+                    if isinstance(styled_data, list) and len(styled_data) > 0:
+                        styled_result = styled_data[0]
+                    else:
+                        styled_result = styled_data
+                    
+                    styled_summary = styled_result.get("styled_summary", "")
                     
                     if styled_summary:
                         # Update the displayed summary with the styled version
                         st.session_state.current_display_summary = styled_summary
+                        
+                        # Store the styling metadata
+                        st.session_state.current_style_metadata = {
+                            "writing_style": styled_result.get("writing_style"),
+                            "output_format": styled_result.get("output_format"),
+                            "institutional": styled_result.get("institutional"),
+                            "processed_at": styled_result.get("processed_at")
+                        }
+                        
                         st.success(translate("msg_apply_sent", st.session_state.language))
                         st.rerun()  # Refresh to show the styled summary
                     else:
                         st.error("No styled summary returned from server")
                 else:
                     st.error(f"{translate('err_apply', st.session_state.language)}: {resp.status_code}")
+                    st.code(resp.text)
             except requests.exceptions.Timeout:
                 st.error(translate("err_timeout", st.session_state.language))
             except requests.exceptions.ConnectionError:
                 st.error(translate("err_connect", st.session_state.language))
             except Exception as e:
                 st.error(translate("err_unexpected", st.session_state.language).format(e))
-
+                import traceback
+                st.code(traceback.format_exc())
+                
 # Browse Mode (showing existing clusters and mega summary)
 if opensearch_url and not run_btn:
     st.markdown("---")
@@ -358,14 +379,19 @@ if opensearch_url and not run_btn:
             .format(len(clusters))
         )
 
-        # --- Mega Summary (category-level overview) ---
+# --- Mega Summary (category-level overview) ---
         if mega_summary_data:
-            mega_text = get_localized_field(
-                original=mega_summary_data.get("original"),
-                translated=mega_summary_data.get("translated"),
-                translated_language=mega_summary_data.get("translated_language"),
-                selected_language=lang_code
-            )
+            # Check if we have a styled version in session state
+            if st.session_state.get('current_display_summary') and st.session_state.get('summary_source') == 'browse':
+                mega_text = st.session_state.current_display_summary
+            else:
+                # Use the original mega summary
+                mega_text = get_localized_field(
+                    original=mega_summary_data.get("original"),
+                    translated=mega_summary_data.get("translated"),
+                    translated_language=mega_summary_data.get("translated_language"),
+                    selected_language=lang_code
+                )
 
             if mega_text:
                 # Store mega summary for Apply button
@@ -381,9 +407,20 @@ if opensearch_url and not run_btn:
                         f"**{translate('lbl_global_overview', st.session_state.language)}**"
                     )
                     # Display the current summary (either original or styled)
-                    st.markdown(st.session_state.current_display_summary)
+                    st.markdown(mega_text)
+                    
+                    # Show styling info if available
+                    if st.session_state.get('current_style_metadata'):
+                        metadata = st.session_state.current_style_metadata
+                        style_info = []
+                        if metadata.get('writing_style'):
+                            style_info.append(f"Style: {metadata['writing_style']}")
+                        if metadata.get('output_format'):
+                            style_info.append(f"Format: {metadata['output_format']}")
+                        if style_info:
+                            st.caption(" | ".join(style_info))
+                    
                     st.caption(f"Based on {len(clusters)} clusters")
-
         st.markdown("---")
 
         # --- Individual Clusters ---
