@@ -1,7 +1,8 @@
 # M3 Incremental Clustering with KNN Similarity - Technical Overview
 
 ## Purpose
- Incremental article clustering system that uses KNN similarity search to decide whether new articles should merge with existing clusters or form new ones.
+ Incremental article clustering system that uses KNN similarity search to decide whether new articles should merge with existing clusters or form new ones.  
+ Also see: `M3_Clustering_Summary_Label.md` for the extended version with integrated summaries and labels.
 
 ---
 

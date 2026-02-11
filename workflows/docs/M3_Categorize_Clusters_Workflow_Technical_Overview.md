@@ -1,11 +1,14 @@
-M3 Categorize Clusters Workflow - Technical Overview
+# M3 Categorize Clusters Workflow - Technical Overview
 
-Purpose
-Automated cluster categorization system that assigns semantic categories to uncategorized clusters and generates mega summaries for each category using cluster summaries as input.
+## Purpose
+Automated cluster categorization system that assigns semantic categories to uncategorized clusters and generates mega summaries for each category using cluster summaries as input.  
+Also see: `M3_Category_Mapping_For_Clusters.md` for per-cluster category assignment logic and `M3_Cluster_Summary_And_Label.md` / `M3_Mega_Summary_Workflow.md` / `M3_Mega_Summary_Sub_Workflow.md` for the supporting summary and mega-summary flows.
 
+---
 
-Core Flow
+## Core Flow
 
+```
 1. Fetch uncategorized clusters from OpenSearch (clusters without 'category' field)
 2. For each cluster:
    ├─ Fetch cluster summary from cluster_summaries index
@@ -17,12 +20,13 @@ Core Flow
    ├─ Fetch cluster summaries for each category
    ├─ Call mega summary API per category
    └─ Save mega summaries to OpenSearch
+```
 
+---
 
+## Visual Flow
 
-
-Visual Flow
-
+```
 START
   → Get uncategorized clusters
   → Split into individual items
@@ -42,45 +46,33 @@ START
       → Save mega summary to OpenSearch
       → Log success
 END
+```
 
+---
 
+## Technical Details
 
+### Data Sources
+- **Input:** `clusters` index (filters clusters without category field using `must_not exists` query)
+- **Cluster Summaries:** `cluster_summaries` index (matched by `cluster_id`)
+- **Output:**
+  - Updated `clusters` index (with `category` field)
+  - `mega_summaries` index (new documents per category)
 
-Technical Details
+### API Integration
+- **Categorization Endpoint:** Sub-workflow "category mapping for clusters" (ID: `KYAJn4vJ1sQr8zrP`)
+- **Summary Generation:** Sub-workflow "cluster summary and label" (ID: `t0axUOUgpQYcZyXC`)
+- **Mega Summary Endpoint:** `POST {{ $env.BACKEND_URL }}/mega_summary_from_clusters`
 
-Data Sources
+### Processing Modes
+- **Path A (Has Summary):** cluster → categorization → update
+- **Path B (No Summary):** cluster → generate summary → categorization → update
+- **Path C (Mega Summary):** categories → fetch summaries → generate mega summary → save
 
+### Query Structure
 
-Input: clusters index (filters clusters without category field using must_not exists query)
-
-Cluster Summaries: cluster_summaries index (matched by cluster_id)
-
-Output: 
-  - Updated clusters index (with category field)
-  - mega_summaries index (new documents per category)
-
-
-API Integration
-
-
-Categorization Endpoint: Sub-workflow "category mapping for clusters" (ID: KYAJn4vJ1sQr8zrP)
-
-Summary Generation: Sub-workflow "cluster summary and label" (ID: t0axUOUgpQYcZyXC)
-
-Mega Summary Endpoint: POST {{ $env.BACKEND_URL }}/mega_summary_from_clusters
-
-
-Processing Modes:
-
-Path A (Has Summary): cluster → categorization → update
-Path B (No Summary): cluster → generate summary → categorization → update
-Path C (Mega Summary): categories → fetch summaries → generate mega summary → save
-
-
-Query Structure
-
-Fetch Uncategorized Clusters
-
+**Fetch Uncategorized Clusters:**
+```json
 {
   "query": {
     "bool": {
@@ -94,11 +86,10 @@ Fetch Uncategorized Clusters
   "_source": ["cluster_id", "article_count", "article_ids"],
   "size": 1000
 }
+```
 
-
-
-Fetch Cluster Summary by ID
-
+**Fetch Cluster Summary by ID:**
+```json
 {
   "query": {
     "term": {
@@ -108,11 +99,10 @@ Fetch Cluster Summary by ID
   "_source": ["summary", "topic_label", "article_count", "article_ids", "cluster_id"],
   "size": 1
 }
+```
 
-
-
-Fetch Summaries for Category
-
+**Fetch Summaries for Category:**
+```json
 {
   "query": {
     "terms": {
@@ -122,14 +112,14 @@ Fetch Summaries for Category
   "_source": ["cluster_id", "summary"],
   "size": 1000
 }
+```
 
+---
 
+## Key Algorithms
 
-
-Key Algorithms
-
-1. Data Preparation & Validation
-
+### 1. Data Preparation & Validation
+```javascript
 // Validate cluster_id before processing
 let clusterId = summaryDoc.cluster_id || clusterDoc.cluster_id;
 
@@ -153,11 +143,10 @@ summary = summary
   .replace(/[\r\n]+/g, ' ')
   .replace(/\s+/g, ' ')
   .trim();
+```
 
-
-
-2. Category Extraction for Mega Summary
-
+### 2. Category Extraction for Mega Summary
+```javascript
 // Extract categories from categorization response
 const categoriesData = input.categories;
 
@@ -179,11 +168,10 @@ for (const [categoryName, categoryData] of Object.entries(categoriesData)) {
 
 // Return array - n8n creates separate items for parallel processing
 return categoryItems;
+```
 
-
-
-3. Cluster Summaries Map Building
-
+### 3. Cluster Summaries Map Building
+```javascript
 // Build map from OpenSearch response
 const clusterSummaries = {};
 
@@ -205,11 +193,10 @@ return [{
     cluster_summaries: clusterSummaries
   }
 }];
+```
 
-
-
-4. Batch Processing for Summary Generation
-
+### 4. Batch Processing for Summary Generation
+```javascript
 const BATCH_SIZE = 5; // Clusters per batch
 const totalBatches = Math.ceil(clusters.length / BATCH_SIZE);
 
@@ -229,67 +216,39 @@ for (let i = 0; i < clusters.length; i += BATCH_SIZE) {
 }
 
 return batches; // Parallel processing
+```
 
+---
 
+## Configuration
 
+| Parameter | Value | Location |
+|-----------|-------|----------|
+| Max Clusters Fetched | 1000 | Get Clusters Without Category |
+| Loop Batch Size | 3 items | Loop Over Items node |
+| Summary Batch Size | 5 clusters | Sent in Batches node |
+| Wait for Sub-workflow | true (categorization)<br>false (summary gen) | Sub-workflow nodes |
+| Mega Summary Max Results | 1000 summaries | Get Cluster Summaries |
 
-Configuration
+---
 
+## Data Structures
 
-
-Parameter
-Value
-Location
-
-
-
-
-Max Clusters Fetched
-1000
-Get Clusters Without Category
-
-
-Loop Batch Size
-3 items
-Loop Over Items node
-
-
-Summary Batch Size
-5 clusters
-Sent in Batches node
-
-
-Wait for Sub-workflow
-true (categorization)
-false (summary gen)
-
-
-Mega Summary Max Results
-1000 summaries
-Get Cluster Summaries
-
-
-
-
-
-Data Structures
-
-Cluster Document (Before)
-
+### Cluster Document (Before)
+```json
 {
   "_id": "n8n_incr_..._001_0",
   "cluster_id": "0",
   "article_ids": ["ntv-123", "ntv-456"],
   "article_count": 2,
   "centroid_embedding": [384 floats],
-  "status": "active",
+  "status": "active"
   // NO category field
 }
+```
 
-
-
-Cluster Document (After)
-
+### Cluster Document (After)
+```json
 {
   "_id": "n8n_incr_..._001_0",
   "cluster_id": "0",
@@ -297,13 +256,12 @@ Cluster Document (After)
   "article_count": 2,
   "centroid_embedding": [384 floats],
   "status": "active",
-  "category": "Politics" // ADDED
+  "category": "Politics"  // ADDED
 }
+```
 
-
-
-Cluster Summary Document
-
+### Cluster Summary Document
+```json
 {
   "_id": "summary_doc_id",
   "cluster_id": "0",
@@ -312,11 +270,10 @@ Cluster Summary Document
   "article_count": 2,
   "article_ids": ["ntv-123", "ntv-456"]
 }
+```
 
-
-
-Mega Summary Document
-
+### Mega Summary Document
+```json
 {
   "_id": "auto_generated",
   "request_id": "req_1234567890",
@@ -327,11 +284,10 @@ Mega Summary Document
   "processed_at": "2026-02-10T14:30:00Z",
   "ingested_at": "2026-02-10T14:30:05Z"
 }
+```
 
-
-
-Categorization Request
-
+### Categorization Request
+```json
 {
   "cluster_id": 0,
   "summary": "Clean single-line summary text",
@@ -340,11 +296,10 @@ Categorization Request
   "article_ids": ["ntv-123", "ntv-456"],
   "_cluster_doc_id": "n8n_incr_..._001_0"
 }
+```
 
-
-
-Mega Summary Request
-
+### Mega Summary Request
+```json
 {
   "request_id": "req_1234567890",
   "cluster_summaries": {
@@ -353,77 +308,61 @@ Mega Summary Request
     "7": "Summary for cluster 7..."
   }
 }
+```
 
+---
 
+## Workflow Architecture
 
-
-Workflow Architecture
-
-Sequential Processing
-
+### Sequential Processing
 Clusters are processed one-by-one through a loop to ensure:
 - Controlled resource usage
 - Proper error handling per cluster
 - Detailed logging per item
 
-
-Parallel Mega Summary Generation
-
+### Parallel Mega Summary Generation
 After categorization completes:
 - Categories are extracted into separate items
 - Each category processes independently (parallel branches)
 - All categories generate mega summaries simultaneously
 
-
-Conditional Paths
-
-Path Selection Logic:
+### Conditional Paths
+**Path Selection Logic:**
 - Summary Exists → Direct to categorization
 - No Summary → Generate summary first → Categorization
 - Invalid Cluster ID → Skip with logging
 
+---
 
+## Performance Characteristics
 
-Performance Characteristics
-
-
-Throughput: Depends on number of uncategorized clusters and LLM response time
-
-Sequential Loop: One cluster at a time for categorization
-
-Parallel Execution: Multiple categories generate mega summaries simultaneously
-
-Error Handling: 
-  - continueErrorOutput for categorization sub-workflow
+- **Throughput:** Depends on number of uncategorized clusters and LLM response time
+- **Sequential Loop:** One cluster at a time for categorization
+- **Parallel Execution:** Multiple categories generate mega summaries simultaneously
+- **Error Handling:**
+  - `continueErrorOutput` for categorization sub-workflow
   - Skip invalid cluster IDs without failing workflow
+- **Fault Tolerance:** Invalid cluster IDs are logged and skipped
 
+---
 
-Fault Tolerance: Invalid cluster IDs are logged and skipped
+## Dependencies
 
+- **n8n:** v2.4.6+
+- **OpenSearch:** Indices required:
+  - `clusters` (read/write)
+  - `cluster_summaries` (read)
+  - `mega_summaries` (write)
+- **Sub-workflows:**
+  - "category mapping for clusters" (ID: `KYAJn4vJ1sQr8zrP`)
+  - "cluster summary and label" (ID: `t0axUOUgpQYcZyXC`)
+- **Backend API:** Must support `/mega_summary_from_clusters` endpoint
 
+---
 
-Dependencies
+## Workflow Execution Path
 
-
-n8n: v2.4.6+
-
-OpenSearch: Indices required:
-  - clusters (read/write)
-  - cluster_summaries (read)
-  - mega_summaries (write)
-
-
-Sub-workflows:
-  - "category mapping for clusters" (ID: KYAJn4vJ1sQr8zrP)
-  - "cluster summary and label" (ID: t0axUOUgpQYcZyXC)
-
-
-Backend API: Must support /mega_summary_from_clusters endpoint
-
-
-
-Workflow Execution Path
-
+```
 START
   → Manual trigger or scheduled
   → Get Clusters Without Category (OpenSearch query)
@@ -461,88 +400,47 @@ START
       → Log Mega Summary Success
   
 END
+```
 
+---
 
+## Critical Implementation Notes
 
+1. **Cluster ID Validation:** Must validate and parse `cluster_id` before processing to avoid NaN errors
+2. **Skip Logic:** Returns skip object instead of throwing errors for invalid data
+3. **Sequential Categorization:** Loop ensures controlled processing, batch size = 3
+4. **Parallel Mega Summaries:** Each category processes independently after categorization
+5. **Summary Fallback:** Automatically generates summaries for clusters that don't have them
+6. **Text Cleaning:** Removes newlines and normalizes whitespace in summaries
+7. **Sub-workflow Sync:** Categorization waits for completion (`wait=true`), summary generation doesn't (`wait=false`)
 
-Critical Implementation Notes
+---
 
+## Error Handling
 
-Cluster ID Validation: Must validate and parse cluster_id before processing to avoid NaN errors
+| Error Scenario | Handling Strategy |
+|----------------|-------------------|
+| Missing cluster_id | Skip cluster, log warning, continue |
+| cluster_id is NaN | Skip cluster, log warning, continue |
+| No cluster summary | Trigger summary generation sub-workflow |
+| Categorization API fails | `continueErrorOutput` - process continues |
+| No categories returned | Log warning, empty array, skip mega summary |
+| No summaries for category | Continue anyway, API handles empty map |
+| OpenSearch insert fails | Log error, continue processing |
 
-Skip Logic: Returns skip object instead of throwing errors for invalid data
+---
 
-Sequential Categorization: Loop ensures controlled processing, batch size = 3
+## Monitoring & Logging
 
-Parallel Mega Summaries: Each category processes independently after categorization
+**Key Metrics:**
+- Total clusters fetched: Count from OpenSearch query
+- Skipped clusters: Count of invalid `cluster_id`
+- Categorized clusters: Count of successful categorization calls
+- Categories generated: Count from extracted categories
+- Mega summaries created: Count of saved documents
 
-Summary Fallback: Automatically generates summaries for clusters that don't have them
-
-Text Cleaning: Removes newlines and normalizes whitespace in summaries
-
-Sub-workflow Sync: Categorization waits for completion (wait=true), summary generation doesn't (wait=false)
-
-
-
-Error Handling
-
-
-
-Error Scenario
-Handling Strategy
-
-
-
-
-Missing cluster_id
-Skip cluster, log warning, continue
-
-
-cluster_id is NaN
-Skip cluster, log warning, continue
-
-
-No cluster summary
-Trigger summary generation sub-workflow
-
-
-Categorization API fails
-continueErrorOutput - process continues
-
-
-No categories returned
-Log warning, empty array, skip mega summary
-
-
-No summaries for category
-Continue anyway, API handles empty map
-
-
-OpenSearch insert fails
-Log error, continue processing
-
-
-
-
-
-Monitoring & Logging
-
-Key Metrics
-
-
-Total clusters fetched: Count from OpenSearch query
-
-Skipped clusters: Count of invalid cluster_id
-
-Categorized clusters: Count of successful categorization calls
-
-Categories generated: Count from extracted categories
-
-Mega summaries created: Count of saved documents
-
-
-Debug Logs
-
+**Debug Logs:**
+```
 ⚠️ SKIPPING cluster with invalid ID: {id}
 ⚠️ SKIPPING cluster - cluster_id is NaN: {id}
 ⚠️ No categories found in response
@@ -554,22 +452,18 @@ Found: {n} summaries in OpenSearch
 Missing: {n}
 ✅ MEGA SUMMARY GENERATED FOR: {category}
 💾 SAVED MEGA SUMMARY TO OPENSEARCH
+```
 
+**Progress Tracking:**
+- Batch progress: `{batch_num}/{total_batches}`
+- Per category: Cluster count, summary length
+- Per mega summary: Request ID, document ID, index result
 
+---
 
-Progress Tracking
+## Data Flow Diagram
 
-
-Batch progress: {batch_num}/{total_batches}
-
-Per category: Cluster count, summary length
-
-Per mega summary: Request ID, document ID, index result
-
-
-
-Data Flow Diagram
-
+```
 ┌─────────────────────────────────────────────────┐
 │         Clusters Index (uncategorized)          │
 └─────────────────────┬───────────────────────────┘
@@ -635,32 +529,21 @@ Data Flow Diagram
 ┌──────────────┐      ┌──────────────┐
 │ Save to OS   │      │ Save to OS   │
 └──────────────┘      └──────────────┘
+```
 
+---
 
+## Optimization Opportunities
 
-Optimization Opportunities
+- **Parallel Categorization:** Currently sequential (loop), could parallelize with proper resource management
+- **Cache Summaries:** Reuse fetched summaries to avoid duplicate OpenSearch calls
+- **Batch Updates:** Update multiple cluster documents in bulk instead of one-by-one
+- **Category Pre-filtering:** Skip mega summary generation for categories with < N clusters
+- **Rate Limiting:** Add delays between API calls if backend has rate limits
 
+---
 
-Parallel Categorization: Currently sequential (loop), could parallelize with proper resource management
-
-Cache Summaries: Reuse fetched summaries to avoid duplicate OpenSearch calls
-
-Batch Updates: Update multiple cluster documents in bulk instead of one-by-one
-
-Category Pre-filtering: Skip mega summary generation for categories with < N clusters
-
-Rate Limiting: Add delays between API calls if backend has rate limits
-
-
-
-Version
-
-
-Workflow: v6.0
-
-File: M3_-_Categorize_Clusters_Workflow__6_.json
-
-Mega Summary Nodes: mega_summary_workflow_nodes.json
-
-
-Updated: 2026-02-10
+## Version
+- **Workflow:** v6.0
+- **File:** `M3_-_Categorize_Clusters_Workflow__6_.json`
+- **Updated:** 2026-02-10
