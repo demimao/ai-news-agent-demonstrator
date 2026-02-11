@@ -108,6 +108,8 @@ from api.endpoints.cluster_summarize import router as cluster_summarize_router
 from api.endpoints.cluster_update import router as cluster_update_router
 from api.endpoints.cluster_maintenance import router as cluster_maintenance_router
 from api.endpoints.cluster_stats import router as cluster_stats_router
+from api.endpoints.cluster_summary import router as cluster_summary_router
+
 
 # Mega summarization
 from api.endpoints.mega_summarize import router as mega_summarize_router
@@ -139,6 +141,7 @@ app.include_router(cluster_summarize_router)
 app.include_router(cluster_update_router)
 app.include_router(cluster_maintenance_router)
 app.include_router(cluster_stats_router)
+app.include_router(cluster_summary_router)
 
 # mega
 app.include_router(mega_summarize_router)
