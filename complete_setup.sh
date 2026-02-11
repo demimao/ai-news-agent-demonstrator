@@ -277,7 +277,6 @@ EOF
     
     echo ""
 }
-
 # =============================================================================
 # CREATE RESTORE INDICES SCRIPT
 # =============================================================================
@@ -333,14 +332,23 @@ for json_file in "$INDICES_DIR"/*.json; do
         
         echo "Creating index: $index_name"
         
-        # Extract just the inner content (remove the wrapper with index name)
-        # The files have format: { "index_name": { "mappings": ... } }
-        # We need to extract just: { "mappings": ... }
-        index_def=$(cat "$json_file" | python3 -c "import sys, json; data=json.load(sys.stdin); print(json.dumps(list(data.values())[0]))" 2>/dev/null)
+        # Read the JSON file
+        index_def=$(cat "$json_file")
         
-        if [ -z "$index_def" ]; then
-            # If python extraction fails, try jq
-            index_def=$(cat "$json_file" | jq -c '.[]' 2>/dev/null)
+        # Check if it has the wrapper format: { "index_name": { "mappings": ... } }
+        # or direct format: { "mappings": ... }
+        if echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); exit(0 if 'mappings' in data else 1)" 2>/dev/null; then
+            # Direct format - use as is
+            echo "  → Using direct format"
+        else
+            # Wrapper format - extract inner content
+            echo "  → Extracting from wrapper format"
+            index_def=$(echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); print(json.dumps(list(data.values())[0]))" 2>/dev/null)
+            
+            if [ -z "$index_def" ]; then
+                # If python extraction fails, try jq
+                index_def=$(cat "$json_file" | jq -c '.[]' 2>/dev/null)
+            fi
         fi
         
         if [ -z "$index_def" ]; then
@@ -348,23 +356,27 @@ for json_file in "$INDICES_DIR"/*.json; do
             continue
         fi
         
+        # Create the index
         response=$(curl -k -s -w "\n%{http_code}" -u ${OPENSEARCH_USER}:${OPENSEARCH_PASS} \
             -X PUT "${OPENSEARCH_URL}/${index_name}" \
             -H "Content-Type: application/json" \
             -d "$index_def")
         
         http_code=$(echo "$response" | tail -n1)
+        body=$(echo "$response" | sed '$d')
         
         if [ "$http_code" = "200" ] || [ "$http_code" = "201" ]; then
             echo "  ✓ Created successfully"
         elif [ "$http_code" = "400" ]; then
-            if echo "$response" | grep -q "resource_already_exists_exception"; then
+            if echo "$body" | grep -q "resource_already_exists_exception"; then
                 echo "  ⚠ Already exists"
             else
                 echo "  ✗ Error creating index"
+                echo "  Response: $body" | head -c 200
             fi
         else
             echo "  ✗ HTTP $http_code"
+            echo "  Response: $body" | head -c 200
         fi
         
         echo ""
