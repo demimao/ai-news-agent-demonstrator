@@ -13,8 +13,6 @@ services:
       - OPENSEARCH_PASS=admin
       - OPENSEARCH_HOST=opensearch
       - OPENSEARCH_PORT=9200
-      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/cluster-summary
-      - N8N_STYLE_WEBHOOK_URL=http://n8n:5678/webhook/style
     networks:
       - opensearch_internal_net
       - n8n-network
