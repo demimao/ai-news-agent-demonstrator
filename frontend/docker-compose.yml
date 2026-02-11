@@ -1,24 +1,23 @@
-version: '3.8'
-
 services:
   dashboard:
     build:
       context: ./dashboard
+      dockerfile: Dockerfile
     container_name: dashboard
     ports:
       - "8501:8501"
     volumes:
-      - ./dashboard/app.py:/app/app.py
       - ./dashboard:/app
     environment:
       - OPENSEARCH_USER=admin
       - OPENSEARCH_PASS=admin
-      - N8N_WEBHOOK_URL=http://host.docker.internal:5678/webhook/cluster-summary
+      - OPENSEARCH_HOST=opensearch
+      - OPENSEARCH_PORT=9200
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/cluster-summary
+      - N8N_STYLE_WEBHOOK_URL=http://n8n:5678/webhook/style
     networks:
       - opensearch_internal_net
       - n8n-network
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
 networks:
