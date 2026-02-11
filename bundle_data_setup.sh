@@ -1,0 +1,267 @@
+#!/usr/bin/env bash
+
+# SWP News Summary - Bundle Data Setup (No images.tar)
+#
+# Purpose:
+# - Restore n8n and OpenSearch data from bundle tarballs / backups
+# - Ensure required Docker networks and volumes exist
+# - Start all services using existing setup scripts / compose files
+# - DOES NOT use images.tar (images will be pulled/built as in complete_setup)
+#
+# Safety:
+# - Backs up existing ~/.n8n before overwriting
+# - Overwrites opensearch-data volume only after confirmation
+# - Does not remove containers; setup scripts handle recreating theirs
+
+set -euo pipefail
+
+DRY_RUN="${DRY_RUN:-false}"
+
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+BASE_DIR="${HOME}/SWP-News-Summary"
+N8N_DIR="${BASE_DIR}/n8n"
+BUNDLE_DIR="${BUNDLE_DIR:-${N8N_DIR}/bundle}"
+
+# Networks / volume (same as complete_setup)
+OPENSEARCH_NETWORK="opensearch_internal_net"
+N8N_NETWORK="n8n-network"
+OPENSEARCH_VOLUME="opensearch-data"
+
+run() {
+  if [ "${DRY_RUN}" = "true" ]; then
+    echo -e "${YELLOW}[DRY RUN]${NC} $*"
+  else
+    eval "$@"
+  fi
+}
+
+log_step()  { echo -e "${YELLOW}▶${NC} $*"; }
+log_ok()    { echo -e "${GREEN}✓${NC} $*"; }
+log_err()   { echo -e "${RED}✗${NC} $*"; }
+log_info()  { echo -e "${CYAN}ℹ${NC} $*"; }
+
+check_docker() {
+  log_step "Checking Docker daemon..."
+  if ! run "docker info >/dev/null 2>&1"; then
+    log_err "Docker is not running. Start Docker Desktop and re-run this script."
+    exit 1
+  fi
+  log_ok "Docker is running."
+}
+
+ensure_network() {
+  local name="$1"
+  log_step "Ensuring Docker network '${name}' exists..."
+  if docker network ls --format '{{.Name}}' | grep -qx "${name}"; then
+    log_ok "Network '${name}' already exists."
+  else
+    run "docker network create '${name}' >/dev/null"
+    log_ok "Network '${name}' created."
+  fi
+}
+
+ensure_volume() {
+  local name="$1"
+  log_step "Ensuring Docker volume '${name}' exists..."
+  if docker volume ls --format '{{.Name}}' | grep -qx "${name}"; then
+    log_ok "Volume '${name}' already exists."
+  else
+    run "docker volume create '${name}' >/dev/null"
+    log_ok "Volume '${name}' created."
+  fi
+}
+
+restore_n8n_data() {
+  local backup_dir="${N8N_DIR}/n8n-backup"
+  local tar_src="${BUNDLE_DIR}/n8n-data.tar.gz"
+  local target="${HOME}/.n8n"
+
+  if [ -d "${backup_dir}" ]; then
+    log_step "Restoring n8n data from directory backup: ${backup_dir} -> ${target}"
+    if [ -d "${target}" ]; then
+      local backup="${HOME}/.n8n_backup_$(date +%Y%m%d-%H%M%S)"
+      log_step "Backing up existing ~/.n8n to ${backup}..."
+      run "mv '${target}' '${backup}'"
+    fi
+    run "mkdir -p '${target}'"
+    run "cp -a '${backup_dir}/.' '${target}/'"
+    log_ok "n8n data restored from n8n-backup directory (or simulated in DRY-RUN)."
+    return 0
+  fi
+
+  if [ -f "${tar_src}" ]; then
+    log_step "Restoring n8n data from tarball: ${tar_src} -> ${target}"
+    if [ -d "${target}" ]; then
+      local backup="${HOME}/.n8n_backup_$(date +%Y%m%d-%H%M%S)"
+      log_step "Backing up existing ~/.n8n to ${backup}..."
+      run "mv '${target}' '${backup}'"
+    fi
+    run "mkdir -p '${target}'"
+    # Tar has leading .n8n/, strip it so files land directly in ~/.n8n
+    run "tar xzf '${tar_src}' -C '${target}' --strip-components=1"
+    log_ok "n8n data restored from n8n-data.tar.gz (or simulated in DRY-RUN)."
+    return 0
+  fi
+
+  log_info "No n8n-backup directory or n8n-data.tar.gz found – skipping n8n data restore."
+}
+
+restore_opensearch_data() {
+  local tar_src="${BUNDLE_DIR}/opensearch-data.tar.gz"
+
+  if [ ! -f "${tar_src}" ]; then
+    log_info "No opensearch-data.tar.gz found in ${BUNDLE_DIR} – skipping OpenSearch data restore."
+    return 0
+  fi
+
+  log_step "Restoring OpenSearch data from ${tar_src} into ${OPENSEARCH_VOLUME} volume..."
+
+  local cmd="
+    rm -rf /data/* && \
+    tar xzf /backup/opensearch-data.tar.gz -C /data
+  "
+
+  run "docker run --rm \
+    -v ${OPENSEARCH_VOLUME}:/data \
+    -v '${BUNDLE_DIR}':/backup:ro \
+    busybox sh -c \"${cmd}\""
+
+  log_ok "OpenSearch data restored from tar (or simulated in DRY-RUN)."
+}
+
+start_opensearch_stack() {
+  local compose_dir="${BASE_DIR}/opensearch"
+  local compose_file="${compose_dir}/docker-compose.yml"
+
+  if [ ! -f "${compose_file}" ]; then
+    log_info "No opensearch/docker-compose.yml found – skipping OpenSearch stack."
+    return 0
+  fi
+
+  log_step "Starting OpenSearch stack via docker-compose..."
+  (
+    cd "${compose_dir}"
+    if command -v docker-compose >/dev/null 2>&1; then
+      run "docker-compose up -d"
+    else
+      run "docker compose up -d"
+    fi
+  )
+  log_ok "OpenSearch stack started (or simulated in DRY-RUN)."
+}
+
+start_n8n() {
+  local script="${N8N_DIR}/docker/n8n/setup_n8n.sh"
+  if [ ! -f "${script}" ]; then
+    log_info "No setup_n8n.sh found at ${script} – skipping n8n."
+    return 0
+  fi
+
+  log_step "Running n8n setup script (will pull image if needed)..."
+  run "bash '${script}'"
+  log_ok "n8n setup script finished (or simulated in DRY-RUN)."
+}
+
+start_llm_and_ollama() {
+  local script="${N8N_DIR}/docker/llm-service/setup-llm-service.sh"
+  if [ ! -f "${script}" ]; then
+    log_info "No LLM/Ollama setup script found at ${script} – skipping."
+    return 0
+  fi
+
+  log_step "Running LLM + Ollama setup script..."
+  run "bash '${script}'"
+  log_ok "LLM + Ollama setup script finished (or simulated in DRY-RUN)."
+}
+
+start_crawler_api() {
+  local script="${N8N_DIR}/docker/crawler/setup-crawler-service.sh"
+  if [ ! -f "${script}" ]; then
+    log_info "No crawler setup script found at ${script} – skipping."
+    return 0
+  fi
+
+  log_step "Running crawler-api setup script..."
+  run "bash '${script}'"
+  log_ok "crawler-api setup script finished (or simulated in DRY-RUN)."
+}
+
+start_dashboard() {
+  local script="${N8N_DIR}/docker/streamlit-frontend/setup-frontend-service.sh"
+  if [ ! -f "${script}" ]; then
+    log_info "No dashboard setup script found at ${script} – skipping."
+    return 0
+  fi
+
+  log_step "Running dashboard setup script..."
+  run "bash '${script}'"
+  log_ok "dashboard setup script finished (or simulated in DRY-RUN)."
+}
+
+main() {
+  echo ""
+  echo "╔════════════════════════════════════════════════════════════╗"
+  echo "║   SWP NEWS SUMMARY - BUNDLE DATA SETUP (NO IMAGES.TAR)    ║"
+  echo "╚════════════════════════════════════════════════════════════╝"
+  echo ""
+  echo "  Base directory: ${BASE_DIR}"
+  echo "  n8n directory : ${N8N_DIR}"
+  echo "  Bundle dir    : ${BUNDLE_DIR}"
+  echo ""
+
+  if [ "${DRY_RUN}" = "true" ]; then
+    log_info "Running in DRY-RUN mode (no changes will be applied)."
+    echo ""
+  fi
+
+  check_docker
+
+  # 1) Networks & volume
+  ensure_network "${OPENSEARCH_NETWORK}"
+  ensure_network "${N8N_NETWORK}"
+  ensure_volume "${OPENSEARCH_VOLUME}"
+  echo ""
+
+  # 2) Restore data from bundle/backups
+  restore_n8n_data
+
+  if [ -f "${BUNDLE_DIR}/opensearch-data.tar.gz" ]; then
+    echo ""
+    echo "Restore OpenSearch data from bundle into ${OPENSEARCH_VOLUME} volume (overwrites current contents)? [y/N]"
+    read -r REPLY
+    if [[ "${REPLY}" =~ ^[Yy]$ ]]; then
+      restore_opensearch_data
+    else
+      log_info "Skipping OpenSearch data restore."
+    fi
+  fi
+
+  echo ""
+  echo "Start containers (OpenSearch, n8n, LLM, crawler, dashboard) now? [y/N]"
+  read -r REPLY
+  if [[ "${REPLY}" =~ ^[Yy]$ ]]; then
+    start_opensearch_stack
+    start_n8n
+    start_llm_and_ollama
+    start_crawler_api
+    start_dashboard
+  else
+    log_info "Skipping container startup. You can run setup scripts manually later."
+  fi
+
+  echo ""
+  log_ok "bundle_data_setup.sh finished."
+  echo ""
+  echo "Usage examples:"
+  echo "  DRY_RUN=true ./bundle_data_setup.sh    # Show what would happen, no changes"
+  echo "  ./bundle_data_setup.sh                 # Real run (no images.tar used)"
+  echo ""
+}
+
+main "$@"
+

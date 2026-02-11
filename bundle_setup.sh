@@ -93,8 +93,30 @@ restore_images_from_bundle() {
   fi
 
   log_step "Loading Docker images from ${images_tar}..."
+
+  # Show basic info so it doesn't look stuck
+  if command -v stat >/dev/null 2>&1; then
+    local size_bytes
+    size_bytes=$(stat -f '%z' "${images_tar}" 2>/dev/null || stat -c '%s' "${images_tar}" 2>/dev/null || echo "?")
+    log_info "Bundle size: ${size_bytes} bytes"
+  fi
+
+  local start_ts
+  start_ts=$(date +"%Y-%m-%d %H:%M:%S")
+  log_info "Start time: ${start_ts}"
+  log_info "This can take several minutes on first run. Command:"
+  echo "  docker load -i '${images_tar}'"
+  echo ""
+
+  local start_secs=$SECONDS
   run "docker load -i '${images_tar}'"
+  local end_secs=$SECONDS
+  local end_ts
+  end_ts=$(date +"%Y-%m-%d %H:%M:%S")
+  local elapsed=$((end_secs - start_secs))
+
   log_ok "Images from bundle loaded (or simulated in DRY-RUN)."
+  log_info "End time:   ${end_ts} (elapsed ~${elapsed}s)"
 }
 
 restore_n8n_data_from_bundle() {
@@ -128,7 +150,9 @@ restore_n8n_data_from_bundle() {
     fi
 
     run "mkdir -p '${target}'"
-    run "tar xzf '${tar_src}' -C '${target}'"
+    # Tar has paths like '.n8n/database.sqlite', so strip the first component
+    # so files end up directly under ~/.n8n instead of ~/.n8n/.n8n/...
+    run "tar xzf '${tar_src}' -C '${target}' --strip-components=1"
     log_ok "n8n data restored from n8n-data.tar.gz (or simulated in DRY-RUN)."
     return 0
   fi
