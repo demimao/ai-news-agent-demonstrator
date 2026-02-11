@@ -8,9 +8,30 @@
 
 ## Executive Summary
 
-Initial processing of 30 articles took **~3.5 hours** with 3 timeouts. After optimization, this was reduced to **~27 minutes** with zero timeouts — a **7.8x speedup**. However, production runs revealed instability under concurrent load, with timeouts reappearing intermittently. 
+Initial processing of 30 articles took **~3.5 hours** with 3 timeouts. After optimization, this was reduced to **~27 minutes** with zero timeouts — a **7.8x speedup**. However, production runs revealed instability under concurrent load, with timeouts reappearing intermittently. Test reports on 12 CPU cores was reported on native running. 
 
-**Note:** 12 CPU deployment shows significantly better performance and stability compared to 4 CPU deployment.
+### Docker Performance Impact on Mac M-Series
+
+**Critical Limitation**: Running Ollama in Docker on Mac M-Series chips **cannot access the Apple Silicon GPU/Neural Engine**.
+
+**Why This Matters:**
+1. **Docker uses a Linux VM** on macOS which has no access to Metal/GPU acceleration
+2. **CPU-only inference** is 10-20x slower than native GPU-accelerated inference
+3. **16-core GPU sits unused** while the CPU maxes out at 1380% (nearly all 14 cores)
+
+**Current Performance (Docker, CPU-only):**
+- Translation: ~9 minutes for 30 articles
+- Summarization: ~10-18 minutes for 30 articles  
+- Total: ~20-27 minutes (best case, 4 CPU)
+- Timeouts: Frequent under concurrent load
+
+**Expected Performance (Native macOS with GPU):**
+- Translation: ~30-60 seconds for 30 articles 
+- Summarization: ~1-2 minutes for 30 articles 
+- Total: **~2-3 minutes** (vs 20-27 minutes)
+- Timeouts: Virtually eliminated due to faster processing
+
+**Note:** Still 12 CPU deployment shows significantly better performance and stability compared to 4 CPU deployment.
 
 ---
 ## Pipeline Flow
