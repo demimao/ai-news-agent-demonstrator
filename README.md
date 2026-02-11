@@ -1,16 +1,18 @@
-# SWP News Summary Pipeline
+# SWP News Summary – n8n & Bundle Setup
 
-Automated news aggregation, summarization, and visualization system using n8n, web crawlers, and LLM-powered summarization.
+Automated news aggregation, clustering, summarization, categorization, and visualization system using **n8n**, **OpenSearch**, a **crawler API**, **LLM service**, and a **Streamlit dashboard**.
+
+This README reflects the **current M3 setup** and the **bundle-based data restore** flow.
 
 ## 📋 Table of Contents
 
 - [Overview](#overview)
 - [Architecture](#architecture)
 - [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Workflow Setup](#workflow-setup)
-- [Usage](#usage)
+- [Installation & Base Layout](#installation--base-layout)
+- [Bundle-Based Setup (`bundle_data_setup.sh`)](#bundle-based-setup-bundle_data_setupsh)
+- [Services & Ports](#services--ports)
+- [Workflows & Documentation](#workflows--documentation)
 - [Project Structure](#project-structure)
 - [Troubleshooting](#troubleshooting)
 
@@ -18,45 +20,49 @@ Automated news aggregation, summarization, and visualization system using n8n, w
 
 ## 🎯 Overview
 
-This project creates an end-to-end pipeline that:
-1. **Crawls** news articles from multiple sources (BBC, NY Times, Fox News, Guardian, NBC, Yahoo Finance)
-2. **Summarizes** each article individually using LLM (BART model for Milestone 1)
-3. **Generates** mega-summaries grouped by news source
-4. **Visualizes** results in an interactive HTML dashboard
+The current system (Milestone 3) provides an end‑to‑end pipeline that:
 
-### Key Features (Milestone 1)
+1. **Crawls** news articles from many sources via a Python **crawler API**.
+2. **Indexes** them into OpenSearch (`articles` index).
+3. **Clusters** articles incrementally using an LLM + **KNN-based** merge/create logic.
+4. **Generates** per‑cluster summaries, topic labels, and keywords.
+5. **Categorizes** clusters into semantic categories (e.g. Politics, Tech).
+6. **Builds** **mega summaries** per category.
+7. **Serves** summaries via:
+   - Webhook endpoints (cluster summaries, styling),
+   - A Streamlit dashboard on top of OpenSearch.
 
--  Automated news collection every 2 hours
--  AI-powered summarization using Facebook's BART model
--  Source-specific mega summaries (if ..._bysource workflow used)
--  Interactive web dashboard with source filtering
--  Dockerized architecture for easy deployment
+Most of this logic lives in **n8n M3 workflows** (see [Workflows & Documentation](#workflows--documentation)).
 
 ---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    n8n Container                        │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐ │
-│  │   Crawler    │→│ LLM Summary  │→│ Mega Summary │ │
-│  │   Workflow   │  │   Workflow   │  │   Workflow   │ │
-│  └──────────────┘  └──────────────┘  └──────────────┘ │
-│         ↓                 ↓                  ↓          │
-└─────────┼─────────────────┼──────────────────┼─────────┘
-          ↓                 ↓                  ↓
-    ┌─────────┐      ┌─────────────┐    ┌──────────┐
-    │Crawler  │      │ LLM Service │    │Dashboard │
-    │ Python  │      │  Container  │    │   HTML   │
-    └─────────┘      └─────────────┘    └──────────┘
-```
++------------------------------------------------------------------+
+|                       Docker Network                             |
+|------------------------------------------------------------------|
+|                                                                  |
+|  [Crawler] ─────▶ [n8n] ─────▶ [llm-service] ─────▶ [Ollama]   |
+|                     │                                            |
+|                     │                                            |
+|                     ├────────────▶ [Dashboard]                   |
+|                     │                 │                          |
+|                     │                 ▼                          |
+|                     └────────────▶ [OpenSearch]                  |
+|                                                                  |
++------------------------------------------------------------------+
 
-**Components:**
-- **n8n**: Workflow orchestration and automation
-- **Web Crawler**: Python-based news article scraper
-- **LLM Service**: FastAPI + PyTorch + BART for summarization
-- **Dashboard**: Interactive HTML visualization
+
+- **OpenSearch**: main data store (`articles`, `clusters`, `cluster_summaries`,
+  `article_summaries`, `mega_summaries`, `llm_batch`, …).
+- **n8n**: orchestrates the **M3 workflows** (crawler, clustering, categorization, mega summaries, webhooks).  
+  All data from crawler and LLM is **written to OpenSearch by n8n** – those services never talk to OpenSearch directly.
+- **crawler‑api**: Python service providing per‑source endpoints (CNN, Guardian, FAZ, NTV, …), called **only by n8n**.
+- **llm‑service**: FastAPI server exposing endpoints like `/cluster_create`, `/cluster_summarize`, `/topic_label`, `/keyword_extract`, `/mega_summarize`, `/summary_style`, `/translate_cluster_summary`.  
+  It is called **only by n8n**, and it is the only component that talks to Ollama.
+- **Ollama**: separate container hosting models (e.g. `llama3.2:3b`); **llm‑service⇄Ollama** communication only.
+- **dashboard**: Streamlit frontend that **only talks to n8n and OpenSearch** (for data and actions), never directly to crawler or LLM/Ollama.
 
 ---
 
@@ -66,295 +72,200 @@ This project creates an end-to-end pipeline that:
 
 - **Docker Desktop** (or Docker Engine + Docker Compose)
   - Version 20.10 or higher
-  - [Download Docker Desktop](https://www.docker.com/products/docker-desktop)
-  
 - **Git**
-  - For cloning repositories
-  - [Download Git](https://git-scm.com/downloads)
+  - For cloning this repository
 
-- **System Requirements**
-  - **RAM**: Minimum 8GB (16GB recommended for LLM)
-  - **Disk Space**: ~5GB free space
-    - PyTorch: ~2GB
-    - BART model: ~1.6GB
-    - n8n + dependencies: ~500MB
-  - **OS**: macOS, Linux, or Windows with WSL2
+### Recommended System
 
-### Recommended
+- **RAM**: 16GB recommended (8GB minimum)
+- **Disk**: 10GB+ free (OpenSearch, images, models)
+- **OS**: macOS, Linux, or Windows with WSL2
+- Terminal with `bash` support
 
-- Terminal with bash support
-- Basic familiarity with Docker and command line
+The current LLM stack runs via **Ollama**, with the active model configured by `OLLAMA_MODEL` in `docker/llm-service/config.sh` and pulled by `setup-llm-service.sh` (see `n8n/docs/ollama-optimization-trials.md` for tuning details and recommended model settings).
 
 ---
 
-## 🚀 Installation
+## 🚀 Installation & Base Layout
 
-### Step 1: Clone Repositories
+Clone the main repository:
 
 ```bash
-# Navigate to your desired installation directory
-cd ~/Desktop  # or wherever you want to install
-
-# Clone the main repository (n8n-pipeline branch)
-git clone -b n8n-pipeline https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git SWP-News-Summary
+cd "${HOME}"
+git clone https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git SWP-News-Summary
 cd SWP-News-Summary
-
-# Clone the web crawler (into same directory)
-git clone -b WebCrawlerMain https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git cswspws25-WebCrawlerMain
-
-# Clone the LLM pipeline (into same directory)
-git clone -b llm-pipeline https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git cswspws25-llm-pipeline
 ```
 
-**Expected Directory Structure:**
-```
-SWP-News-Summary/                    # Main project (n8n-pipeline branch)
-├── dashboard/                       # Dashboard files
-├── Milestone 1/                     # Workflow files
-├── Milestone 2/                     # Workflow files
-├── config.sh                        # Configuration file
-├── setup_n8n_ultimate.sh           # Setup script
-├── README.md                        # This file
-├── cswspws25-WebCrawlerMain/       # Web crawler branch
-│   └── main.py
-└── cswspws25-llm-pipeline/         # LLM pipeline branch
-    ├── src/
-    └── data/
-```
+The current stack expects:
+
+- Project root: `~/SWP-News-Summary`
+- n8n code and scripts: `~/SWP-News-Summary/n8n`
+- OpenSearch stack: `~/SWP-News-Summary/opensearch`
+- Frontend dashboard: `~/SWP-News-Summary/frontend`
+- LLM stack : `~/SWP-News-Summary/cswspws25-m3-final`
+- Crawler : `~/SWP-News-Summary/cswspws25-WebCrawlerMain`
+
+
+The easiest way to bring up a full stack from prepared backups is:
+
+- `n8n/bundle_data_setup.sh` (see next section).
+
+Legacy scripts like `setup_n8n_ultimate.sh` and the old Milestone 1/2 workflows are kept for reference but are **not the primary entry point** for the current M3 pipeline.
 
 ---
 
-## ⚙️ Configuration
+## 🧱 Bundle-Based Setup (`bundle_data_setup.sh`)
 
-### Step 2: Edit Configuration
+**Script:** `n8n/bundle_data_setup.sh`  
+**Purpose:** Set up networks/volumes, restore n8n/OpenSearch data from backups, and start all containers 
+**Safety:** backs up **existing** n8n data and asks before overwriting OpenSearch volume.
 
-Edit `config.sh` to match your installation path:
+### What It Does
+
+In order:
+
+1. **Checks Docker**
+   - Fails fast if the Docker daemon is not running.
+
+2. **Ensures infrastructure**
+   - Creates Docker networks:
+     - `opensearch_internal_net`
+     - `n8n-network`
+   - Ensures OpenSearch volume:
+     - `opensearch-data`
+
+3. **Restores n8n data**
+   - If `n8n/n8n-backup/` exists:
+     - Backs up current `~/.n8n` as `~/.n8n_backup_YYYYMMDD-HHMMSS`
+     - Copies `n8n-backup/` into `~/.n8n`
+   - Else if `n8n/bundle/n8n-data.tar.gz` exists:
+     - Backs up current `~/.n8n` as above
+     - Extracts the tarball into `~/.n8n` with `--strip-components=1`
+   - Else:
+     - Skips n8n restore and leaves current data in place.
+
+4. **Optionally restores OpenSearch volume**
+   - If `n8n/bundle/opensearch-data.tar.gz` exists:
+     - Prompts: **“Restore OpenSearch data from bundle into opensearch-data volume?”**
+     - On **yes**: wipes the volume and untars into `/data` (busybox container).
+     - On **no**: keeps existing OpenSearch data.
+
+5. **Optionally starts all services**
+   - Prompts: **“Start containers (OpenSearch, n8n, LLM, crawler, dashboard) now?”**
+   - On **yes**, it:
+     - Starts the **OpenSearch** stack via `opensearch/docker-compose.yml`.
+     - Runs `opensearch/scripts/restore_indices.sh` to ensure indices (e.g. `clusters`, `articles`, etc.) exist.
+     - Runs `n8n/docker/n8n/setup_n8n.sh`.
+     - Runs `n8n/docker/llm-service/setup-llm-service.sh`.
+     - Runs `n8n/docker/crawler/setup-crawler-service.sh`.
+     - Runs `n8n/docker/streamlit-frontend/setup-frontend-service.sh`.
+
+### DRY-RUN Mode
+
+You can preview everything **without making changes**:
 
 ```bash
-nano config.sh  # or use your preferred editor
+cd ~/SWP-News-Summary/n8n
+DRY_RUN=true ./bundle_data_setup.sh
 ```
 
-**Update the BASE_DIR:**
+Real run:
+
 ```bash
-# Change this line to your actual installation path
-BASE_DIR="$HOME/Desktop/SWP-News-Summary"
+./bundle_data_setup.sh
 ```
 
-**Configuration Variables:**
-- `BASE_DIR`: Main project directory
-- `CRAWLER_PATH`: Path to web crawler (auto-set)
-- `LLM_PATH`: Path to LLM service (auto-set)
-- `DASH_PATH`: Path to dashboard files (auto-set)
-- `N8N_PORT`: n8n web interface port (default: 5678)
-- `LLM_PORT`: LLM API port (default: 8001)
-- `TIMEZONE`: System timezone (default: Europe/Berlin)
+### After a Successful Run
 
-**Save and exit** (Ctrl+X, then Y, then Enter in nano)
+- OpenSearch containers running and reachable on `opensearch_internal_net`.
+- n8n container running with M3 workflows already present in `~/.n8n`.
+- llm‑service container running with its API exposed.
+- crawler‑api and Streamlit dashboard containers running and on the right networks.
 
 ---
 
-## 🔧 Setup
+## 🌐 Services & Ports
 
-### Step 3: Run Setup Script
+After `bundle_data_setup.sh` (or the individual setup scripts), you typically have:
 
-Make the setup script executable and run it:
+- **n8n**: `http://localhost:5678` (require user account)
+- **llm‑service**: `http://localhost:8001`
+- **OpenSearch HTTP**: `https://localhost:9200` (may require auth)
+- **Dashboard (Streamlit)**: `http://localhost:8501`
 
-```bash
-chmod +x setup_n8n_ultimate.sh
-./setup_n8n_ultimate.sh
-```
-
-**Setup Options:**
-```
-1) n8n only (with crawler)       - Quick setup for testing workflows
-2) LLM service only               - Only LLM container
-3) Both n8n and LLM (full setup) - Complete installation (recommended)
-```
-
-**Choose option 3** for full installation.
-
-### What Happens During Setup:
-
-1. **n8n Container Setup** (~2 minutes)
-   - Pulls n8n Docker image
-   - Creates container with mounted volumes
-   - Installs Python and crawler dependencies
-   - Sets up virtual environment
-
-2. **LLM Service Setup** (~5-10 minutes)
-   - Creates Python 3.10 container
-   - Downloads PyTorch (~2GB)
-   - Downloads BART model (~1.6GB)
-   - Starts FastAPI server on port 8001
-
-3. **Network Configuration**
-   - Creates Docker network
-   - Connects both containers
-
-### ⏳ Wait for LLM Setup
-
-The LLM service downloads large files in the background. **Wait 5-10 minutes** before proceeding.
-
-**Check progress:**
-```bash
-docker logs -f llm-service
-```
-
-**Wait for this message:**
-```
-Model downloaded! Starting server...
-INFO:     Application startup complete.
-```
-
-Press **Ctrl+C** to exit logs.
-
-**Test LLM API:**
-```bash
-# Test if LLM is ready
-curl http://localhost:8001/docs
-
-# Should return HTML with API documentation
-```
+> Inside Docker networks, containers talk to each other via hostnames like
+> `opensearch:9200`, `llm-service:8001`, `crawler-api:8000`, `n8n:5678`.
 
 ---
 
-## 📋 Workflow Setup
+## 📚 Workflows & Documentation
 
-### Step 4: Import Workflows into n8n
+Detailed n8n workflow docs live under:
 
-1. **Open n8n:**
-   ```
-   http://localhost:5678
-   ```
+- `n8n/workflows/docs/`
 
-2. **Create Account** (first time only)
-   - Email: your-email@example.com
-   - Password: (your choice)
+Start with:
 
-3. **Import Workflows:**
+- `M3_Workflows_Overview.md` – high-level overview of all M3 workflows.
 
-   Navigate to **Workflows** → **Import from File**
+Then dive into the specific pieces:
 
-   Import these files **for end to end pipeline**:
+- `M3_News_Crawler.md` – news ingestion into `articles`.
+- `M3_Incremental_Clustering_KNN.md` – incremental clustering with KNN. (legacy)
+- `M3_Clustering_Summary_Label.md` – clustering + summary + label pipeline. (extended version -Incremental)
+- `M3_Cluster_Summary_And_Label.md` – sub-workflow for cluster summaries + labels + keywords.
+- `M3_Category_Mapping_For_Clusters.md` – per-cluster category assignment.
+- `M3_Categorize_Clusters_Workflow_Technical_Overview.md` – full categorization + mega summaries.
+- `M3_Mega_Summary_Workflow.md` / `M3_Mega_Summary_Sub_Workflow.md` – category-level mega summaries.
+- `M3_Webhook_Cluster_Summary.md` – public cluster summary webhook.
+- `M3_Summary_Style_Workflow.md` – styling endpoint for summaries.
+- `M3_Translation_Workflow.md` – translation of summaries and labels.
 
-   **From `Milestone 1/` folder:**
-   ```
-   M1 News Pipeline.json
-   ```
-   or   
-
-    ```
-   M1 News Pipeline_bysource.json
-   ```
-
-   **From `Milestone 2/` folder:** (doesn't have end-to-end pipeline yet)
-   ```
-   NewsCrawler RSS v2.json.
-
-   ```
-You can also check the workflows one-by-one from the folders for reference.
-4. **Activate Workflows:**
-   
-   Click each workflow and toggle **Active** switch to enable automatic execution.
-
-
----
-
-## 🎮 Usage
-
-### Running the Pipeline
-
-#### Automatic (Scheduled)
-
-The pipeline runs **every 2 hours** automatically once activated.
-
-#### Manual Trigger
-
-1. Open **Your Pipeline** in n8n
-2. Click **Test workflow** button
-3. Watch the execution:
-   ```
-   🗑️ Cleanup Old Files
-       ↓
-   1️⃣ Run Crawler (fetches articles)
-       ↓
-   2️⃣ Trigger LLM Summarization (processes each article)
-       ↓
-   3️⃣ Trigger Mega Summary (creates source summaries)
-       ↓
-   ✅ Pipeline Complete
-   ```
-
-### Viewing Results
-
-#### Dashboard
-
-**Open dashboard:**
-```
-http://localhost:5678/webhook/json-view
-```
-or
-
-```
-http://localhost:5678/webhook/json-view-source
-
-```
-Depending on which mega summary workflow you used.
-
-**Features:**
-- 📊 **Mega Summaries*: Combined summaries
-- 📰 **Individual Articles**: All articles
-- 📱 **Responsive Design**: Works on mobile and desktop
-
-#### Data Files
-
-**Success logs:**
-```bash
-# Individual summaries
-ls cswspws25-llm-pipeline/data/successes/success_*.json
-
-# Mega summaries
-ls cswspws25-llm-pipeline/data/successes/success_mega_*.json
-```
-
-**Error logs:**
-```bash
-ls cswspws25-llm-pipeline/data/errors/
-```
+Because the `.n8n` directory is restored from backup, all these workflows should already
+exist in the n8n UI – **no manual import necessary** in the typical bundle-based setup. If not workflows can be found under n8n/workflows/n8n json
 
 ---
 
 ## 📁 Project Structure
 
-```
+Simplified layout for the current M3 setup:
+
+```text
 SWP-News-Summary/
 │
-├── config.sh                          # Configuration file
-├── setup_n8n_ultimate.sh             # Setup script
-├── README.md                          # This file
+├── n8n/
+│   ├── bundle/
+│   │   ├── n8n-data.tar.gz # could be also downloaded directly from drive
+│   │   └── opensearch-data.tar.gz
+│   ├── bundle_data_setup.sh
+│   ├── complete_setup.sh                 # Legacy setup
+│   ├── docker/
+│   │   ├── n8n/setup_n8n.sh
+│   │   ├── llm-service/setup-llm-service.sh
+│   │   ├── crawler/setup-crawler-service.sh
+│   │   └── streamlit-frontend/setup-frontend-service.sh
+│   ├── docs/
+│   │   ├── ollama-optimization-trials.md         # Test Results
+│   ├── workflows/
+│   │   ├── n8n json/                     # Exported workflows
+│   │   └── docs/                         # M3_* docs
+│   └── README.md                         # This file
 │
-├── dashboard/                         # Dashboard files
-│   └── render_html.py                # HTML generator
-│   └── render_bysource_html.py                # HTML generator
+├── opensearch/
+│   ├── docker-compose.yml
+│   └── scripts/restore_indices.sh
 │
-├── Milestone 1/                       # Initial workflows
-│   ├── M1 News Pipeline.json         # End-to-end pipeline
-│
-├── Milestone 2/                       # Advanced workflows
-│   ├── NewsCrawler RSS v2.json       # RSS-based crawler workflow
-│
+├── frontend/                             # Streamlit dashboard
+│   └── ...
 ├── cswspws25-WebCrawlerMain/         # Web crawler (separate branch)
 │   ├── main.py                       # Main crawler script
-│   ├── ...
-│   └── articles.json                 # Output file
+│   ├── NBC
+│   └── ...
 │
-└── cswspws25-llm-pipeline/           # LLM service (separate branch)
+└── cswspws25-m3-final/           # LLM service (separate branch)
     ├── src/
     │   └── api/
     │       └── main.py               # FastAPI server
-    ├── data/
-    │   ├── successes/                # Summary outputs
-    │   └── errors/                   # Error logs
     └── ...
 ```
 
@@ -483,10 +394,10 @@ The crawler collects articles from:
 
 ### LLM Model
 
-- **Model**: Facebook BART-large-CNN
-- **Size**: ~1.6GB
-- **Purpose**: Extractive + abstractive summarization
-- **Performance**: CPU-optimized (no GPU required)
+- **Runtime**: Ollama (running in a dedicated container)
+- **Model selection**: Controlled via `OLLAMA_MODEL` in `docker/llm-service/config.sh` (default is currently `llama3.2:3b`, see `n8n/docs/ollama-optimization-trials.md` for tuning history)
+- **Purpose**: Extractive + abstractive summarization, translation, labeling, and keyword extraction
+- **Performance**: CPU‑only in Docker on macOS (no GPU/Neural Engine access), so throughput depends heavily on your CPU cores and the chosen model size
 
 ### Ports
 
