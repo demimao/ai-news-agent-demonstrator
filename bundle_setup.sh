@@ -284,6 +284,56 @@ run_dashboard() {
   log_ok "dashboard setup script finished (or simulated in DRY-RUN)."
 }
 
+connect_service_to_opensearch_network() {
+  local service_name="$1"
+
+  # Only attempt if both containers exist
+  if ! docker ps -a --format '{{.Names}}' | grep -qx "${service_name}"; then
+    log_info "Container '${service_name}' not found – skipping OpenSearch network connect."
+    return 0
+  fi
+  if ! docker ps -a --format '{{.Names}}' | grep -qx "opensearch"; then
+    log_info "OpenSearch container not found – skipping OpenSearch network connect for '${service_name}'."
+    return 0
+  fi
+
+  log_step "Connecting '${service_name}' to the same network(s) as OpenSearch (like complete_setup)..."
+
+  # Detect which networks OpenSearch is on
+  local opensearch_networks
+  opensearch_networks=$(docker inspect "opensearch" --format '{{range $key, $value := .NetworkSettings.Networks}}{{$key}} {{end}}')
+
+  if [ -z "${opensearch_networks}" ]; then
+    log_info "OpenSearch is not attached to any user-defined network – skipping."
+    return 0
+  fi
+
+  log_info "OpenSearch is on networks: ${opensearch_networks}"
+
+  # Prefer opensearch_internal_net or opensearch_default if present
+  local target_network=""
+  for network in ${opensearch_networks}; do
+    if [ "${network}" = "${OPENSEARCH_NETWORK}" ] || [ "${network}" = "opensearch_default" ] || [ "${network}" = "opensearch_internal_net" ]; then
+      target_network="${network}"
+      break
+    fi
+  done
+
+  # If no preferred network found, just take the first one
+  if [ -z "${target_network}" ]; then
+    target_network=$(echo "${opensearch_networks}" | awk '{print $1}')
+  fi
+
+  if [ -z "${target_network}" ]; then
+    log_info "Could not determine a target OpenSearch network – skipping."
+    return 0
+  fi
+
+  log_step "Connecting '${service_name}' to OpenSearch network: ${target_network}"
+  run "docker network connect '${target_network}' '${service_name}' 2>/dev/null || true"
+  log_ok "'${service_name}' connected to ${target_network} (or already connected)."
+}
+
 main() {
   echo ""
   echo "╔════════════════════════════════════════════════════════════╗"
@@ -357,6 +407,10 @@ main() {
     run_llm_and_ollama
     run_crawler_api
     run_dashboard
+    # Ensure n8n and dashboard can reach OpenSearch by its container name,
+    # using the same logic as complete_setup's connect_n8n_to_opensearch.
+    connect_service_to_opensearch_network "n8n"
+    connect_service_to_opensearch_network "dashboard"
   else
     log_info "Skipping container creation. You can start them manually later."
   fi

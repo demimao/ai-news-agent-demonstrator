@@ -155,6 +155,24 @@ start_opensearch_stack() {
   log_ok "OpenSearch stack started (or simulated in DRY-RUN)."
 }
 
+run_restore_indices() {
+  local script_dir="${BASE_DIR}/opensearch/scripts"
+  local script_path="${script_dir}/restore_indices.sh"
+
+  if [ ! -f "${script_path}" ]; then
+    log_info "No restore_indices.sh found at ${script_path} – skipping index creation."
+    return 0
+  fi
+
+  log_step "Running restore_indices.sh to create OpenSearch indices from JSON files..."
+  (
+    cd "${script_dir}"
+    run "chmod +x restore_indices.sh"
+    run "./restore_indices.sh"
+  )
+  log_ok "restore_indices.sh completed (or simulated in DRY-RUN)."
+}
+
 start_n8n() {
   local script="${N8N_DIR}/docker/n8n/setup_n8n.sh"
   if [ ! -f "${script}" ]; then
@@ -246,6 +264,8 @@ main() {
   read -r REPLY
   if [[ "${REPLY}" =~ ^[Yy]$ ]]; then
     start_opensearch_stack
+    # Always ensure indices exist as in complete_setup
+    run_restore_indices
     start_n8n
     start_llm_and_ollama
     start_crawler_api
