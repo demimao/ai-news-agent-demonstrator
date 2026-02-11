@@ -133,7 +133,6 @@ def fetch_subcategories_from_opensearch(category, opensearch_url):
     return []
 
 
-@st.cache_data(ttl=300)
 def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, language=None):
     """
     Fetch clusters for a given category by:
@@ -202,16 +201,24 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
             
             if cluster_id is not None:
                 cluster_id_str = str(cluster_id)
+                topic_label_src = source.get("topic_label", "")
                 cluster_info[cluster_id_str] = {
                     "article_ids": source.get("article_ids", []),
                     "article_count": source.get("article_count", 0),
-                    "topic_label": source.get("topic_label", ""),
+                    "topic_label": topic_label_src,
                     "processed_at": source.get("processed_at", "")
                 }
                 all_cluster_ids_str.append(cluster_id_str)
 
-        print(f"[DEBUG] Found {len(all_cluster_ids_str)} clusters for category '{category}'", file=sys.stderr)
-        print(f"[DEBUG] Sample cluster_ids (as strings): {all_cluster_ids_str[:5]}", file=sys.stderr)
+        # --- Fetch keywords for these clusters (keywords index uses article_ids == cluster_id) ---
+        try:
+            keywords_by_cluster = fetch_keywords_for_clusters(opensearch_url, all_cluster_ids_str)
+        except NameError:
+            # Helper may not exist in older deployments; fall back gracefully
+            keywords_by_cluster = {}
+        except Exception as e:
+            print(f"[ERROR] Keyword fetch error: {e}", file=sys.stderr)
+            keywords_by_cluster = {}
 
         summary_query = {
             "size": 1000,
@@ -388,7 +395,9 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
                 "style_meta": summary_data.get("style_meta", {}),
                 "articles": articles,
                 "article_count": len(articles),
-                "processed_at": summary_data.get("processed_at") or info.get("processed_at", "")
+                "processed_at": summary_data.get("processed_at") or info.get("processed_at", ""),
+                # Attach cluster-specific keywords (may be empty list)
+                "keywords": keywords_by_cluster.get(cluster_id_str, [])
             }
             clusters.append(cluster)
 
@@ -405,19 +414,21 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
     return [], None
 
 
-@st.cache_data(ttl=300)
 def fetch_keywords_from_opensearch(opensearch_url):
-    """Fetch keywords from keywords index"""
+    """
+    Legacy helper: fetch ALL distinct keywords from keywords index.
+    Kept for backwards compatibility, but prefer fetch_keywords_for_clusters.
+    """
     try:
         url = f"{opensearch_url}/keywords/_search"
         query = {
-            "size": 100,
+            "size": 1000,
             "_source": ["tfidf_keywords", "lda_keywords"]
         }
 
         r = requests.post(
             url,
-            auth=(OPENSEARCH_USER, OPENSEARCH_PASS),
+            auth=HTTPBasicAuth(OPENSEARCH_USER, OPENSEARCH_PASS),
             headers={"Content-Type": "application/json"},
             json=query,
             verify=False,
@@ -442,3 +453,81 @@ def fetch_keywords_from_opensearch(opensearch_url):
     except Exception as e:
         print(f"[KEYWORDS ERROR] {e}", file=sys.stderr)
         return []
+
+
+def fetch_keywords_for_clusters(opensearch_url, cluster_ids):
+    """
+    Fetch keywords per cluster from keywords index.
+
+    NOTE: In the keywords index, the field `article_ids` actually stores the `cluster_id`.
+    We therefore query by `article_ids` and map back to cluster_id strings.
+
+    Returns:
+        dict[str, list[str]]: {cluster_id: [keywords...]}
+    """
+    if not opensearch_url or not cluster_ids:
+        return {}
+
+    try:
+        # Ensure all IDs are strings
+        cluster_ids = [str(cid) for cid in cluster_ids if cid is not None]
+        if not cluster_ids:
+            return {}
+
+        url = f"{opensearch_url}/keywords/_search"
+        query = {
+            "size": 1000,
+            "query": {
+                "terms": {
+                    "article_ids": cluster_ids
+                }
+            },
+            "_source": ["article_ids", "tfidf_keywords", "lda_keywords"]
+        }
+
+        r = requests.post(
+            url,
+            auth=HTTPBasicAuth(OPENSEARCH_USER, OPENSEARCH_PASS),
+            headers={"Content-Type": "application/json"},
+            json=query,
+            verify=False,
+            timeout=5
+        )
+
+        if r.status_code != 200:
+            print(f"[KEYWORDS ERROR] HTTP {r.status_code}: {r.text[:300]}", file=sys.stderr)
+            return {}
+
+        data = r.json()
+        by_cluster = {}
+
+        for hit in data.get("hits", {}).get("hits", []):
+            src = hit.get("_source", {})
+            # article_ids is misnamed and actually stores cluster_id(s)
+            ids = src.get("article_ids", [])
+            if isinstance(ids, str):
+                ids = [ids]
+
+            hit_keywords = set()
+            for k in src.get("tfidf_keywords", []):
+                hit_keywords.add(k)
+            for k in src.get("lda_keywords", []):
+                hit_keywords.add(k)
+
+            if not hit_keywords:
+                continue
+
+            for cid in ids:
+                cid_str = str(cid)
+                if cid_str not in by_cluster:
+                    by_cluster[cid_str] = set()
+                by_cluster[cid_str].update(hit_keywords)
+
+        # Convert sets to sorted lists
+        result = {cid: sorted(list(kw_set)) for cid, kw_set in by_cluster.items()}
+
+        return result
+
+    except Exception as e:
+        print(f"[KEYWORDS ERROR] fetch_keywords_for_clusters: {e}", file=sys.stderr)
+        return {}

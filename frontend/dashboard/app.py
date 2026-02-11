@@ -10,7 +10,12 @@ USE_MOCK_DATA = False
 # Import helper modules (wrapped to prevent crash if files are missing locally)
 try:
     from config import N8N_WEBHOOK_URL, OPENSEARCH_URLS, OPENSEARCH_USER, OPENSEARCH_PASS
-    from opensearch import fetch_categories_from_opensearch, fetch_subcategories_from_opensearch, fetch_clusters_from_opensearch, fetch_keywords_from_opensearch
+    from opensearch import (
+        fetch_categories_from_opensearch,
+        fetch_subcategories_from_opensearch,
+        fetch_clusters_from_opensearch,
+        fetch_keywords_from_opensearch,
+    )
     from translate import TRANSLATIONS, translate
 except ImportError:
     # Fallback dummies if helper files are missing
@@ -203,18 +208,9 @@ with st.sidebar:
         if selected_subcategory == "All":
             selected_subcategory = None
 
-    # Keywords input
-    available_keywords = []
-    if opensearch_url:
-        try:
-            available_keywords = fetch_keywords_from_opensearch(opensearch_url)
-        except Exception:
-            available_keywords = []
-
-    selected_keywords = st.multiselect(
-        translate("lbl_keywords", st.session_state.language),
-        options=available_keywords
-    )
+    # Keywords are computed per cluster and shown in the results below.
+    # We keep this empty list for payload compatibility.
+    selected_keywords = []
 
     # Time window
     time_window_options = ["last_6_hours", "last_12_hours", "last_24_hours", "last_3_days", "last_7_days"]
@@ -363,151 +359,186 @@ with right_col:
                 st.code(traceback.format_exc())
 # Browse Mode (showing existing clusters and mega summary)
 if opensearch_url and not run_btn:
-    st.markdown("---")
-    display_cat = translate(selected_category, st.session_state.language, fallback=selected_category)
-    st.subheader(f"{translate('header_browse', st.session_state.language)}: {display_cat}")
-
-    with st.spinner(translate("loading_cats", st.session_state.language)):
-        lang_code = "en" if st.session_state.language == "EN" else "de"
-        # Pass language to fetch function
-        clusters, mega_summary_data = fetch_clusters_from_opensearch(selected_category, selected_subcategory, opensearch_url, language=lang_code)
-
-    if clusters:
-        st.info(
-            translate("info_clusters_found", st.session_state.language)
-            .format(len(clusters))
-        )
-
-        # --- Mega Summary (category-level overview) ---
-        if mega_summary_data:
-            # Get the current request ID and language from the database
-            current_request = mega_summary_data.get("request_id", "browse_mode")
-            stored_request = st.session_state.get('current_request_id')
-            stored_language = st.session_state.get('current_language')
-            
-            # Check if the category/request OR language has changed
-            category_changed = (stored_request != current_request)
-            language_changed = (stored_language != lang_code)
-            
-            # If category or language changed, clear the old styled version and use fresh translation
-            if category_changed or language_changed:
-                mega_text = get_localized_field(
-                    original=mega_summary_data.get("original"),
-                    translated=mega_summary_data.get("translated"),
-                    translated_language=mega_summary_data.get("translated_language"),
-                    selected_language=lang_code
-                )
-                # Clear old styling metadata when category/language changes
-                if 'current_style_metadata' in st.session_state:
-                    del st.session_state.current_style_metadata
-            # If same category AND language and we have a styled version, use it
-            elif st.session_state.get('current_display_summary') and st.session_state.get('summary_source') == 'browse':
-                mega_text = st.session_state.current_display_summary
-            # Otherwise, use fresh translation
-            else:
-                mega_text = get_localized_field(
-                    original=mega_summary_data.get("original"),
-                    translated=mega_summary_data.get("translated"),
-                    translated_language=mega_summary_data.get("translated_language"),
-                    selected_language=lang_code
-                )
-
-            if mega_text:
-                # Store mega summary for Apply button
-                st.session_state.current_display_summary = mega_text
-                st.session_state.current_request_id = current_request
-                st.session_state.current_language = lang_code  # STORE LANGUAGE TOO
-                st.session_state.summary_source = "browse"
-                
-                with st.expander(
-                    translate("lbl_mega_summary", st.session_state.language),
-                    expanded=True
-                ):
-                    st.markdown(
-                        f"**{translate('lbl_global_overview', st.session_state.language)}**"
-                    )
-                    # Display the current summary (either original or styled)
-                    st.markdown(mega_text)
-                    
-                    # Show styling info if available
-                    if st.session_state.get('current_style_metadata'):
-                        metadata = st.session_state.current_style_metadata
-                        style_info = []
-                        if metadata.get('writing_style'):
-                            style_info.append(f"Style: {metadata['writing_style'].title()}")
-                        if metadata.get('output_format'):
-                            style_info.append(f"Format: {metadata['output_format'].replace('_', ' ').title()}")
-                        if metadata.get('institutional'):
-                            style_info.append("Tone: Institutional")
-                        if style_info:
-                            st.caption("🎨 " + " | ".join(style_info))
-                    
-                    st.caption(f"Based on {len(clusters)} clusters")
-
+    # Check if there's an active generated summary
+    if st.session_state.get('summary_source') == 'generated':
+        # Show the generated summary section (not browse mode)
         st.markdown("---")
-
-        # --- Individual Clusters ---
-        clusters_by_request = {}
-        for cluster in clusters:
-            request_id = cluster.get("request_id", "unknown")
-            if request_id not in clusters_by_request:
-                clusters_by_request[request_id] = []
-            clusters_by_request[request_id].append(cluster)
-
-        for request_id, request_clusters in clusters_by_request.items():
-            if len(clusters_by_request) > 1:
-                st.caption(f"{len(request_clusters)} clusters in this request")
-
-            for cluster in request_clusters:
-                cluster_id = cluster.get("cluster_id", "N/A")
-                
-                # --- UPDATE: Handle New Data Model Fields ---
-                # Check 'summary_translated' first, then fallback
-                topic_summary = get_localized_field(
-                    original=cluster.get("topic_summary"),
-                    translated=cluster.get("summary_translated"),
-                    translated_language=cluster.get("summary_translated_language"),
-                    selected_language=lang_code
-                )
-
-                
-                # Topic Label (Title)
-                topic_label = cluster.get("topic_label", "")
-
-                article_count = cluster.get("article_count", 0)
-                processed_at = cluster.get("processed_at", "")[:19]
-
-                header_text = f"**Cluster {cluster_id}**"
-                if topic_label:
-                    header_text += f" - {topic_label}"
-                header_text += f" ({article_count} articles)"
-
-                with st.expander(header_text):
-                    if topic_summary:
-                        st.markdown(f"**{translate('lbl_topic_summary', st.session_state.language)}**")
-                        st.markdown(topic_summary)
-                        st.markdown("---")
-                    
-                    st.caption(f"Processed: {processed_at}")
-                    articles = cluster.get("articles", [])
-                    if articles:
-                        st.markdown(f"**{translate('lbl_articles', st.session_state.language)}**")
-                        for i, article in enumerate(articles, 1):
-                            title = article.get("title", "No title")
-                            source = article.get("source", "Unknown")
-                            st.markdown(f"{i}. **{title}**")
-                            if article.get("url"):
-                                st.caption(f"[Link]({article.get('url')})")
-                            st.markdown("")
-                    else:
-                        st.caption("No articles found in this cluster")
-
-            if len(clusters_by_request) > 1:
-                st.markdown("---")
+        st.subheader(translate("header_summary", st.session_state.language))
+        
+        # Display the generated summary (original or styled)
+        if st.session_state.get('current_display_summary'):
+            st.markdown(st.session_state.current_display_summary)
+            
+            # Show styling info if available
+            if st.session_state.get('current_style_metadata'):
+                metadata = st.session_state.current_style_metadata
+                style_info = []
+                if metadata.get('writing_style'):
+                    style_info.append(f"Style: {metadata['writing_style'].title()}")
+                if metadata.get('output_format'):
+                    style_info.append(f"Format: {metadata['output_format'].replace('_', ' ').title()}")
+                if metadata.get('institutional'):
+                    style_info.append("Tone: Institutional")
+                if style_info:
+                    st.caption("🎨 " + " | ".join(style_info))
+            
+            st.info("💡 Change filters and click 'Generate Summary' to create a new summary, or change categories to browse existing summaries.")
+    
     else:
-        st.warning(translate("warn_no_clusters", st.session_state.language))
-        # Clear summary if no clusters
-        st.session_state.current_display_summary = None
+        # Show normal Browse Mode
+        st.markdown("---")
+        display_cat = translate(selected_category, st.session_state.language, fallback=selected_category)
+        st.subheader(f"{translate('header_browse', st.session_state.language)}: {display_cat}")
+
+        with st.spinner(translate("loading_cats", st.session_state.language)):
+            lang_code = "en" if st.session_state.language == "EN" else "de"
+            # Pass language to fetch function
+            clusters, mega_summary_data = fetch_clusters_from_opensearch(selected_category, selected_subcategory, opensearch_url, language=lang_code)
+
+        if clusters:
+            st.info(
+                translate("info_clusters_found", st.session_state.language)
+                .format(len(clusters))
+            )
+
+            # --- Mega Summary (category-level overview) ---
+            if mega_summary_data:
+                # Get the current request ID and language from the database
+                current_request = mega_summary_data.get("request_id", "browse_mode")
+                stored_request = st.session_state.get('current_request_id')
+                stored_language = st.session_state.get('current_language')
+                
+                # Check if the category/request OR language has changed
+                category_changed = (stored_request != current_request)
+                language_changed = (stored_language != lang_code)
+                
+                # If category or language changed, clear the old styled version and use fresh translation
+                if category_changed or language_changed:
+                    mega_text = get_localized_field(
+                        original=mega_summary_data.get("original"),
+                        translated=mega_summary_data.get("translated"),
+                        translated_language=mega_summary_data.get("translated_language"),
+                        selected_language=lang_code
+                    )
+                    # Clear old styling metadata when category/language changes
+                    if 'current_style_metadata' in st.session_state:
+                        del st.session_state.current_style_metadata
+                # If same category AND language and we have a styled version, use it
+                elif st.session_state.get('current_display_summary') and st.session_state.get('summary_source') == 'browse':
+                    mega_text = st.session_state.current_display_summary
+                # Otherwise, use fresh translation
+                else:
+                    mega_text = get_localized_field(
+                        original=mega_summary_data.get("original"),
+                        translated=mega_summary_data.get("translated"),
+                        translated_language=mega_summary_data.get("translated_language"),
+                        selected_language=lang_code
+                    )
+
+                if mega_text:
+                    # Store mega summary for Apply button
+                    st.session_state.current_display_summary = mega_text
+                    st.session_state.current_request_id = current_request
+                    st.session_state.current_language = lang_code  # STORE LANGUAGE TOO
+                    st.session_state.summary_source = "browse"
+                    
+                    with st.expander(
+                        translate("lbl_mega_summary", st.session_state.language),
+                        expanded=True
+                    ):
+                        st.markdown(
+                            f"**{translate('lbl_global_overview', st.session_state.language)}**"
+                        )
+                        # Display the current summary (either original or styled)
+                        st.markdown(mega_text)
+                        
+                        # Show styling info if available
+                        if st.session_state.get('current_style_metadata'):
+                            metadata = st.session_state.current_style_metadata
+                            style_info = []
+                            if metadata.get('writing_style'):
+                                style_info.append(f"Style: {metadata['writing_style'].title()}")
+                            if metadata.get('output_format'):
+                                style_info.append(f"Format: {metadata['output_format'].replace('_', ' ').title()}")
+                            if metadata.get('institutional'):
+                                style_info.append("Tone: Institutional")
+                            if style_info:
+                                st.caption("🎨 " + " | ".join(style_info))
+                        
+                        st.caption(f"Based on {len(clusters)} clusters")
+
+            st.markdown("---")
+
+            # --- Individual Clusters ---
+            clusters_by_request = {}
+            for cluster in clusters:
+                request_id = cluster.get("request_id", "unknown")
+                if request_id not in clusters_by_request:
+                    clusters_by_request[request_id] = []
+                clusters_by_request[request_id].append(cluster)
+
+            for request_id, request_clusters in clusters_by_request.items():
+                if len(clusters_by_request) > 1:
+                    st.caption(f"{len(request_clusters)} clusters in this request")
+
+                for cluster in request_clusters:
+                    cluster_id = cluster.get("cluster_id", "N/A")
+                    
+                    # --- UPDATE: Handle New Data Model Fields ---
+                    # Check 'summary_translated' first, then fallback
+                    topic_summary = get_localized_field(
+                        original=cluster.get("topic_summary"),
+                        translated=cluster.get("summary_translated"),
+                        translated_language=cluster.get("summary_translated_language"),
+                        selected_language=lang_code
+                    )
+
+                    
+                    # Topic Label (Title)
+                    topic_label = cluster.get("topic_label", "")
+
+                    article_count = cluster.get("article_count", 0)
+                    processed_at = cluster.get("processed_at", "")[:19]
+
+                    header_text = f"**Cluster {cluster_id}**"
+                    if topic_label:
+                        header_text += f" - {topic_label}"
+                    header_text += f" ({article_count} articles)"
+
+                    with st.expander(header_text):
+                        # --- Cluster-specific keywords (read-only) ---
+                        keywords_label = translate("lbl_keywords", st.session_state.language, fallback="Keywords")
+                        cluster_kw = cluster.get("keywords", [])
+                        if cluster_kw:
+                            st.markdown(f"**{keywords_label}**")
+                            st.text(", ".join(cluster_kw))
+                            st.markdown("---")
+
+                        if topic_summary:
+                            st.markdown(f"**{translate('lbl_topic_summary', st.session_state.language)}**")
+                            st.markdown(topic_summary)
+                            st.markdown("---")
+                        
+                        st.caption(f"Processed: {processed_at}")
+                        articles = cluster.get("articles", [])
+                        if articles:
+                            st.markdown(f"**{translate('lbl_articles', st.session_state.language)}**")
+                            for i, article in enumerate(articles, 1):
+                                title = article.get("title", "No title")
+                                source = article.get("source", "Unknown")
+                                st.markdown(f"{i}. **{title}**")
+                                if article.get("url"):
+                                    st.caption(f"[Link]({article.get('url')})")
+                                st.markdown("")
+                        else:
+                            st.caption("No articles found in this cluster")
+
+                if len(clusters_by_request) > 1:
+                    st.markdown("---")
+        else:
+            st.warning(translate("warn_no_clusters", st.session_state.language))
+            # Clear summary if no clusters
+            st.session_state.current_display_summary = None
 # Generate Mode (creating new summary via webhook)
 if run_btn:
     display_cat = translate(selected_category, st.session_state.language, fallback=selected_category)
