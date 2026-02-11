@@ -18,5 +18,5 @@ OPENSEARCH_URLS = [
 OPENSEARCH_USER = os.getenv("OPENSEARCH_USER", "admin")
 OPENSEARCH_PASS = os.getenv("OPENSEARCH_PASS", "admin")
 
-# Fallback categories removed intentionally to surface OpenSearch errors
-FALLBACK_CATEGORIES = []
+# Fallback categories 
+FALLBACK_CATEGORIES = ['General News', 'Global Politics', 'Economics', 'Sports', 'Events']
