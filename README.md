@@ -53,7 +53,7 @@ Most of this logic lives in **n8n M3 workflows** (see [Workflows & Documentation
 |                                                                  |
 +------------------------------------------------------------------+
 
-
+```
 - **OpenSearch**: main data store (`articles`, `clusters`, `cluster_summaries`,
   `article_summaries`, `mega_summaries`, `llm_batch`, …).
 - **n8n**: orchestrates the **M3 workflows** (crawler, clustering, categorization, mega summaries, webhooks).  
