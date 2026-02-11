@@ -33,7 +33,16 @@
         },
         "words_per_topic" : {
           "type" : "integer"
-        }
+        },
+        "keywords_language" : { 
+          "type": "keyword" 
+        },
+       "keywords_translated": { 
+          "type": "text" 
+        },
+       "keywords_translated_language": { 
+        "type": "keyword" 
+      }
       }
     }
   }
