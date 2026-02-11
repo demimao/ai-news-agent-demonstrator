@@ -99,54 +99,66 @@ from llm_engine.summarizer_bart import (
 # New unified model loader (BART <-> LLaMA adapter)
 from llm_engine.model_loader import get_summarizer_backend
 
-# Clustering endpoints
+# Batch summarization
 from api.endpoints.summarize_batch import router as summarize_batch_router
-from api.endpoints.cluster_summary import router as cluster_summary_router
-from api.endpoints.summarize_clustered import router as summarize_clustered_router
-from api.endpoints.summarize_with_style import router as summarize_with_style_router
-from api.endpoints.summarize_with_style_plain import router as summarize_with_style_plain_router
-from api.endpoints.topic_label import router as topic_label_router
-from api.endpoints.keywords import router as keywords_router
-from api.endpoints.category_label import router as category_label_router
-from api.endpoints.cluster_incremental import router as cluster_incremental_router
-from api.endpoints.cluster_incremental_n8n import router as cluster_incremental_n8n_router
-from api.endpoints.cluster_articles_n8n import router as cluster_articles_n8n_router
-from api.endpoints.cluster_summary_from_clusters import router as cluster_summary_from_clusters_router
-from api.endpoints.mega_summary_from_clusters import router as mega_summary_from_clusters_router
+
+# Clustering
+from api.endpoints.cluster_create import router as cluster_create_router
+from api.endpoints.cluster_summarize import router as cluster_summarize_router
+from api.endpoints.cluster_update import router as cluster_update_router
 from api.endpoints.cluster_maintenance import router as cluster_maintenance_router
 from api.endpoints.cluster_stats import router as cluster_stats_router
+from api.endpoints.cluster_summary import router as cluster_summary_router
 
-# Translation endpoints
+
+# Mega summarization
+from api.endpoints.mega_summarize import router as mega_summarize_router
+
+# Labeling / extraction
+from api.endpoints.topic_label import router as topic_label_router
+from api.endpoints.category_label import router as category_label_router
+from api.endpoints.keyword_extract import router as keyword_extract_router
+
+# Style / tone rewriting 
+from api.endpoints.summary_style import router as summary_style_router
+
+# Translation
 from api.endpoints.translate_cluster_summary import router as translate_cluster_summary_router
 from api.endpoints.translate_mega_summary import router as translate_mega_summary_router
 
-# Evaluation endpoints
-from api.endpoints.evaluate import router as evaluation_router
+# Evaluation
 from api.endpoints.evaluate_cluster import router as evaluate_cluster_router
 from api.endpoints.evaluate_mega import router as evaluate_mega_router
 
-
-
-
+# ------------------------------
 # Include routers
+# ------------------------------
 app.include_router(summarize_batch_router)
-app.include_router(cluster_summary_router)
-app.include_router(summarize_clustered_router)
-app.include_router(summarize_with_style_router)
-app.include_router(summarize_with_style_plain_router)
-app.include_router(topic_label_router)
-app.include_router(keywords_router)
-app.include_router(category_label_router)
-app.include_router(cluster_incremental_router)
-app.include_router(cluster_incremental_n8n_router)
-app.include_router(cluster_articles_n8n_router)
-app.include_router(cluster_summary_from_clusters_router)
-app.include_router(mega_summary_from_clusters_router)
+
+# clustering
+app.include_router(cluster_create_router)
+app.include_router(cluster_summarize_router)
+app.include_router(cluster_update_router)
 app.include_router(cluster_maintenance_router)
 app.include_router(cluster_stats_router)
+app.include_router(cluster_summary_router)
+
+# mega
+app.include_router(mega_summarize_router)
+
+# labeling / extraction
+app.include_router(topic_label_router)
+app.include_router(category_label_router)
+app.include_router(keyword_extract_router)
+
+# style
+app.include_router(summary_style_router)
+
+# translation
 app.include_router(translate_cluster_summary_router)
 app.include_router(translate_mega_summary_router)
-app.include_router(evaluation_router)
+
+# evaluation
 app.include_router(evaluate_cluster_router)
 app.include_router(evaluate_mega_router)
 
