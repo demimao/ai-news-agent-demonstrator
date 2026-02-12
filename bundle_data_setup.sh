@@ -322,6 +322,26 @@ main() {
   # Optionally clone missing service repositories (crawler, llm, dashboard)
   maybe_clone_service_repos
 
+  # Optionally fetch bundle archives from Google Drive if missing
+  local fetch_script="${N8N_DIR}/bundle_fetch_backups.sh"
+  if { [ ! -f "${BUNDLE_DIR}/n8n-data.tar.gz" ] || [ ! -f "${BUNDLE_DIR}/opensearch-data.tar.gz" ]; } \
+     && [ -f "${fetch_script}" ]; then
+    echo ""
+    log_info "Bundle archives not found in ${BUNDLE_DIR}."
+    echo "Fetch n8n + OpenSearch backups from Google Drive now? [y/N]"
+    read -r REPLY
+    if [[ "${REPLY}" =~ ^[Yy]$ ]]; then
+      if [ "${DRY_RUN}" = "true" ]; then
+        echo -e "${YELLOW}[DRY RUN]${NC} Would run: bash '${fetch_script}'"
+      else
+        log_step "Fetching bundle archives via bundle_fetch_backups.sh..."
+        ( cd "${N8N_DIR}" && bash "${fetch_script}" )
+      fi
+    else
+      log_info "Skipping Google Drive fetch for bundle archives."
+    fi
+  fi
+
   # 1) Networks & volume
   ensure_network "${OPENSEARCH_NETWORK}"
   ensure_network "${N8N_NETWORK}"

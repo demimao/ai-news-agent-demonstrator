@@ -6,6 +6,10 @@ set -e
 # This is intended to be run from the n8n repo root:
 #   cd ~/SWP-News-Summary/n8n
 #   ./bundle_fetch_backups.sh
+#
+# NOTE: Filenames are aligned with bundle_data_setup.sh expectations:
+#   - bundle/n8n-data.tar.gz
+#   - bundle/opensearch-data.tar.gz
 
 mkdir -p bundle
 
@@ -51,18 +55,18 @@ download_from_gdrive () {
 }
 
 # -----------------------------------------
-# Download n8n backup
+# Download n8n backup (to bundle/n8n-data.tar.gz)
 # -----------------------------------------
 download_from_gdrive \
   "1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd" \
-  "bundle/n8n-full-backup.tar.gz"
+  "bundle/n8n-data.tar.gz"
 
 # -----------------------------------------
-# Download OpenSearch backup
+# Download OpenSearch backup (to bundle/opensearch-data.tar.gz)
 # -----------------------------------------
 download_from_gdrive \
   "15jpeU-q4TmAT6QJkGxd75uNrp9vktkim" \
-  "bundle/opensearch-volume.tar.gz"
+  "bundle/opensearch-data.tar.gz"
 
 echo "✅ All bundle files ready."
 

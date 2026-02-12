@@ -384,6 +384,26 @@ Check-Docker
 
 Ensure-ServiceRepos
 
+# Optionally fetch bundle archives from Google Drive if missing (Windows version)
+$n8nTar = Join-Path $BundleDir "n8n-data.tar.gz"
+$osTar  = Join-Path $BundleDir "opensearch-data.tar.gz"
+$fetchScriptWin = Join-Path $N8nDir "bundle_fetch_backups_windows.ps1"
+if ((-not (Test-Path $n8nTar) -or -not (Test-Path $osTar)) -and (Test-Path $fetchScriptWin)) {
+    Write-Host ""
+    Write-Info "Bundle archives (n8n-data/opensearch-data) not found in $BundleDir."
+    $ans = Read-Host "Fetch n8n + OpenSearch backups from Google Drive now? [y/N]"
+    if ($ans -match '^[Yy]$') {
+        if ($DryRun) {
+            Write-Host "[DRY RUN] Would run: powershell -ExecutionPolicy Bypass -File `"$fetchScriptWin`"" -ForegroundColor Yellow
+        } else {
+            Write-Step "Fetching bundle archives via bundle_fetch_backups_windows.ps1..."
+            powershell -ExecutionPolicy Bypass -File $fetchScriptWin
+        }
+    } else {
+        Write-Info "Skipping Google Drive fetch for bundle archives."
+    }
+}
+
 Ensure-Network $OpenSearchNetwork
 Ensure-Network $N8nNetwork
 Ensure-Volume  $OpenSearchVolume
