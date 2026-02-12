@@ -55,6 +55,12 @@ $Global:SWP_OllamaContextLength = 8192
 $Global:SWP_LlmGitRepo          = "https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git"
 $Global:SWP_LlmGitBranch        = "m3-final"
 
+# --- Git branches for other services (same repo) ---
+
+$Global:SWP_RepoUrl             = "https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git"
+$Global:SWP_BranchCrawler       = "WebCrawlerMain"
+$Global:SWP_BranchDashboard     = "frontend/dashboard-ui"
+
 # --- Timezone / misc ---
 
 $Global:SWP_TimeZone            = "Europe/Berlin"
