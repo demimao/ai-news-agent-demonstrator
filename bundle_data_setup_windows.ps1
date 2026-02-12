@@ -1,0 +1,425 @@
+<#
+    SWP News Summary - Bundle Data Setup (Windows)
+
+    Purpose:
+    - Restore n8n and OpenSearch data from bundle tarballs / backups
+    - Ensure required Docker networks and volumes exist
+    - Start all services using existing Windows-compatible setup scripts
+
+    This is the Windows/PowerShell counterpart to `bundle_data_setup.sh`.
+
+    Assumptions:
+    - Project root:  $Env:USERPROFILE\SWP-News-Summary
+    - n8n dir:       $Env:USERPROFILE\SWP-News-Summary\n8n
+    - Bundle dir:    n8n\bundle (can be overridden via $Env:BUNDLE_DIR)
+    - n8n data dir:  $Env:USERPROFILE\.n8n
+    - Docker Desktop is installed and the `docker` CLI is on PATH
+
+    DRY RUN:
+    - Call with:  .\bundle_data_setup_windows.ps1 -DryRun
+#>
+
+param(
+    [switch] $DryRun
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+# Load shared Windows configuration (paths, ports, container names, etc.)
+$windowsConfigPath = Join-Path $PSScriptRoot "docker\windows_config.ps1"
+if (Test-Path $windowsConfigPath) {
+    . $windowsConfigPath
+}
+
+function Write-Step { param([string]$Msg) Write-Host "▶ $Msg" -ForegroundColor Yellow }
+function Write-Ok   { param([string]$Msg) Write-Host "✓ $Msg" -ForegroundColor Green }
+function Write-Err  { param([string]$Msg) Write-Host "✗ $Msg" -ForegroundColor Red }
+function Write-Info { param([string]$Msg) Write-Host "ℹ $Msg" -ForegroundColor Cyan }
+
+function Run-Cmd {
+    param(
+        [Parameter(Mandatory=$true)][string] $Command
+    )
+    if ($DryRun) {
+        Write-Host "[DRY RUN] $Command" -ForegroundColor Yellow
+    } else {
+        & powershell -NoProfile -Command $Command
+        if ($LASTEXITCODE -ne 0) {
+            throw "Command failed: $Command"
+        }
+    }
+}
+
+$BaseDir  = if ($SWP_BaseDir) { $SWP_BaseDir } else { Join-Path $Env:USERPROFILE "SWP-News-Summary" }
+$N8nDir   = if ($SWP_N8nDir)  { $SWP_N8nDir  } else { Join-Path $BaseDir "n8n" }
+$BundleDir = if ($Env:BUNDLE_DIR -and $Env:BUNDLE_DIR.Trim()) { $Env:BUNDLE_DIR } else { Join-Path $N8nDir "bundle" }
+
+$OpenSearchNetwork = if ($SWP_OpenSearchNetwork) { $SWP_OpenSearchNetwork } else { "opensearch_internal_net" }
+$N8nNetwork        = if ($SWP_DockerNetwork)     { $SWP_DockerNetwork     } else { "n8n-network" }
+$OpenSearchVolume  = if ($SWP_OpenSearchVolume)  { $SWP_OpenSearchVolume  } else { "opensearch-data" }
+
+function Check-Docker {
+    Write-Step "Checking Docker daemon..."
+    try {
+        docker info *>$null
+    } catch {
+        Write-Err "Docker is not running. Start Docker Desktop and re-run this script."
+        exit 1
+    }
+    Write-Ok "Docker is running."
+}
+
+function Ensure-Network {
+    param([string]$Name)
+    Write-Step "Ensuring Docker network '$Name' exists..."
+    $exists = docker network ls --format "{{.Name}}" | Where-Object { $_ -eq $Name }
+    if ($exists) {
+        Write-Ok "Network '$Name' already exists."
+    } else {
+        if ($DryRun) {
+            Write-Host "[DRY RUN] docker network create `"$Name`"" -ForegroundColor Yellow
+        } else {
+            docker network create "$Name" *>$null
+        }
+        Write-Ok "Network '$Name' created."
+    }
+}
+
+function Ensure-Volume {
+    param([string]$Name)
+    Write-Step "Ensuring Docker volume '$Name' exists..."
+    $exists = docker volume ls --format "{{.Name}}" | Where-Object { $_ -eq $Name }
+    if ($exists) {
+        Write-Ok "Volume '$Name' already exists."
+    } else {
+        if ($DryRun) {
+            Write-Host "[DRY RUN] docker volume create `"$Name`"" -ForegroundColor Yellow
+        } else {
+            docker volume create "$Name" *>$null
+        }
+        Write-Ok "Volume '$Name' created."
+    }
+}
+
+function Restore-N8nData {
+    $backupDir = Join-Path $N8nDir "n8n-backup"
+    $tarSrc    = Join-Path $BundleDir "n8n-data.tar.gz"
+    $target    = Join-Path $Env:USERPROFILE ".n8n"
+
+    if (Test-Path $backupDir) {
+        Write-Step "Restoring n8n data from directory backup: $backupDir -> $target"
+        if (Test-Path $target) {
+            $backupName = ".n8n_backup_{0}" -f (Get-Date -Format "yyyyMMdd-HHmmss")
+            $backupPath = Join-Path $Env:USERPROFILE $backupName
+            Write-Step "Backing up existing .n8n to $backupPath..."
+            if ($DryRun) {
+                Write-Host "[DRY RUN] Move-Item '$target' '$backupPath'" -ForegroundColor Yellow
+            } else {
+                Move-Item -LiteralPath $target -Destination $backupPath
+            }
+        }
+        if (-not $DryRun) {
+            New-Item -ItemType Directory -Force -Path $target *>$null
+            Copy-Item -Path (Join-Path $backupDir "*") -Destination $target -Recurse -Force
+        } else {
+            Write-Host "[DRY RUN] Copy-Item '$backupDir\*' '$target'" -ForegroundColor Yellow
+        }
+        Write-Ok "n8n data restored from n8n-backup directory (or simulated in DRY-RUN)."
+        return
+    }
+
+    if (Test-Path $tarSrc) {
+        Write-Step "Restoring n8n data from tarball: $tarSrc -> $target"
+        if (Test-Path $target) {
+            $backupName = ".n8n_backup_{0}" -f (Get-Date -Format "yyyyMMdd-HHmmss")
+            $backupPath = Join-Path $Env:USERPROFILE $backupName
+            Write-Step "Backing up existing .n8n to $backupPath..."
+            if ($DryRun) {
+                Write-Host "[DRY RUN] Move-Item '$target' '$backupPath'" -ForegroundColor Yellow
+            } else {
+                Move-Item -LiteralPath $target -Destination $backupPath
+            }
+        }
+        if ($DryRun) {
+            Write-Host "[DRY RUN] Extract $tarSrc into $target (strip leading .n8n/)" -ForegroundColor Yellow
+        } else {
+            New-Item -ItemType Directory -Force -Path $target *>$null
+            # Use a temporary busybox container to extract tar into a mounted folder
+            docker run --rm `
+                -v "$target:/data" `
+                -v "$BundleDir:/backup:ro" `
+                busybox sh -c "tar xzf /backup/n8n-data.tar.gz -C /data --strip-components=1"
+        }
+        Write-Ok "n8n data restored from n8n-data.tar.gz (or simulated in DRY-RUN)."
+        return
+    }
+
+    Write-Info "No n8n-backup directory or n8n-data.tar.gz found – skipping n8n data restore."
+}
+
+function Restore-OpenSearchData {
+    $tarSrc = Join-Path $BundleDir "opensearch-data.tar.gz"
+    if (-not (Test-Path $tarSrc)) {
+        Write-Info "No opensearch-data.tar.gz found in $BundleDir – skipping OpenSearch data restore."
+        return
+    }
+
+    Write-Step "Restoring OpenSearch data from $tarSrc into $OpenSearchVolume volume..."
+
+    if ($DryRun) {
+        Write-Host "[DRY RUN] docker run --rm -v $OpenSearchVolume:/data -v '$BundleDir':/backup:ro busybox sh -c 'rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data'" -ForegroundColor Yellow
+    } else {
+        $cmd = "rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data"
+        docker run --rm `
+            -v "$OpenSearchVolume:/data" `
+            -v "$BundleDir:/backup:ro" `
+            busybox sh -c "$cmd"
+    }
+
+    Write-Ok "OpenSearch data restored from tar (or simulated in DRY-RUN)."
+}
+
+function Start-OpenSearchStack {
+    $composeDir  = Join-Path $BaseDir "opensearch"
+    $composeFile = Join-Path $composeDir "docker-compose.yml"
+
+    if (-not (Test-Path $composeFile)) {
+        Write-Info "No opensearch/docker-compose.yml found – skipping OpenSearch stack."
+        return
+    }
+
+    Write-Step "Starting OpenSearch stack via docker compose..."
+    if ($DryRun) {
+        Write-Host "[DRY RUN] cd `"$composeDir`"; docker compose up -d" -ForegroundColor Yellow
+    } else {
+        Push-Location $composeDir
+        try {
+            docker compose up -d
+        } finally {
+            Pop-Location
+        }
+    }
+    Write-Ok "OpenSearch stack started (or simulated in DRY-RUN)."
+}
+
+function Ensure-ServiceRepos {
+    # Only concerned with external service repos: crawler, LLM, dashboard
+    $missing = @()
+    if (-not (Test-Path $SWP_CrawlerPath))   { $missing += "crawler" }
+    if (-not (Test-Path $SWP_LlmPath))       { $missing += "llm" }
+    if (-not (Test-Path $SWP_FrontendRoot))  { $missing += "dashboard" }
+
+    if ($missing.Count -eq 0) {
+        Write-Info "All external service directories already exist (crawler/llm/dashboard). No cloning needed."
+        return
+    }
+
+    Write-Host ""
+    Write-Info "The following service directories are missing and can be cloned from $SWP_RepoUrl:"
+    foreach ($svc in $missing) {
+        switch ($svc) {
+            "crawler"   { Write-Host "  - crawler   -> $SWP_CrawlerPath   (branch: $SWP_BranchCrawler)" }
+            "llm"       { Write-Host "  - llm       -> $SWP_LlmPath       (branch: $SWP_LlmGitBranch)" }
+            "dashboard" { Write-Host "  - dashboard -> $SWP_FrontendRoot  (branch: $SWP_BranchDashboard)" }
+        }
+    }
+    Write-Host ""
+    $ans = Read-Host "Clone missing service repositories now? [y/N]"
+    if ($ans -notmatch '^[Yy]$') {
+        Write-Info "Skipping cloning of service repositories."
+        return
+    }
+
+    foreach ($svc in $missing) {
+        switch ($svc) {
+            "crawler" {
+                Write-Step "Cloning crawler (branch: $SWP_BranchCrawler) into $SWP_CrawlerPath"
+                if (-not $DryRun) {
+                    $parent = Split-Path -Parent $SWP_CrawlerPath
+                    if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Force -Path $parent *>$null }
+                    Push-Location $parent
+                    try {
+                        git clone --single-branch --branch $SWP_BranchCrawler $SWP_RepoUrl (Split-Path -Leaf $SWP_CrawlerPath)
+                    } finally {
+                        Pop-Location
+                    }
+                } else {
+                    Write-Host "[DRY RUN] git clone --single-branch --branch $SWP_BranchCrawler $SWP_RepoUrl $SWP_CrawlerPath" -ForegroundColor Yellow
+                }
+            }
+            "llm" {
+                Write-Step "Cloning llm (branch: $SWP_LlmGitBranch) into $SWP_LlmPath"
+                if (-not $DryRun) {
+                    $parent = Split-Path -Parent $SWP_LlmPath
+                    if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Force -Path $parent *>$null }
+                    Push-Location $parent
+                    try {
+                        git clone --single-branch --branch $SWP_LlmGitBranch $SWP_LlmGitRepo (Split-Path -Leaf $SWP_LlmPath)
+                    } finally {
+                        Pop-Location
+                    }
+                } else {
+                    Write-Host "[DRY RUN] git clone --single-branch --branch $SWP_LlmGitBranch $SWP_LlmGitRepo $SWP_LlmPath" -ForegroundColor Yellow
+                }
+            }
+            "dashboard" {
+                Write-Step "Cloning dashboard (branch: $SWP_BranchDashboard) into $SWP_FrontendRoot"
+                if (-not $DryRun) {
+                    $parent = Split-Path -Parent $SWP_FrontendRoot
+                    if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Force -Path $parent *>$null }
+                    Push-Location $parent
+                    try {
+                        git clone --single-branch --branch $SWP_BranchDashboard $SWP_RepoUrl (Split-Path -Leaf $SWP_FrontendRoot)
+                    } finally {
+                        Pop-Location
+                    }
+                } else {
+                    Write-Host "[DRY RUN] git clone --single-branch --branch $SWP_BranchDashboard $SWP_RepoUrl $SWP_FrontendRoot" -ForegroundColor Yellow
+                }
+            }
+        }
+    }
+}
+
+function Run-RestoreIndices {
+    $scriptDir  = Join-Path $BaseDir "opensearch\scripts"
+    $cmdPath    = Join-Path $scriptDir "restore_indices.cmd"
+    $psPath     = Join-Path $scriptDir "restore_indices.ps1"
+
+    if (-not (Test-Path $cmdPath) -and -not (Test-Path $psPath)) {
+        Write-Info "No restore_indices.cmd/ps1 found in $scriptDir – skipping index creation."
+        return
+    }
+
+    Write-Step "Running restore_indices (Windows) to create OpenSearch indices from JSON files..."
+    if ($DryRun) {
+        Write-Host "[DRY RUN] & `"$cmdPath`"" -ForegroundColor Yellow
+    } else {
+        if (Test-Path $cmdPath) {
+            & $cmdPath
+        } else {
+            powershell -ExecutionPolicy Bypass -File $psPath
+        }
+    }
+    Write-Ok "restore_indices (Windows) completed (or simulated in DRY-RUN)."
+}
+
+function Start-N8n {
+    $script = Join-Path $N8nDir "docker\n8n\setup_n8n_windows.ps1"
+    if (-not (Test-Path $script)) {
+        Write-Info "No setup_n8n_windows.ps1 found at $script – skipping n8n."
+        return
+    }
+    Write-Step "Running n8n Windows setup script..."
+    if ($DryRun) {
+        Write-Host "[DRY RUN] powershell -ExecutionPolicy Bypass -File `"$script`"" -ForegroundColor Yellow
+    } else {
+        powershell -ExecutionPolicy Bypass -File $script
+    }
+    Write-Ok "n8n Windows setup script finished (or simulated in DRY-RUN)."
+}
+
+function Start-LLMAndOllama {
+    $script = Join-Path $N8nDir "docker\llm-service\setup-llm-service-windows.ps1"
+    if (-not (Test-Path $script)) {
+        Write-Info "No LLM/Ollama Windows setup script found at $script – skipping."
+        return
+    }
+    Write-Step "Running LLM + Ollama Windows setup script..."
+    if ($DryRun) {
+        Write-Host "[DRY RUN] powershell -ExecutionPolicy Bypass -File `"$script`"" -ForegroundColor Yellow
+    } else {
+        powershell -ExecutionPolicy Bypass -File $script
+    }
+    Write-Ok "LLM + Ollama Windows setup script finished (or simulated in DRY-RUN)."
+}
+
+function Start-CrawlerApi {
+    $script = Join-Path $N8nDir "docker\crawler\setup-crawler-service-windows.ps1"
+    if (-not (Test-Path $script)) {
+        Write-Info "No crawler Windows setup script found at $script – skipping."
+        return
+    }
+    Write-Step "Running crawler-api Windows setup script..."
+    if ($DryRun) {
+        Write-Host "[DRY RUN] powershell -ExecutionPolicy Bypass -File `"$script`"" -ForegroundColor Yellow
+    } else {
+        powershell -ExecutionPolicy Bypass -File $script
+    }
+    Write-Ok "crawler-api Windows setup script finished (or simulated in DRY-RUN)."
+}
+
+function Start-Dashboard {
+    $script = Join-Path $N8nDir "docker\streamlit-frontend\setup-frontend-service-windows.ps1"
+    if (-not (Test-Path $script)) {
+        Write-Info "No dashboard Windows setup script found at $script – skipping."
+        return
+    }
+    Write-Step "Running dashboard Windows setup script..."
+    if ($DryRun) {
+        Write-Host "[DRY RUN] powershell -ExecutionPolicy Bypass -File `"$script`"" -ForegroundColor Yellow
+    } else {
+        powershell -ExecutionPolicy Bypass -File $script
+    }
+    Write-Ok "dashboard Windows setup script finished (or simulated in DRY-RUN)."
+}
+
+Write-Host ""
+Write-Host "╔════════════════════════════════════════════════════════════╗"
+Write-Host "║   SWP NEWS SUMMARY - BUNDLE DATA SETUP (WINDOWS)          ║"
+Write-Host "╚════════════════════════════════════════════════════════════╝"
+Write-Host ""
+Write-Host "  Base directory: $BaseDir"
+Write-Host "  n8n directory : $N8nDir"
+Write-Host "  Bundle dir    : $BundleDir"
+Write-Host ""
+
+if ($DryRun) {
+    Write-Info "Running in DRY-RUN mode (no changes will be applied)."
+    Write-Host ""
+}
+
+Check-Docker
+
+Ensure-ServiceRepos
+
+Ensure-Network $OpenSearchNetwork
+Ensure-Network $N8nNetwork
+Ensure-Volume  $OpenSearchVolume
+Write-Host ""
+
+Restore-N8nData
+
+$openSearchTar = Join-Path $BundleDir "opensearch-data.tar.gz"
+if (Test-Path $openSearchTar) {
+    Write-Host ""
+    $answer = Read-Host "Restore OpenSearch data from bundle into $OpenSearchVolume volume (overwrites current contents)? [y/N]"
+    if ($answer -match '^[Yy]$') {
+        Restore-OpenSearchData
+    } else {
+        Write-Info "Skipping OpenSearch data restore."
+    }
+}
+
+Write-Host ""
+$startAnswer = Read-Host "Start containers (OpenSearch, n8n, LLM, crawler, dashboard) now? [y/N]"
+if ($startAnswer -match '^[Yy]$') {
+    Start-OpenSearchStack
+    Run-RestoreIndices
+    Start-N8n
+    Start-LLMAndOllama
+    Start-CrawlerApi
+    Start-Dashboard
+} else {
+    Write-Info "Skipping container startup. You can run setup scripts manually later."
+}
+
+Write-Host ""
+Write-Ok "bundle_data_setup_windows.ps1 finished."
+Write-Host ""
+Write-Host "Usage examples:"
+Write-Host "  .\bundle_data_setup_windows.ps1 -DryRun    # Show what would happen, no changes"
+Write-Host "  .\bundle_data_setup_windows.ps1            # Real run"
+Write-Host ""
+

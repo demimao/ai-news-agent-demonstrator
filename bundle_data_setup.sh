@@ -32,6 +32,16 @@ OPENSEARCH_NETWORK="opensearch_internal_net"
 N8N_NETWORK="n8n-network"
 OPENSEARCH_VOLUME="opensearch-data"
 
+# Optional repository cloning (mirrors branches from complete_setup.sh)
+REPO_URL="https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git"
+BRANCH_CRAWLER="WebCrawlerMain"
+BRANCH_LLM="m3-final"
+BRANCH_DASHBOARD="frontend/dashboard-ui"
+
+DIR_CRAWLER="${BASE_DIR}/cswspws25-WebCrawlerMain"
+DIR_LLM="${BASE_DIR}/cswspws25-m3-final"
+DIR_DASHBOARD="${BASE_DIR}/frontend"
+
 run() {
   if [ "${DRY_RUN}" = "true" ]; then
     echo -e "${YELLOW}[DRY RUN]${NC} $*"
@@ -44,6 +54,76 @@ log_step()  { echo -e "${YELLOW}▶${NC} $*"; }
 log_ok()    { echo -e "${GREEN}✓${NC} $*"; }
 log_err()   { echo -e "${RED}✗${NC} $*"; }
 log_info()  { echo -e "${CYAN}ℹ${NC} $*"; }
+
+clone_service_repo_if_missing() {
+  local service="$1"
+  local branch="$2"
+  local target_dir="$3"
+
+  if [ -d "${target_dir}" ]; then
+    log_info "Directory for ${service} already exists: ${target_dir} (skipping clone)."
+    return 0
+  fi
+
+  log_step "Cloning ${service} (branch: ${branch}) into ${target_dir}..."
+  if [ "${DRY_RUN}" = "true" ]; then
+    echo -e "${YELLOW}[DRY RUN]${NC} git clone --single-branch --branch '${branch}' '${REPO_URL}' '${target_dir}'"
+    return 0
+  fi
+
+  if git clone --single-branch --branch "${branch}" "${REPO_URL}" "${target_dir}"; then
+    log_ok "${service} cloned successfully."
+    return 0
+  else
+    log_err "Failed to clone ${service}."
+    return 1
+  fi
+}
+
+maybe_clone_service_repos() {
+  local missing=()
+
+  [ ! -d "${DIR_CRAWLER}" ]   && missing+=("crawler")
+  [ ! -d "${DIR_LLM}" ]       && missing+=("llm")
+  [ ! -d "${DIR_DASHBOARD}" ] && missing+=("dashboard")
+
+  if [ ${#missing[@]} -eq 0 ]; then
+    log_info "All external service directories already exist (crawler/llm/dashboard). No cloning needed."
+    return 0
+  fi
+
+  echo ""
+  log_info "The following service directories are missing and can be cloned from ${REPO_URL}:"
+  for svc in "${missing[@]}"; do
+    case "${svc}" in
+      "crawler")   echo "  - crawler  -> ${DIR_CRAWLER}   (branch: ${BRANCH_CRAWLER})" ;;
+      "llm")       echo "  - llm      -> ${DIR_LLM}       (branch: ${BRANCH_LLM})" ;;
+      "dashboard") echo "  - dashboard-> ${DIR_DASHBOARD} (branch: ${BRANCH_DASHBOARD})" ;;
+    esac
+  done
+  echo ""
+  echo "Clone missing service repositories now? [y/N]"
+  read -r REPLY
+  if [[ ! "${REPLY}" =~ ^[Yy]$ ]]; then
+    log_info "Skipping cloning of service repositories."
+    return 0
+  fi
+
+  # Clone only the missing ones
+  for svc in "${missing[@]}"; do
+    case "${svc}" in
+      "crawler")
+        clone_service_repo_if_missing "crawler" "${BRANCH_CRAWLER}" "${DIR_CRAWLER}" || return 1
+        ;;
+      "llm")
+        clone_service_repo_if_missing "llm" "${BRANCH_LLM}" "${DIR_LLM}" || return 1
+        ;;
+      "dashboard")
+        clone_service_repo_if_missing "dashboard" "${BRANCH_DASHBOARD}" "${DIR_DASHBOARD}" || return 1
+        ;;
+    esac
+  done
+}
 
 check_docker() {
   log_step "Checking Docker daemon..."
@@ -238,6 +318,9 @@ main() {
   fi
 
   check_docker
+
+  # Optionally clone missing service repositories (crawler, llm, dashboard)
+  maybe_clone_service_repos
 
   # 1) Networks & volume
   ensure_network "${OPENSEARCH_NETWORK}"
