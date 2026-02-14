@@ -88,9 +88,9 @@ maybe_move_clone_under_swp() {
   local swp_dir="${parent}/SWP-News-Summary"
   local target_n8n="${swp_dir}/n8n"
 
-  # Only offer move if SWP-News-Summary exists as sibling and n8n doesn't exist there yet
-  if [ ! -d "${swp_dir}" ] || [ -d "${target_n8n}" ]; then
-    [ -d "${target_n8n}" ] && log_info "SWP-News-Summary/n8n already exists; not moving ${basename_script}."
+  # Skip only if n8n already exists under SWP-News-Summary (we can create SWP-News-Summary if missing)
+  if [ -d "${target_n8n}" ]; then
+    log_info "SWP-News-Summary/n8n already exists; not moving ${basename_script}."
     return 0
   fi
 
