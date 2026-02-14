@@ -33,11 +33,14 @@ N8N_NETWORK="n8n-network"
 OPENSEARCH_VOLUME="opensearch-data"
 
 # Optional repository cloning (mirrors branches from complete_setup.sh)
+# NOTE: n8n is NOT cloned here – it is the tree that contains this script (N8N_DIR = BASE_DIR/n8n).
 REPO_URL="https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git"
+BRANCH_OPENSEARCH="Opensearch"
 BRANCH_CRAWLER="WebCrawlerMain"
 BRANCH_LLM="m3-final"
 BRANCH_DASHBOARD="frontend/dashboard-ui"
 
+DIR_OPENSEARCH="${BASE_DIR}/opensearch"
 DIR_CRAWLER="${BASE_DIR}/cswspws25-WebCrawlerMain"
 DIR_LLM="${BASE_DIR}/cswspws25-m3-final"
 DIR_DASHBOARD="${BASE_DIR}/frontend"
@@ -83,35 +86,39 @@ clone_service_repo_if_missing() {
 maybe_clone_service_repos() {
   local missing=()
 
+  [ ! -d "${DIR_OPENSEARCH}" ] && missing+=("opensearch")
   [ ! -d "${DIR_CRAWLER}" ]   && missing+=("crawler")
   [ ! -d "${DIR_LLM}" ]       && missing+=("llm")
   [ ! -d "${DIR_DASHBOARD}" ] && missing+=("dashboard")
 
   if [ ${#missing[@]} -eq 0 ]; then
-    log_info "All external service directories already exist (crawler/llm/dashboard). No cloning needed."
+    log_info "All service directories already exist (opensearch/crawler/llm/dashboard). No cloning needed."
     return 0
   fi
 
   echo ""
-  log_info "The following service directories are missing and can be cloned from ${REPO_URL}:"
+  log_info "The following directories are missing and can be cloned from ${REPO_URL}:"
   for svc in "${missing[@]}"; do
     case "${svc}" in
-      "crawler")   echo "  - crawler  -> ${DIR_CRAWLER}   (branch: ${BRANCH_CRAWLER})" ;;
-      "llm")       echo "  - llm      -> ${DIR_LLM}       (branch: ${BRANCH_LLM})" ;;
-      "dashboard") echo "  - dashboard-> ${DIR_DASHBOARD} (branch: ${BRANCH_DASHBOARD})" ;;
+      "opensearch") echo "  - opensearch -> ${DIR_OPENSEARCH} (branch: ${BRANCH_OPENSEARCH})" ;;
+      "crawler")   echo "  - crawler    -> ${DIR_CRAWLER}   (branch: ${BRANCH_CRAWLER})" ;;
+      "llm")       echo "  - llm        -> ${DIR_LLM}       (branch: ${BRANCH_LLM})" ;;
+      "dashboard") echo "  - dashboard  -> ${DIR_DASHBOARD} (branch: ${BRANCH_DASHBOARD})" ;;
     esac
   done
   echo ""
-  echo "Clone missing service repositories now? [y/N]"
+  echo "Clone missing repositories now? [y/N]"
   read -r REPLY
   if [[ ! "${REPLY}" =~ ^[Yy]$ ]]; then
     log_info "Skipping cloning of service repositories."
     return 0
   fi
 
-  # Clone only the missing ones
   for svc in "${missing[@]}"; do
     case "${svc}" in
+      "opensearch")
+        clone_service_repo_if_missing "opensearch" "${BRANCH_OPENSEARCH}" "${DIR_OPENSEARCH}" || return 1
+        ;;
       "crawler")
         clone_service_repo_if_missing "crawler" "${BRANCH_CRAWLER}" "${DIR_CRAWLER}" || return 1
         ;;

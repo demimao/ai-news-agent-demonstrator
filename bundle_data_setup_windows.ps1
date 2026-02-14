@@ -204,28 +204,30 @@ function Start-OpenSearchStack {
 }
 
 function Ensure-ServiceRepos {
-    # Only concerned with external service repos: crawler, LLM, dashboard
+    # opensearch, crawler, LLM, dashboard (n8n is the tree containing this script – not cloned)
     $missing = @()
+    if (-not (Test-Path $SWP_OpensearchPath)) { $missing += "opensearch" }
     if (-not (Test-Path $SWP_CrawlerPath))   { $missing += "crawler" }
     if (-not (Test-Path $SWP_LlmPath))       { $missing += "llm" }
     if (-not (Test-Path $SWP_FrontendRoot))  { $missing += "dashboard" }
 
     if ($missing.Count -eq 0) {
-        Write-Info "All external service directories already exist (crawler/llm/dashboard). No cloning needed."
+        Write-Info "All service directories already exist (opensearch/crawler/llm/dashboard). No cloning needed."
         return
     }
 
     Write-Host ""
-    Write-Info "The following service directories are missing and can be cloned from $SWP_RepoUrl:"
+    Write-Info "The following directories are missing and can be cloned from $SWP_RepoUrl:"
     foreach ($svc in $missing) {
         switch ($svc) {
-            "crawler"   { Write-Host "  - crawler   -> $SWP_CrawlerPath   (branch: $SWP_BranchCrawler)" }
-            "llm"       { Write-Host "  - llm       -> $SWP_LlmPath       (branch: $SWP_LlmGitBranch)" }
-            "dashboard" { Write-Host "  - dashboard -> $SWP_FrontendRoot  (branch: $SWP_BranchDashboard)" }
+            "opensearch" { Write-Host "  - opensearch -> $SWP_OpensearchPath (branch: $SWP_BranchOpensearch)" }
+            "crawler"    { Write-Host "  - crawler    -> $SWP_CrawlerPath   (branch: $SWP_BranchCrawler)" }
+            "llm"        { Write-Host "  - llm        -> $SWP_LlmPath       (branch: $SWP_LlmGitBranch)" }
+            "dashboard"  { Write-Host "  - dashboard  -> $SWP_FrontendRoot  (branch: $SWP_BranchDashboard)" }
         }
     }
     Write-Host ""
-    $ans = Read-Host "Clone missing service repositories now? [y/N]"
+    $ans = Read-Host "Clone missing repositories now? [y/N]"
     if ($ans -notmatch '^[Yy]$') {
         Write-Info "Skipping cloning of service repositories."
         return
@@ -233,6 +235,21 @@ function Ensure-ServiceRepos {
 
     foreach ($svc in $missing) {
         switch ($svc) {
+            "opensearch" {
+                Write-Step "Cloning opensearch (branch: $SWP_BranchOpensearch) into $SWP_OpensearchPath"
+                if (-not $DryRun) {
+                    $parent = Split-Path -Parent $SWP_OpensearchPath
+                    if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Force -Path $parent *>$null }
+                    Push-Location $parent
+                    try {
+                        git clone --single-branch --branch $SWP_BranchOpensearch $SWP_RepoUrl (Split-Path -Leaf $SWP_OpensearchPath)
+                    } finally {
+                        Pop-Location
+                    }
+                } else {
+                    Write-Host "[DRY RUN] git clone --single-branch --branch $SWP_BranchOpensearch $SWP_RepoUrl $SWP_OpensearchPath" -ForegroundColor Yellow
+                }
+            }
             "crawler" {
                 Write-Step "Cloning crawler (branch: $SWP_BranchCrawler) into $SWP_CrawlerPath"
                 if (-not $DryRun) {
