@@ -101,6 +101,64 @@ if ($script:FetchFailed -ne 0) {
     Write-Host ""
 } else {
     Write-Host "✅ All bundle files ready."
+    Write-Host ""
+    # Last step: load the data into existing .n8n and OpenSearch volume
+    $n8nTar   = Join-Path $bundleDir "n8n-data.tar.gz"
+    $osTar    = Join-Path $bundleDir "opensearch-data.tar.gz"
+    $targetN8n = Join-Path $Env:USERPROFILE ".n8n"
+    $osVolume  = if ($Env:OPENSEARCH_VOLUME) { $Env:OPENSEARCH_VOLUME } else { "opensearch-data" }
+    if ((Test-Path $n8nTar) -and (Test-Path $osTar)) {
+        $ans = Read-Host "Load fetched data into existing .n8n and OpenSearch volume now? [y/N]"
+        if ($ans -match '^[Yy]$') {
+            if (Test-Path $targetN8n) {
+                $backup = Join-Path $Env:USERPROFILE (".n8n_backup_{0}" -f (Get-Date -Format "yyyyMMdd-HHmmss"))
+                Write-Host "▶ Backing up existing .n8n to $backup..."
+                Move-Item -LiteralPath $targetN8n -Destination $backup
+            }
+            New-Item -ItemType Directory -Force -Path $targetN8n *>$null
+            Write-Host "▶ Loading n8n data from bundle into .n8n..."
+            docker run --rm -v "${targetN8n}:/data" -v "${bundleDir}:/backup:ro" busybox sh -c "tar xzf /backup/n8n-data.tar.gz -C /data --strip-components=1"
+            Write-Host "✔ n8n data loaded. Restart the n8n container to see workflows."
+            Write-Host ""
+            Write-Host "▶ Loading OpenSearch data from bundle into volume $osVolume..."
+            & docker run --rm -v "${osVolume}:/data" -v "${bundleDir}:/backup:ro" busybox sh -c "rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data"
+            if ($LASTEXITCODE -eq 0) {
+                Write-Host "✔ OpenSearch data loaded."
+            } else {
+                Write-Host "⚠ OpenSearch load failed (e.g. invalid tar or volume). Creating indices from JSON so UI can load." -ForegroundColor Yellow
+            }
+            # Ensure indices (e.g. clusters) exist — required if tar load failed or data had no index state
+            $osScripts = Join-Path (Split-Path -Parent $PSScriptRoot) "opensearch\scripts"
+            $restorePs1 = Join-Path $osScripts "restore_indices.ps1"
+            $restoreCmd = Join-Path $osScripts "restore_indices.cmd"
+            if (Test-Path $restorePs1) {
+                Write-Host "▶ Ensuring OpenSearch indices exist (clusters, articles, etc.)..."
+                & powershell -NoProfile -ExecutionPolicy Bypass -File $restorePs1
+                Write-Host "✔ Indices ready."
+            } elseif (Test-Path $restoreCmd) {
+                Write-Host "▶ Ensuring OpenSearch indices exist (clusters, articles, etc.)..."
+                & $restoreCmd
+                Write-Host "✔ Indices ready."
+            }
+            # Restart containers so they use the loaded data
+            Write-Host ""
+            Write-Host "▶ Restarting containers to pick up loaded data..."
+            $running = @(docker ps --format "{{.Names}}" 2>$null)
+            if ($running -contains "n8n") { docker restart n8n 2>$null; Write-Host "✔ n8n restarted." }
+            if ($running -contains "opensearch") { docker restart opensearch 2>$null; Write-Host "✔ OpenSearch restarted." }
+            # Ensure n8n can resolve hostname "opensearch" (fix getaddrinfo ENOTFOUND opensearch).
+            # Attach both opensearch and n8n to the same network so they can reach each other.
+            $osNet = if ($Env:OPENSEARCH_NET) { $Env:OPENSEARCH_NET } else { "opensearch_internal_net" }
+            docker network create $osNet 2>$null
+            if ($running -contains "opensearch") { docker network connect $osNet opensearch 2>$null; if ($LASTEXITCODE -eq 0) { Write-Host "✔ opensearch attached to $osNet." } }
+            if ($running -contains "n8n")       { docker network connect $osNet n8n 2>$null;       if ($LASTEXITCODE -eq 0) { Write-Host "✔ n8n connected to $osNet (opensearch hostname will resolve)." } }
+            if ($running -contains "dashboard") { docker network connect $osNet dashboard 2>$null; if ($LASTEXITCODE -eq 0) { Write-Host "✔ dashboard connected to $osNet." } }
+            Write-Host ""
+            Write-Host "✅ Fetch and load finished."
+        } else {
+            Write-Host "Skipping load. Run bundle_data_setup_windows.ps1 to load data and start containers later."
+        }
+    }
 }
 exit 0
 

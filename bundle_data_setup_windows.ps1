@@ -612,6 +612,13 @@ if ($startAnswer -match '^[Yy]$') {
     Start-OpenSearchStack
     Run-RestoreIndices
     Start-N8n
+    # Ensure n8n can resolve "opensearch" (fix getaddrinfo ENOTFOUND in workflows)
+    $n8nRunning = docker ps --format "{{.Names}}" | Where-Object { $_ -eq "n8n" }
+    if (-not $DryRun -and $n8nRunning) {
+        docker network create $OpenSearchNetwork 2>$null
+        docker network connect $OpenSearchNetwork n8n 2>$null
+        if ($LASTEXITCODE -eq 0) { Write-Ok "n8n connected to $OpenSearchNetwork (opensearch hostname will resolve)." }
+    }
     Start-LLMAndOllama
     Start-CrawlerApi
     Start-Dashboard

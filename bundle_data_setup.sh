@@ -551,9 +551,25 @@ main() {
     # Always ensure indices exist as in complete_setup
     run_restore_indices
     start_n8n
+    # Ensure n8n can resolve "opensearch" (fix getaddrinfo ENOTFOUND in workflows).
+    # OpenSearch is started via opensearch/docker-compose and is on its default network;
+    # we attach both opensearch and n8n to opensearch_internal_net so they can reach each other.
+    if [ "${DRY_RUN}" != "true" ]; then
+      docker network create "${OPENSEARCH_NETWORK}" 2>/dev/null || true
+      if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "opensearch"; then
+        docker network connect "${OPENSEARCH_NETWORK}" opensearch 2>/dev/null && log_ok "opensearch attached to ${OPENSEARCH_NETWORK}." || true
+      fi
+      if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "n8n"; then
+        docker network connect "${OPENSEARCH_NETWORK}" n8n 2>/dev/null && log_ok "n8n connected to ${OPENSEARCH_NETWORK} (opensearch hostname will resolve)." || true
+      fi
+    fi
     start_llm_and_ollama
     start_crawler_api
     start_dashboard
+    # So the dashboard can reach OpenSearch at opensearch:9200
+    if [ "${DRY_RUN}" != "true" ] && docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "dashboard"; then
+      docker network connect "${OPENSEARCH_NETWORK}" dashboard 2>/dev/null && log_ok "dashboard connected to ${OPENSEARCH_NETWORK}." || true
+    fi
   else
     log_info "Skipping container startup. You can run setup scripts manually later."
   fi

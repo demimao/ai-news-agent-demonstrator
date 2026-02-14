@@ -95,6 +95,61 @@ if [ "$FETCH_FAILED" -eq 1 ]; then
   echo ""
 else
   echo "✅ All bundle files ready."
+  echo ""
+  # Last step: load the data into existing n8n dir and OpenSearch volume
+  N8N_TAR="bundle/n8n-data.tar.gz"
+  OS_TAR="bundle/opensearch-data.tar.gz"
+  TARGET_N8N="${HOME}/.n8n"
+  OPENSEARCH_VOLUME="${OPENSEARCH_VOLUME:-opensearch-data}"
+  if [ -f "$N8N_TAR" ] && [ -f "$OS_TAR" ]; then
+    echo "Load fetched data into existing ~/.n8n and OpenSearch volume now? [y/N]"
+    read -r REPLY
+    if [[ "${REPLY}" =~ ^[Yy]$ ]]; then
+      # n8n: backup existing then extract
+      if [ -d "$TARGET_N8N" ]; then
+        BACKUP="${HOME}/.n8n_backup_$(date +%Y%m%d-%H%M%S)"
+        echo "▶ Backing up existing ~/.n8n to $BACKUP..."
+        mv "$TARGET_N8N" "$BACKUP"
+      fi
+      mkdir -p "$TARGET_N8N"
+      echo "▶ Loading n8n data from $N8N_TAR into ~/.n8n..."
+      tar xzf "$N8N_TAR" -C "$TARGET_N8N" --strip-components=1
+      echo "✔ n8n data loaded. Restart the n8n container to see workflows."
+      echo ""
+      # OpenSearch: extract into volume via busybox
+      echo "▶ Loading OpenSearch data from $OS_TAR into volume $OPENSEARCH_VOLUME..."
+      if docker run --rm \
+        -v "${OPENSEARCH_VOLUME}:/data" \
+        -v "$(pwd)/bundle:/backup:ro" \
+        busybox sh -c "rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data" 2>/dev/null; then
+        echo "✔ OpenSearch data loaded."
+      else
+        echo "⚠ OpenSearch load failed (e.g. invalid tar or volume). Creating indices from JSON so UI can load."
+      fi
+      # Ensure indices (e.g. clusters) exist — required if tar load failed or data dir had no index state
+      OPENSEARCH_SCRIPTS="$(cd "$(dirname "$0")" && pwd)/../opensearch/scripts"
+      if [ -f "${OPENSEARCH_SCRIPTS}/restore_indices.sh" ]; then
+        echo "▶ Ensuring OpenSearch indices exist (clusters, articles, etc.)..."
+        ( cd "${OPENSEARCH_SCRIPTS}" && chmod +x restore_indices.sh 2>/dev/null; ./restore_indices.sh ) && echo "✔ Indices ready." || echo "⚠ restore_indices had issues (indices may already exist)."
+      fi
+      # Restart containers so they use the loaded data
+      echo ""
+      echo "▶ Restarting containers to pick up loaded data..."
+      docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "n8n"       && { docker restart n8n 2>/dev/null       && echo "✔ n8n restarted."       || true; } || true
+      docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "opensearch" && { docker restart opensearch 2>/dev/null && echo "✔ OpenSearch restarted." || true; } || true
+      # Ensure n8n can resolve hostname "opensearch" (fix getaddrinfo ENOTFOUND opensearch).
+      # Attach both opensearch and n8n to the same network so they can reach each other.
+      OPENSEARCH_NET="${OPENSEARCH_NET:-opensearch_internal_net}"
+      docker network create "$OPENSEARCH_NET" 2>/dev/null || true
+      docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "opensearch" && { docker network connect "$OPENSEARCH_NET" opensearch 2>/dev/null && echo "✔ opensearch attached to $OPENSEARCH_NET." || true; }
+      docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "n8n"       && { docker network connect "$OPENSEARCH_NET" n8n 2>/dev/null       && echo "✔ n8n connected to $OPENSEARCH_NET (opensearch hostname will resolve)." || true; }
+      docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "dashboard" && { docker network connect "$OPENSEARCH_NET" dashboard 2>/dev/null && echo "✔ dashboard connected to $OPENSEARCH_NET." || true; }
+      echo ""
+      echo "✅ Fetch and load finished."
+    else
+      echo "Skipping load. Run bundle_data_setup to load data and start containers later."
+    fi
+  fi
 fi
 exit 0
 
