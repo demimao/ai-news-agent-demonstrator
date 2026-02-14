@@ -34,6 +34,12 @@ Write-Host ""
 Write-Host "Setting up crawler-api (Windows)..."
 Write-Host ""
 
+docker info *>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host " Docker daemon is not running" -ForegroundColor Red
+    exit 1
+}
+
 if (-not (Test-Path $CrawlerPath)) {
     Write-Host "✗ Crawler directory not found: $CrawlerPath" -ForegroundColor Red
     exit 1
@@ -44,37 +50,27 @@ if (-not (Test-Path (Join-Path $CrawlerPath "main.py"))) {
     exit 1
 }
 
+Write-Host " Ensuring Docker network exists..."
+docker network inspect $DockerNetwork *>$null
+if ($LASTEXITCODE -ne 0) { docker network create $DockerNetwork *>$null }
+
 Write-Host " Stopping old container..."
 docker stop $CrawlerContainer 2>$null || true
 docker rm   $CrawlerContainer 2>$null || true
 
 Write-Host " Creating crawler-api container..."
+# Use 'cd /crawler && ...' inside container (no -w) so path is not rewritten by some shells
 docker run -d `
   --name $CrawlerContainer `
   --network $DockerNetwork `
-  -p ${CrawlerPort}:${InternalPort} `
+  -p "${CrawlerPort}:${InternalPort}" `
   -v "$CrawlerPath:/crawler" `
-  -w /crawler `
   --restart unless-stopped `
   python:3.11-slim `
-  bash -c "
-    apt-get update > /dev/null 2>&1 && \
-    apt-get install -y gcc python3-dev > /dev/null 2>&1 && \
-    pip install --no-cache-dir --quiet \
-      fastapi \
-      'uvicorn[standard]' \
-      requests \
-      beautifulsoup4 \
-      feedparser \
-      newspaper3k \
-      lxml \
-      lxml_html_clean && \
-    sleep 3 && \
-    uvicorn main:app --host 0.0.0.0 --port ${InternalPort}
-  "
+  bash -c "cd /crawler && apt-get update > /dev/null 2>&1 && apt-get install -y gcc python3-dev > /dev/null 2>&1 && pip install --no-cache-dir --quiet fastapi 'uvicorn[standard]' requests beautifulsoup4 feedparser newspaper3k lxml lxml_html_clean && sleep 3 && uvicorn main:app --host 0.0.0.0 --port $InternalPort"
 
 Write-Host " Waiting for crawler to start..."
-Start-Sleep -Seconds 10
+Start-Sleep -Seconds 12
 
 if (docker ps | Select-String -SimpleMatch $CrawlerContainer) {
     Write-Host "✓ Crawler running on n8n-network" -ForegroundColor Green

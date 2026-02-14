@@ -67,8 +67,9 @@ log_ok()    { echo -e "${GREEN}✓${NC} $*"; }
 log_err()   { echo -e "${RED}✗${NC} $*"; }
 log_info()  { echo -e "${CYAN}ℹ${NC} $*"; }
 
-# If this script is running from a sibling folder "cswspws25" (n8n-pipeline clone), offer to move
-# it under SWP-News-Summary and rename as n8n, then exit so the user can re-run from the new location.
+# If this script is running from a folder that looks like the n8n-pipeline clone (has bundle_data_setup.sh
+# or docker/n8n) and sits as a sibling of SWP-News-Summary, offer to move it under SWP-News-Summary and
+# rename as n8n. Auto-detects the folder name (no need for it to be "cswspws25").
 maybe_move_clone_under_swp() {
   local dir_script="${SCRIPT_DIR}"
   local parent="${SCRIPT_DIR%/*}"
@@ -79,30 +80,26 @@ maybe_move_clone_under_swp() {
     return 0
   fi
 
-  # Check if we're inside a folder named cswspws25 (n8n-pipeline clone at same level as SWP-News-Summary)
-  if [[ "${basename_script}" != "${CLONE_DIR_NAME}" ]]; then
-    return 0
-  fi
-
+  # Must look like the n8n-pipeline repo (any folder name)
   if [ ! -f "${dir_script}/bundle_data_setup.sh" ] && [ ! -d "${dir_script}/docker/n8n" ]; then
     return 0
   fi
 
-  local swp_parent="${parent}"
-  local swp_dir="${swp_parent}/SWP-News-Summary"
+  local swp_dir="${parent}/SWP-News-Summary"
   local target_n8n="${swp_dir}/n8n"
 
-  if [ -d "${target_n8n}" ]; then
-    log_info "SWP-News-Summary/n8n already exists; not moving ${CLONE_DIR_NAME}."
+  # Only offer move if SWP-News-Summary exists as sibling and n8n doesn't exist there yet
+  if [ ! -d "${swp_dir}" ] || [ -d "${target_n8n}" ]; then
+    [ -d "${target_n8n}" ] && log_info "SWP-News-Summary/n8n already exists; not moving ${basename_script}."
     return 0
   fi
 
   echo ""
-  log_info "Found ${CLONE_DIR_NAME} (n8n-pipeline clone) at same level as SWP-News-Summary."
+  log_info "Found n8n-pipeline clone '${basename_script}' at same level as SWP-News-Summary."
   echo "  Current location: ${dir_script}"
   echo "  Target location:  ${target_n8n}"
   echo ""
-  echo "Move ${CLONE_DIR_NAME} under SWP-News-Summary and rename as n8n? [y/N]"
+  echo "Move '${basename_script}' under SWP-News-Summary and rename as n8n? [y/N]"
   read -r REPLY
   if [[ ! "${REPLY}" =~ ^[Yy]$ ]]; then
     log_info "Skipping move. Run this script from SWP-News-Summary/n8n for normal setup."

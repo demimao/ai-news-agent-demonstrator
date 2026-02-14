@@ -5,7 +5,7 @@
     or bundle_setup separately; this script handles everything.
 
     What it does:
-    - Moves n8n-pipeline clone (cswspws25) under SWP-News-Summary as n8n if needed
+    - Moves n8n-pipeline clone under SWP-News-Summary as n8n if needed (auto-detects folder name)
     - Clones missing service repos (opensearch, crawler, LLM, dashboard)
     - Fetches n8n + OpenSearch bundle archives from Google Drive (or prompts manual)
     - Restores n8n data into .n8n and OpenSearch data into opensearch-data volume
@@ -64,33 +64,35 @@ $N8nNetwork        = if ($SWP_DockerNetwork)     { $SWP_DockerNetwork     } else
 $OpenSearchVolume  = if ($SWP_OpenSearchVolume)  { $SWP_OpenSearchVolume  } else { "opensearch-data" }
 
 function Move-CloneUnderSwp {
-    # If this script runs from a folder named cswspws25 (n8n-pipeline clone), offer to move it
-    # under SWP-News-Summary and rename as n8n, then exit so the user can re-run from the new location.
+    # If this script runs from a folder that looks like the n8n-pipeline clone (has this script or docker\n8n),
+    # and it sits as a sibling of SWP-News-Summary, offer to move it under SWP-News-Summary and rename as n8n.
+    # Auto-detects the folder name (no need for it to be "cswspws25").
     $dirScript = $PSScriptRoot
     $scriptDirName = Split-Path -Leaf $dirScript
-    $targetN8n = Join-Path $BaseDir "n8n"
+    $parent = Split-Path -Parent $dirScript
+    $swpDir = Join-Path $parent "SWP-News-Summary"
+    $targetN8n = Join-Path $swpDir "n8n"
 
     if ($dirScript -ceq $targetN8n) { return }
 
-    if ($scriptDirName -ne $CloneDirName) { return }
+    # Must look like the n8n-pipeline repo (any folder name)
+    $hasSetup = Test-Path (Join-Path $dirScript "bundle_data_setup_windows.ps1")
+    $hasDockerN8n = Test-Path (Join-Path $dirScript "docker\n8n")
+    if (-not $hasSetup -and -not $hasDockerN8n) { return }
 
-    if (-not (Test-Path (Join-Path $dirScript "bundle_data_setup_windows.ps1")) -and
-        -not (Test-Path (Join-Path $dirScript "docker\n8n\setup_n8n_windows.ps1"))) { return }
-
+    # Only offer move if SWP-News-Summary exists as sibling and n8n doesn't exist there yet
+    if (-not (Test-Path $swpDir)) { return }
     if (Test-Path $targetN8n) {
-        Write-Info "SWP-News-Summary\n8n already exists; not moving $CloneDirName."
+        Write-Info "SWP-News-Summary\n8n already exists; not moving $scriptDirName."
         return
     }
 
-    $parent = Split-Path -Parent $dirScript
-    $swpDir = Join-Path $parent "SWP-News-Summary"
-
     Write-Host ""
-    Write-Info "Found $CloneDirName (n8n-pipeline clone) at same level as SWP-News-Summary."
+    Write-Info "Found n8n-pipeline clone '$scriptDirName' at same level as SWP-News-Summary."
     Write-Host "  Current location: $dirScript"
     Write-Host "  Target location:  $targetN8n"
     Write-Host ""
-    $ans = Read-Host "Move $CloneDirName under SWP-News-Summary and rename as n8n? [y/N]"
+    $ans = Read-Host "Move '$scriptDirName' under SWP-News-Summary and rename as n8n? [y/N]"
     if ($ans -notmatch '^[Yy]$') {
         Write-Info "Skipping move. Run this script from SWP-News-Summary\n8n for normal setup."
         return
@@ -490,12 +492,12 @@ if ($DryRun) {
 Check-Docker
 
 # ---------------------------------------------------------------------------
-# Step: Move n8n-pipeline clone (cswspws25) under SWP-News-Summary as n8n
+# Step: Move n8n-pipeline clone under SWP-News-Summary as n8n
 # ---------------------------------------------------------------------------
-# When the project is cloned, the repo name is cswspws25 and it sits at the
-# same level as SWP-News-Summary. We must move it under SWP-News-Summary and
-# rename it to n8n *before* fetching or restoring, so bundle paths resolve
-# correctly (e.g. n8n\bundle\n8n-data.tar.gz). If we move, we exit and ask
+# When the project is cloned, it may sit at the same level as SWP-News-Summary
+# (folder name is auto-detected, e.g. cswspws25 or any other name). We move it
+# under SWP-News-Summary and rename to n8n *before* fetching or restoring, so
+# bundle paths resolve correctly (e.g. n8n\bundle\n8n-data.tar.gz). If we move, we exit and ask
 # the user to re-run from the new location.
 Move-CloneUnderSwp
 

@@ -97,30 +97,22 @@ docker stop "${CRAWLER_CONTAINER}" 2>/dev/null || true
 docker rm "${CRAWLER_CONTAINER}" 2>/dev/null || true
 echo ""
 
+# Avoid -w /crawler so MSYS/Git Bash does not rewrite it to e.g. C:/Program Files/Git/crawler; use cd /crawler inside the container instead.
 echo -e "${YELLOW}→ Creating crawler container...${NC}"
-docker run -d \
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' docker run -d \
   --name "${CRAWLER_CONTAINER}" \
   --network "${DOCKER_NETWORK}" \
   -p "${CRAWLER_PORT}:${INTERNAL_PORT}" \
   -v "${CRAWLER_PATH}:/crawler" \
-  -w /crawler \
   --restart unless-stopped \
   python:3.11-slim \
-  bash -c "
+  bash -c "\
+    cd /crawler && \
     apt-get update > /dev/null 2>&1 && \
     apt-get install -y gcc python3-dev > /dev/null 2>&1 && \
-    pip install --no-cache-dir --quiet \
-      fastapi \
-      'uvicorn[standard]' \
-      requests \
-      beautifulsoup4 \
-      feedparser \
-      newspaper3k \
-      lxml \
-      lxml_html_clean && \
+    pip install --no-cache-dir --quiet fastapi 'uvicorn[standard]' requests beautifulsoup4 feedparser newspaper3k lxml lxml_html_clean && \
     sleep 3 && \
-    uvicorn main:app --host 0.0.0.0 --port ${INTERNAL_PORT}
-  "
+    uvicorn main:app --host 0.0.0.0 --port ${INTERNAL_PORT}"
 
 echo -e "${YELLOW}→ Waiting for crawler to start...${NC}"
 sleep 12
