@@ -70,10 +70,14 @@ restore_from_tar() {
   ensure_volume "${OPENSEARCH_VOLUME}"
 
   log_step "Running busybox helper to clear volume and extract tar..."
-  docker run --rm \
+  if ! docker run --rm \
     -v "${OPENSEARCH_VOLUME}":/data \
     -v "${N8N_BUNDLE_DIR}":/backup:ro \
-    busybox sh -c "rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data"
+    busybox sh -c "rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data"; then
+    log_err "OpenSearch data read was unsuccessful (e.g. tar: invalid magic / short read)."
+    log_info "The bundle file may be corrupted or an HTML page from Google Drive. Replace ${TARBALL} with a valid opensearch-data.tar.gz and re-run."
+    return 1
+  fi
 
   log_ok "OpenSearch data restored from opensearch-data.tar.gz."
   return 0

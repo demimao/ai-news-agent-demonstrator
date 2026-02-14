@@ -221,15 +221,24 @@ function Restore-OpenSearchData {
 
     if ($DryRun) {
         Write-Host "[DRY RUN] docker run --rm -v $OpenSearchVolume:/data -v '$BundleDir':/backup:ro busybox sh -c 'rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data'" -ForegroundColor Yellow
-    } else {
+        Write-Ok "OpenSearch data restored from tar (or simulated in DRY-RUN)."
+        return
+    }
+
+    try {
         $cmd = "rm -rf /data/* && tar xzf /backup/opensearch-data.tar.gz -C /data"
-        docker run --rm `
+        & docker run --rm `
             -v "$OpenSearchVolume:/data" `
             -v "$BundleDir:/backup:ro" `
             busybox sh -c "$cmd"
+        if ($LASTEXITCODE -ne 0) { throw "Docker/tar exited with code $LASTEXITCODE" }
+        Write-Ok "OpenSearch data restored from tar."
+    } catch {
+        Write-Host ""
+        Write-Host "✗ OpenSearch data read was unsuccessful (e.g. tar: invalid magic / short read)." -ForegroundColor Red
+        Write-Info "The bundle file may be corrupted or an HTML page from Google Drive. Replace $tarSrc with a valid opensearch-data.tar.gz and re-run this script to restore."
+        Write-Host ""
     }
-
-    Write-Ok "OpenSearch data restored from tar (or simulated in DRY-RUN)."
 }
 
 function Start-OpenSearchStack {
@@ -469,11 +478,24 @@ if ((-not (Test-Path $n8nTar) -or -not (Test-Path $osTar)) -and (Test-Path $fetc
             Write-Host "[DRY RUN] Would run: powershell -ExecutionPolicy Bypass -File `"$fetchScriptWin`"" -ForegroundColor Yellow
         } else {
             Write-Step "Fetching bundle archives via bundle_fetch_backups_windows.ps1..."
-            powershell -ExecutionPolicy Bypass -File $fetchScriptWin
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $fetchScriptWin
         }
     } else {
         Write-Info "Skipping Google Drive fetch for bundle archives."
     }
+}
+
+# If bundle files are still missing after fetch, show manual guide and continue (do not exit)
+if (-not (Test-Path $n8nTar) -or -not (Test-Path $osTar)) {
+    Write-Host ""
+    Write-Info "Bundle archives still missing. You can add them manually and re-run restore/start steps later:"
+    Write-Host "  1. Place n8n-data.tar.gz and opensearch-data.tar.gz inside: $BundleDir"
+    Write-Host "  2. Get them from your team or the shared Google Drive."
+    Write-Host "  3. For n8n restore: run this script again, or copy into $Env:USERPROFILE\.n8n as needed."
+    Write-Host "  4. For OpenSearch: run this script again and choose to restore when prompted."
+    Write-Host ""
+    Write-Info "Continuing with networks/volumes and container startup (restore will be skipped if files absent)."
+    Write-Host ""
 }
 
 Ensure-Network $OpenSearchNetwork

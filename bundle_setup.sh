@@ -177,10 +177,14 @@ restore_opensearch_data_from_bundle() {
     tar xzf /backup/opensearch-data.tar.gz -C /data
   "
 
-  run "docker run --rm \
+  if ! run "docker run --rm \
     -v opensearch-data:/data \
     -v '${BUNDLE_DIR}':/backup:ro \
-    busybox sh -c \"${cmd}\""
+    busybox sh -c \"${cmd}\""; then
+    log_err "OpenSearch data read was unsuccessful (e.g. tar: invalid magic / short read)."
+    log_info "The bundle file may be corrupted or an HTML page from Google Drive. Replace ${tar_src} with a valid opensearch-data.tar.gz and re-run this script to restore."
+    return 0
+  fi
 
   log_ok "OpenSearch data restored from bundle (or simulated in DRY-RUN)."
 }

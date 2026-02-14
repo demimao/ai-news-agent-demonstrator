@@ -277,10 +277,14 @@ restore_opensearch_data() {
     tar xzf /backup/opensearch-data.tar.gz -C /data
   "
 
-  run "docker run --rm \
+  if ! run "docker run --rm \
     -v ${OPENSEARCH_VOLUME}:/data \
     -v '${BUNDLE_DIR}':/backup:ro \
-    busybox sh -c \"${cmd}\""
+    busybox sh -c \"${cmd}\""; then
+    log_err "OpenSearch data read was unsuccessful (e.g. tar: invalid magic / short read)."
+    log_info "The bundle file may be corrupted or an HTML page from Google Drive. Replace ${tar_src} with a valid opensearch-data.tar.gz and re-run this script to restore."
+    return 0
+  fi
 
   log_ok "OpenSearch data restored from tar (or simulated in DRY-RUN)."
 }
@@ -409,11 +413,24 @@ main() {
         echo -e "${YELLOW}[DRY RUN]${NC} Would run: bash '${fetch_script}'"
       else
         log_step "Fetching bundle archives via bundle_fetch_backups.sh..."
-        ( cd "${N8N_DIR}" && bash "${fetch_script}" )
+        ( cd "${N8N_DIR}" && bash "${fetch_script}" ) || true
       fi
     else
       log_info "Skipping Google Drive fetch for bundle archives."
     fi
+  fi
+
+  # If bundle files are still missing after fetch, show manual guide and continue (do not exit)
+  if [ ! -f "${BUNDLE_DIR}/n8n-data.tar.gz" ] || [ ! -f "${BUNDLE_DIR}/opensearch-data.tar.gz" ]; then
+    echo ""
+    log_info "Bundle archives still missing. You can add them manually and re-run restore/start steps later:"
+    echo "  1. Place n8n-data.tar.gz and opensearch-data.tar.gz inside: ${BUNDLE_DIR}"
+    echo "  2. Get them from your team or the shared Google Drive."
+    echo "  3. For n8n restore: run this script again, or copy into ~/.n8n as needed."
+    echo "  4. For OpenSearch: run this script again and choose to restore when prompted."
+    echo ""
+    log_info "Continuing with networks/volumes and container startup (restore will be skipped if files absent)."
+    echo ""
   fi
 
   # 1) Networks & volume

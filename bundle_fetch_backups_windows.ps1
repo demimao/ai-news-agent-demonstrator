@@ -16,6 +16,8 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+$script:FetchFailed = 0
+
 $bundleDir = Join-Path $PSScriptRoot "bundle"
 if (-not (Test-Path $bundleDir)) {
     New-Item -ItemType Directory -Force -Path $bundleDir *>$null
@@ -29,7 +31,7 @@ function Download-FromGDrive {
 
     if (Test-Path $OutputPath) {
         Write-Host "✔ $OutputPath already exists — skipping download"
-        return
+        return $true
     }
 
     Write-Host "⬇ Downloading $OutputPath from Google Drive..."
@@ -58,23 +60,40 @@ function Download-FromGDrive {
         # Basic HTML check
         $outHead = Get-Content -LiteralPath $OutputPath -TotalCount 5 -ErrorAction SilentlyContinue
         if ($outHead -and ($outHead -join "`n") -like "*<html*") {
-            Write-Host "❌ Download failed — got HTML instead of file." -ForegroundColor Red
-            throw "Google Drive returned HTML page instead of archive."
+            Write-Host "❌ Download failed — got HTML instead of file. Removing invalid file." -ForegroundColor Red
+            Remove-Item -Force -LiteralPath $OutputPath -ErrorAction SilentlyContinue
+            $script:FetchFailed = 1
+            return $false
         }
 
         Write-Host "✔ Downloaded $OutputPath"
+        return $true
+    } catch {
+        Write-Host "❌ Download failed: $_" -ForegroundColor Red
+        $script:FetchFailed = 1
+        return $false
     } finally {
         Remove-Item -Force -ErrorAction SilentlyContinue $tmpPage.FullName,$tmpCookie.FullName
     }
 }
 
 # n8n backup -> bundle\n8n-data.tar.gz
-$n8nOut = Join-Path $bundleDir "n8n-data.tar.gz"
-Download-FromGDrive -FileId "1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd" -OutputPath $n8nOut
+Download-FromGDrive -FileId "1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd" -OutputPath (Join-Path $bundleDir "n8n-data.tar.gz") | Out-Null
 
 # OpenSearch backup -> bundle\opensearch-data.tar.gz
-$osOut = Join-Path $bundleDir "opensearch-data.tar.gz"
-Download-FromGDrive -FileId "15jpeU-q4TmAT6QJkGxd75uNrp9vktkim" -OutputPath $osOut
+Download-FromGDrive -FileId "15jpeU-q4TmAT6QJkGxd75uNrp9vktkim" -OutputPath (Join-Path $bundleDir "opensearch-data.tar.gz") | Out-Null
 
-Write-Host "✅ All bundle files ready."
+if ($script:FetchFailed -ne 0) {
+    Write-Host ""
+    Write-Host "⚠ Some downloads failed. You can add the bundle files manually:" -ForegroundColor Yellow
+    Write-Host "  1. Place the following files inside the 'bundle' folder (same directory as this script):"
+    Write-Host "     - n8n-data.tar.gz"
+    Write-Host "     - opensearch-data.tar.gz"
+    Write-Host "  2. Get them from your team or the shared Google Drive and copy into: $bundleDir"
+    Write-Host "  3. Re-run bundle_data_setup_windows.ps1 to continue with restore and container startup."
+    Write-Host ""
+} else {
+    Write-Host "✅ All bundle files ready."
+}
+exit 0
 
