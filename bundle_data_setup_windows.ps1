@@ -460,12 +460,21 @@ if ($DryRun) {
 
 Check-Docker
 
-# If running from a sibling cswspws25 clone, offer to move it to SWP-News-Summary\n8n
+# ---------------------------------------------------------------------------
+# Step: Move n8n-pipeline clone (cswspws25) under SWP-News-Summary as n8n
+# ---------------------------------------------------------------------------
+# When the project is cloned, the repo name is cswspws25 and it sits at the
+# same level as SWP-News-Summary. We must move it under SWP-News-Summary and
+# rename it to n8n *before* fetching or restoring, so bundle paths resolve
+# correctly (e.g. n8n\bundle\n8n-data.tar.gz). If we move, we exit and ask
+# the user to re-run from the new location.
 Move-CloneUnderSwp
 
 Ensure-ServiceRepos
 
-# Optionally fetch bundle archives from Google Drive if missing (Windows version)
+# ---------------------------------------------------------------------------
+# Optionally fetch bundle archives from Google Drive if missing
+# ---------------------------------------------------------------------------
 $n8nTar = Join-Path $BundleDir "n8n-data.tar.gz"
 $osTar  = Join-Path $BundleDir "opensearch-data.tar.gz"
 $fetchScriptWin = Join-Path $N8nDir "bundle_fetch_backups_windows.ps1"
@@ -503,7 +512,17 @@ Ensure-Network $N8nNetwork
 Ensure-Volume  $OpenSearchVolume
 Write-Host ""
 
-Restore-N8nData
+# Restore n8n and OpenSearch from bundle when present (same flow for both)
+$n8nBackupDir = Join-Path $N8nDir "n8n-backup"
+if (Test-Path $n8nTar) -or (Test-Path $n8nBackupDir) {
+    Write-Host ""
+    $n8nAnswer = Read-Host "Restore n8n data from bundle into .n8n (overwrites current after backup)? [y/N]"
+    if ($n8nAnswer -match '^[Yy]$') {
+        Restore-N8nData
+    } else {
+        Write-Info "Skipping n8n data restore."
+    }
+}
 
 $openSearchTar = Join-Path $BundleDir "opensearch-data.tar.gz"
 if (Test-Path $openSearchTar) {
