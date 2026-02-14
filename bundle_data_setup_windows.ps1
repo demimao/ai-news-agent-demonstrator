@@ -494,14 +494,24 @@ if ((-not (Test-Path $n8nTar) -or -not (Test-Path $osTar)) -and (Test-Path $fetc
     }
 }
 
-# If bundle files are still missing after fetch, show manual guide and continue (do not exit)
+# If bundle files are still missing after fetch, show manual guide, open Drive, and continue (do not exit)
 if (-not (Test-Path $n8nTar) -or -not (Test-Path $osTar)) {
     Write-Host ""
-    Write-Info "Bundle archives still missing. You can add them manually and re-run restore/start steps later:"
-    Write-Host "  1. Place n8n-data.tar.gz and opensearch-data.tar.gz inside: $BundleDir"
-    Write-Host "  2. Get them from your team or the shared Google Drive."
-    Write-Host "  3. For n8n restore: run this script again, or copy into $Env:USERPROFILE\.n8n as needed."
-    Write-Host "  4. For OpenSearch: run this script again and choose to restore when prompted."
+    Write-Info "Bundle archives still missing. Opening Google Drive for manual download."
+    $n8nDriveUrl   = "https://drive.google.com/file/d/15jpeU-q4TmAT6QJkGxd75uNrp9vktkim/view"
+    $osDriveUrl    = "https://drive.google.com/file/d/1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd/view"
+    try {
+        Start-Process $n8nDriveUrl
+        Start-Sleep -Seconds 1
+        Start-Process $osDriveUrl
+    } catch { Write-Host "  (Could not open browser: $_)" }
+    Write-Host ""
+    Write-Host "Instructions (bundle_data_setup):"
+    Write-Host "  1. In the opened tabs, download n8n-data.tar.gz and opensearch-data.tar.gz from Google Drive."
+    Write-Host "  2. Place both files inside the bundle folder: $BundleDir"
+    Write-Host "  3. For n8n: run this script again and choose to restore n8n data when prompted (or copy into $Env:USERPROFILE\.n8n)."
+    Write-Host "  4. For OpenSearch: run this script again and choose to restore OpenSearch when prompted."
+    Write-Host "  5. Then start containers when prompted."
     Write-Host ""
     Write-Info "Continuing with networks/volumes and container startup (restore will be skipped if files absent)."
     Write-Host ""
@@ -513,12 +523,24 @@ Ensure-Volume  $OpenSearchVolume
 Write-Host ""
 
 # Restore n8n and OpenSearch from bundle when present (same flow for both)
+# Note: The n8n container uses a bind mount of .n8n (host) -> /home/node/.n8n (container).
+# So the image is not the reason data might not show — we restore into the same path the
+# container reads. If n8n is already running, we must restart it so it picks up the new data.
 $n8nBackupDir = Join-Path $N8nDir "n8n-backup"
+$n8nContainerName = "n8n"
 if (Test-Path $n8nTar) -or (Test-Path $n8nBackupDir) {
     Write-Host ""
     $n8nAnswer = Read-Host "Restore n8n data from bundle into .n8n (overwrites current after backup)? [y/N]"
     if ($n8nAnswer -match '^[Yy]$') {
         Restore-N8nData
+        if (-not $DryRun) {
+            $running = docker ps --format "{{.Names}}" | Where-Object { $_ -eq $n8nContainerName }
+            if ($running) {
+                Write-Step "Restarting n8n container so it picks up the restored data..."
+                docker restart $n8nContainerName
+                Write-Ok "n8n restarted. Open the UI to see restored workflows."
+            }
+        }
     } else {
         Write-Info "Skipping n8n data restore."
     }

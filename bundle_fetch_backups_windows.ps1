@@ -77,19 +77,26 @@ function Download-FromGDrive {
     }
 }
 
-# n8n backup -> bundle\n8n-data.tar.gz
-Download-FromGDrive -FileId "1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd" -OutputPath (Join-Path $bundleDir "n8n-data.tar.gz") | Out-Null
+# n8n backup -> bundle\n8n-data.tar.gz (Drive id 15jpeU... = n8n-data.tar.gz)
+Download-FromGDrive -FileId "15jpeU-q4TmAT6QJkGxd75uNrp9vktkim" -OutputPath (Join-Path $bundleDir "n8n-data.tar.gz") | Out-Null
 
-# OpenSearch backup -> bundle\opensearch-data.tar.gz
-Download-FromGDrive -FileId "15jpeU-q4TmAT6QJkGxd75uNrp9vktkim" -OutputPath (Join-Path $bundleDir "opensearch-data.tar.gz") | Out-Null
+# OpenSearch backup -> bundle\opensearch-data.tar.gz (Drive id 1VVVi7... = opensearch-data.tar.gz)
+Download-FromGDrive -FileId "1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd" -OutputPath (Join-Path $bundleDir "opensearch-data.tar.gz") | Out-Null
 
 if ($script:FetchFailed -ne 0) {
     Write-Host ""
-    Write-Host "⚠ Some downloads failed. You can add the bundle files manually:" -ForegroundColor Yellow
-    Write-Host "  1. Place the following files inside the 'bundle' folder (same directory as this script):"
-    Write-Host "     - n8n-data.tar.gz"
-    Write-Host "     - opensearch-data.tar.gz"
-    Write-Host "  2. Get them from your team or the shared Google Drive and copy into: $bundleDir"
+    Write-Host "⚠ Some downloads failed. Opening Google Drive so you can download manually." -ForegroundColor Yellow
+    $n8nDriveUrl    = "https://drive.google.com/file/d/15jpeU-q4TmAT6QJkGxd75uNrp9vktkim/view"
+    $opensearchUrl  = "https://drive.google.com/file/d/1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd/view"
+    try {
+        Start-Process $n8nDriveUrl
+        Start-Sleep -Seconds 1
+        Start-Process $opensearchUrl
+    } catch { Write-Host "  (Could not open browser: $_)" }
+    Write-Host ""
+    Write-Host "Manual steps:"
+    Write-Host "  1. In the opened Drive tabs, download n8n-data.tar.gz and opensearch-data.tar.gz."
+    Write-Host "  2. Place both files inside the 'bundle' folder: $bundleDir"
     Write-Host "  3. Re-run bundle_data_setup_windows.ps1 to continue with restore and container startup."
     Write-Host ""
 } else {

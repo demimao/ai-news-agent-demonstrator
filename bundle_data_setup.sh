@@ -394,13 +394,22 @@ main() {
 
   check_docker
 
-  # If running from a sibling cswspws25 clone, offer to move it to SWP-News-Summary/n8n
+  # -------------------------------------------------------------------------
+  # Step: Move n8n-pipeline clone (cswspws25) under SWP-News-Summary as n8n
+  # -------------------------------------------------------------------------
+  # When the project is cloned, the repo name is cswspws25 and it sits at the
+  # same level as SWP-News-Summary. We must move it under SWP-News-Summary and
+  # rename it to n8n *before* fetching or restoring, so bundle paths resolve
+  # correctly (e.g. n8n/bundle/n8n-data.tar.gz). If we move, we exit and ask
+  # the user to re-run from the new location.
   maybe_move_clone_under_swp
 
   # Optionally clone missing service repositories (opensearch, crawler, llm, dashboard)
   maybe_clone_service_repos
 
+  # -------------------------------------------------------------------------
   # Optionally fetch bundle archives from Google Drive if missing
+  # -------------------------------------------------------------------------
   local fetch_script="${N8N_DIR}/bundle_fetch_backups.sh"
   if { [ ! -f "${BUNDLE_DIR}/n8n-data.tar.gz" ] || [ ! -f "${BUNDLE_DIR}/opensearch-data.tar.gz" ]; } \
      && [ -f "${fetch_script}" ]; then
@@ -420,14 +429,28 @@ main() {
     fi
   fi
 
-  # If bundle files are still missing after fetch, show manual guide and continue (do not exit)
+  # If bundle files are still missing after fetch, show manual guide, open Drive, and continue (do not exit)
   if [ ! -f "${BUNDLE_DIR}/n8n-data.tar.gz" ] || [ ! -f "${BUNDLE_DIR}/opensearch-data.tar.gz" ]; then
     echo ""
-    log_info "Bundle archives still missing. You can add them manually and re-run restore/start steps later:"
-    echo "  1. Place n8n-data.tar.gz and opensearch-data.tar.gz inside: ${BUNDLE_DIR}"
-    echo "  2. Get them from your team or the shared Google Drive."
-    echo "  3. For n8n restore: run this script again, or copy into ~/.n8n as needed."
-    echo "  4. For OpenSearch: run this script again and choose to restore when prompted."
+    log_info "Bundle archives still missing. Opening Google Drive for manual download."
+    n8n_drive_url="https://drive.google.com/file/d/15jpeU-q4TmAT6QJkGxd75uNrp9vktkim/view"
+    os_drive_url="https://drive.google.com/file/d/1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd/view"
+    if command -v open >/dev/null 2>&1; then
+      open "$n8n_drive_url" 2>/dev/null || true
+      sleep 1
+      open "$os_drive_url" 2>/dev/null || true
+    elif command -v xdg-open >/dev/null 2>&1; then
+      xdg-open "$n8n_drive_url" 2>/dev/null || true
+      sleep 1
+      xdg-open "$os_drive_url" 2>/dev/null || true
+    fi
+    echo ""
+    echo "Instructions (bundle_data_setup):"
+    echo "  1. In the opened tabs, download n8n-data.tar.gz and opensearch-data.tar.gz from Google Drive."
+    echo "  2. Place both files inside the bundle folder: ${BUNDLE_DIR}"
+    echo "  3. For n8n: run this script again and choose to restore n8n data when prompted (or copy into ~/.n8n)."
+    echo "  4. For OpenSearch: run this script again and choose to restore OpenSearch when prompted."
+    echo "  5. Then start containers when prompted."
     echo ""
     log_info "Continuing with networks/volumes and container startup (restore will be skipped if files absent)."
     echo ""
@@ -439,8 +462,26 @@ main() {
   ensure_volume "${OPENSEARCH_VOLUME}"
   echo ""
 
-  # 2) Restore data from bundle/backups
-  restore_n8n_data
+  # 2) Restore data from bundle/backups (prompt for each when bundle exists, like OpenSearch)
+  # Note: The n8n container bind-mounts ~/.n8n -> /home/node/.n8n, so we restore into the
+  # same path the container reads. If n8n is already running, we restart it so it sees the new data.
+  if [ -d "${N8N_DIR}/n8n-backup" ] || [ -f "${BUNDLE_DIR}/n8n-data.tar.gz" ]; then
+    echo ""
+    echo "Restore n8n data from bundle into ~/.n8n (overwrites current after backup)? [y/N]"
+    read -r REPLY
+    if [[ "${REPLY}" =~ ^[Yy]$ ]]; then
+      restore_n8n_data
+      if [ "${DRY_RUN}" != "true" ]; then
+        if docker ps --format '{{.Names}}' | grep -qx "n8n"; then
+          log_step "Restarting n8n container so it picks up the restored data..."
+          docker restart n8n
+          log_ok "n8n restarted. Open the UI to see restored workflows."
+        fi
+      fi
+    else
+      log_info "Skipping n8n data restore."
+    fi
+  fi
 
   if [ -f "${BUNDLE_DIR}/opensearch-data.tar.gz" ]; then
     echo ""

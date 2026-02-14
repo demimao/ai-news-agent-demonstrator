@@ -60,26 +60,37 @@ download_from_gdrive () {
 }
 
 # -----------------------------------------
-# Download n8n backup (to bundle/n8n-data.tar.gz)
-# -----------------------------------------
-download_from_gdrive \
-  "1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd" \
-  "bundle/n8n-data.tar.gz" || true
-
-# -----------------------------------------
-# Download OpenSearch backup (to bundle/opensearch-data.tar.gz)
+# Download n8n backup (to bundle/n8n-data.tar.gz) — Drive id 15jpeU... = n8n-data.tar.gz
 # -----------------------------------------
 download_from_gdrive \
   "15jpeU-q4TmAT6QJkGxd75uNrp9vktkim" \
+  "bundle/n8n-data.tar.gz" || true
+
+# -----------------------------------------
+# Download OpenSearch backup (to bundle/opensearch-data.tar.gz) — Drive id 1VVVi7... = opensearch-data.tar.gz
+# -----------------------------------------
+download_from_gdrive \
+  "1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd" \
   "bundle/opensearch-data.tar.gz" || true
 
 if [ "$FETCH_FAILED" -eq 1 ]; then
   echo ""
-  echo "⚠ Some downloads failed. You can add the bundle files manually:"
-  echo "  1. Place the following files inside the 'bundle' folder (same directory as this script):"
-  echo "     - n8n-data.tar.gz"
-  echo "     - opensearch-data.tar.gz"
-  echo "  2. Get them from your team or the shared Google Drive and copy into: $(pwd)/bundle/"
+  echo "⚠ Some downloads failed. Opening Google Drive so you can download manually."
+  N8N_DRIVE_URL="https://drive.google.com/file/d/15jpeU-q4TmAT6QJkGxd75uNrp9vktkim/view"
+  OPENSEARCH_DRIVE_URL="https://drive.google.com/file/d/1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd/view"
+  if command -v open >/dev/null 2>&1; then
+    open "$N8N_DRIVE_URL" 2>/dev/null || true
+    sleep 1
+    open "$OPENSEARCH_DRIVE_URL" 2>/dev/null || true
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$N8N_DRIVE_URL" 2>/dev/null || true
+    sleep 1
+    xdg-open "$OPENSEARCH_DRIVE_URL" 2>/dev/null || true
+  fi
+  echo ""
+  echo "Manual steps:"
+  echo "  1. In the opened Drive tabs, download n8n-data.tar.gz and opensearch-data.tar.gz."
+  echo "  2. Place both files inside the 'bundle' folder: $(pwd)/bundle/"
   echo "  3. Re-run bundle_data_setup to continue with restore and container startup."
   echo ""
 else
