@@ -2,15 +2,34 @@ import streamlit as st
 import requests
 import sys
 from requests.auth import HTTPBasicAuth
-from config import OPENSEARCH_URLS, OPENSEARCH_USER, OPENSEARCH_PASS
+from config import OPENSEARCH_URLS, OPENSEARCH_USER, OPENSEARCH_PASS, FALLBACK_CATEGORIES
+
+# Build list to try: each endpoint first HTTPS, then HTTP (for Docker OpenSearch without TLS)
+def _opensearch_urls_to_try():
+    seen = set()
+    urls = []
+    for u in OPENSEARCH_URLS:
+        if u in seen:
+            continue
+        seen.add(u)
+        urls.append(u)
+        # If this was HTTPS, add HTTP fallback for same host (in case OpenSearch uses HTTP)
+        if u.startswith("https://"):
+            host_rest = u[8:].split("/", 1)[0]  # e.g. "opensearch:9200"
+            http_url = "http://" + host_rest
+            if http_url not in seen:
+                seen.add(http_url)
+                urls.append(http_url)
+    return urls
 
 @st.cache_data(ttl=300)
 def fetch_categories_from_opensearch():
     """Fetch unique categories from clusters index"""
 
     errors = []
+    urls_to_try = _opensearch_urls_to_try()
 
-    for base_url in OPENSEARCH_URLS:
+    for base_url in urls_to_try:
         try:
             query = {
                 "size": 0,
@@ -46,7 +65,9 @@ def fetch_categories_from_opensearch():
                     print(f"[DEBUG] Successfully loaded {len(categories)} categories from {base_url}", file=sys.stderr)
                     return sorted(categories), base_url, None
                 else:
-                    errors.append({"url": base_url, "status": response.status_code, "error": "No categories found in aggregation"})
+                    # Index exists but is empty (no clusters yet) – use fallback so the UI still works
+                    print(f"[DEBUG] OpenSearch reachable at {base_url} but clusters index has no categories; using fallback list.", file=sys.stderr)
+                    return sorted(FALLBACK_CATEGORIES), base_url, None
             else:
                 try:
                     text = response.text

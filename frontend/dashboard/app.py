@@ -180,8 +180,14 @@ with st.sidebar:
     else:
         print("[WARNING] Failed to load categories from OpenSearch", file=sys.stderr)
         if errors and not USE_MOCK_DATA:
-            err_lines = [f"{e.get('url','?')} -> {e.get('status', '')} {e.get('error', '')}" for e in errors]
+            err_lines = []
+            for e in errors:
+                url = e.get("url", "?")
+                status = e.get("status", "")
+                err_msg = e.get("error") or e.get("exception", "")
+                err_lines.append(f"{url} -> {status} {err_msg}".strip())
             st.error("OpenSearch categories could not be loaded. Details:\n\n" + "\n".join(err_lines))
+            st.info("Categories come from the **clusters** index. If the index is missing or empty, run `opensearch/scripts/restore_indices.sh` and ensure OpenSearch data was restored from the bundle (or seed the clusters index).")
         elif not USE_MOCK_DATA:
             st.error("OpenSearch categories could not be loaded.")
 
