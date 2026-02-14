@@ -54,10 +54,62 @@ function Run-Cmd {
 $BaseDir  = if ($SWP_BaseDir) { $SWP_BaseDir } else { Join-Path $Env:USERPROFILE "SWP-News-Summary" }
 $N8nDir   = if ($SWP_N8nDir)  { $SWP_N8nDir  } else { Join-Path $BaseDir "n8n" }
 $BundleDir = if ($Env:BUNDLE_DIR -and $Env:BUNDLE_DIR.Trim()) { $Env:BUNDLE_DIR } else { Join-Path $N8nDir "bundle" }
+$CloneDirName = "cswspws25"
 
 $OpenSearchNetwork = if ($SWP_OpenSearchNetwork) { $SWP_OpenSearchNetwork } else { "opensearch_internal_net" }
 $N8nNetwork        = if ($SWP_DockerNetwork)     { $SWP_DockerNetwork     } else { "n8n-network" }
 $OpenSearchVolume  = if ($SWP_OpenSearchVolume)  { $SWP_OpenSearchVolume  } else { "opensearch-data" }
+
+function Move-CloneUnderSwp {
+    # If this script runs from a folder named cswspws25 (n8n-pipeline clone), offer to move it
+    # under SWP-News-Summary and rename as n8n, then exit so the user can re-run from the new location.
+    $dirScript = $PSScriptRoot
+    $scriptDirName = Split-Path -Leaf $dirScript
+    $targetN8n = Join-Path $BaseDir "n8n"
+
+    if ($dirScript -ceq $targetN8n) { return }
+
+    if ($scriptDirName -ne $CloneDirName) { return }
+
+    if (-not (Test-Path (Join-Path $dirScript "bundle_data_setup_windows.ps1")) -and
+        -not (Test-Path (Join-Path $dirScript "docker\n8n\setup_n8n_windows.ps1"))) { return }
+
+    if (Test-Path $targetN8n) {
+        Write-Info "SWP-News-Summary\n8n already exists; not moving $CloneDirName."
+        return
+    }
+
+    $parent = Split-Path -Parent $dirScript
+    $swpDir = Join-Path $parent "SWP-News-Summary"
+
+    Write-Host ""
+    Write-Info "Found $CloneDirName (n8n-pipeline clone) at same level as SWP-News-Summary."
+    Write-Host "  Current location: $dirScript"
+    Write-Host "  Target location:  $targetN8n"
+    Write-Host ""
+    $ans = Read-Host "Move $CloneDirName under SWP-News-Summary and rename as n8n? [y/N]"
+    if ($ans -notmatch '^[Yy]$') {
+        Write-Info "Skipping move. Run this script from SWP-News-Summary\n8n for normal setup."
+        return
+    }
+
+    if ($DryRun) {
+        Write-Host "[DRY RUN] New-Item -ItemType Directory -Force -Path `"$swpDir`"; Move-Item `"$dirScript`" `"$targetN8n`"" -ForegroundColor Yellow
+        Write-Host "[DRY RUN] Then re-run: cd `"$targetN8n`"; .\bundle_data_setup_windows.ps1" -ForegroundColor Yellow
+        return
+    }
+
+    Write-Step "Creating $swpDir..."
+    New-Item -ItemType Directory -Force -Path $swpDir *>$null
+    Write-Step "Moving $dirScript -> $targetN8n..."
+    Move-Item -LiteralPath $dirScript -Destination $targetN8n
+    Write-Ok "Done. Re-run the setup from the new location:"
+    Write-Host ""
+    Write-Host "  cd `"$targetN8n`""
+    Write-Host "  .\bundle_data_setup_windows.ps1"
+    Write-Host ""
+    exit 0
+}
 
 function Check-Docker {
     Write-Step "Checking Docker daemon..."
@@ -398,6 +450,9 @@ if ($DryRun) {
 }
 
 Check-Docker
+
+# If running from a sibling cswspws25 clone, offer to move it to SWP-News-Summary\n8n
+Move-CloneUnderSwp
 
 Ensure-ServiceRepos
 

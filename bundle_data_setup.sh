@@ -24,8 +24,12 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 BASE_DIR="${HOME}/SWP-News-Summary"
+# Resolve script location: may be SWP-News-Summary/n8n or a sibling cswspws25 (n8n-pipeline clone)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" && pwd)"
 N8N_DIR="${BASE_DIR}/n8n"
 BUNDLE_DIR="${BUNDLE_DIR:-${N8N_DIR}/bundle}"
+# Name of the repo when cloned (sibling folder that we may move under SWP-News-Summary as n8n)
+CLONE_DIR_NAME="cswspws25"
 
 # Networks / volume (same as complete_setup)
 OPENSEARCH_NETWORK="opensearch_internal_net"
@@ -57,6 +61,66 @@ log_step()  { echo -e "${YELLOW}▶${NC} $*"; }
 log_ok()    { echo -e "${GREEN}✓${NC} $*"; }
 log_err()   { echo -e "${RED}✗${NC} $*"; }
 log_info()  { echo -e "${CYAN}ℹ${NC} $*"; }
+
+# If this script is running from a sibling folder "cswspws25" (n8n-pipeline clone), offer to move
+# it under SWP-News-Summary and rename as n8n, then exit so the user can re-run from the new location.
+maybe_move_clone_under_swp() {
+  local dir_script="${SCRIPT_DIR}"
+  local parent="${SCRIPT_DIR%/*}"
+  local basename_script="${SCRIPT_DIR##*/}"
+
+  # Already under SWP-News-Summary/n8n
+  if [[ "${dir_script}" == "${BASE_DIR}/n8n" ]]; then
+    return 0
+  fi
+
+  # Check if we're inside a folder named cswspws25 (n8n-pipeline clone at same level as SWP-News-Summary)
+  if [[ "${basename_script}" != "${CLONE_DIR_NAME}" ]]; then
+    return 0
+  fi
+
+  if [ ! -f "${dir_script}/bundle_data_setup.sh" ] && [ ! -d "${dir_script}/docker/n8n" ]; then
+    return 0
+  fi
+
+  local swp_parent="${parent}"
+  local swp_dir="${swp_parent}/SWP-News-Summary"
+  local target_n8n="${swp_dir}/n8n"
+
+  if [ -d "${target_n8n}" ]; then
+    log_info "SWP-News-Summary/n8n already exists; not moving ${CLONE_DIR_NAME}."
+    return 0
+  fi
+
+  echo ""
+  log_info "Found ${CLONE_DIR_NAME} (n8n-pipeline clone) at same level as SWP-News-Summary."
+  echo "  Current location: ${dir_script}"
+  echo "  Target location:  ${target_n8n}"
+  echo ""
+  echo "Move ${CLONE_DIR_NAME} under SWP-News-Summary and rename as n8n? [y/N]"
+  read -r REPLY
+  if [[ ! "${REPLY}" =~ ^[Yy]$ ]]; then
+    log_info "Skipping move. Run this script from SWP-News-Summary/n8n for normal setup."
+    return 0
+  fi
+
+  if [ "${DRY_RUN}" = "true" ]; then
+    echo -e "${YELLOW}[DRY RUN]${NC} mkdir -p '${swp_dir}' && mv '${dir_script}' '${target_n8n}'"
+    echo -e "${YELLOW}[DRY RUN]${NC} Then re-run: cd ${target_n8n} && ./bundle_data_setup.sh"
+    return 0
+  fi
+
+  log_step "Creating ${swp_dir}..."
+  mkdir -p "${swp_dir}"
+  log_step "Moving ${dir_script} -> ${target_n8n}..."
+  mv "${dir_script}" "${target_n8n}"
+  log_ok "Done. Re-run the setup from the new location:"
+  echo ""
+  echo "  cd ${target_n8n}"
+  echo "  ./bundle_data_setup.sh"
+  echo ""
+  exit 0
+}
 
 clone_service_repo_if_missing() {
   local service="$1"
@@ -326,7 +390,10 @@ main() {
 
   check_docker
 
-  # Optionally clone missing service repositories (crawler, llm, dashboard)
+  # If running from a sibling cswspws25 clone, offer to move it to SWP-News-Summary/n8n
+  maybe_move_clone_under_swp
+
+  # Optionally clone missing service repositories (opensearch, crawler, llm, dashboard)
   maybe_clone_service_repos
 
   # Optionally fetch bundle archives from Google Drive if missing
