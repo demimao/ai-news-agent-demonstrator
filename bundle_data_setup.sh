@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
 
-# SWP News Summary - Bundle Data Setup (No images.tar)
+# SWP News Summary - Complete Setup (single entry point)
 #
-# Purpose:
-# - Restore n8n and OpenSearch data from bundle tarballs / backups
-# - Ensure required Docker networks and volumes exist
-# - Start all services using existing setup scripts / compose files
-# - DOES NOT use images.tar (images will be pulled/built as in complete_setup)
+# This is the only script you need for a full setup. Do not run complete_setup
+# or bundle_setup separately; this script handles everything.
+#
+# What it does:
+# - Moves n8n-pipeline clone (cswspws25) under SWP-News-Summary as n8n if needed
+# - Clones missing service repos (opensearch, crawler, llM, dashboard)
+# - Fetches n8n + OpenSearch bundle archives from Google Drive (or prompts manual)
+# - Restores n8n data into ~/.n8n and OpenSearch data into opensearch-data volume
+# - Ensures OpenSearch indices (e.g. clusters) exist via restore_indices fallback
+# - Creates Docker networks/volumes and starts all containers (OpenSearch, n8n, LLM, crawler, dashboard)
+# - Does not use images.tar; images are pulled when containers start
 #
 # Safety:
 # - Backs up existing ~/.n8n before overwriting
 # - Overwrites opensearch-data volume only after confirmation
-# - Does not remove containers; setup scripts handle recreating theirs
 
 set -euo pipefail
 
@@ -310,21 +315,56 @@ start_opensearch_stack() {
   log_ok "OpenSearch stack started (or simulated in DRY-RUN)."
 }
 
+# Ensure opensearch/scripts/restore_indices.sh exists so we can create indices (clusters, etc.) when needed
+ensure_restore_indices_script() {
+  local script_dir="${BASE_DIR}/opensearch/scripts"
+  local script_path="${script_dir}/restore_indices.sh"
+  [ -d "${script_dir}" ] || return 0
+  [ -f "${script_path}" ] && return 0
+  log_step "Creating restore_indices.sh so OpenSearch indices can be created..."
+  cat > "${script_path}" << 'RESTORE_EOF'
+#!/bin/bash
+set -e
+OPENSEARCH_URL="${OPENSEARCH_URL:-https://localhost:9200}"
+OPENSEARCH_USER="${OPENSEARCH_USER:-admin}"
+OPENSEARCH_PASS="${OPENSEARCH_PASS:-admin}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INDICES_DIR="${SCRIPT_DIR}/../indices"
+echo "Waiting for OpenSearch at $OPENSEARCH_URL..."
+while ! curl -k -s -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" "${OPENSEARCH_URL}" >/dev/null 2>&1; do sleep 2; done
+echo "OpenSearch is up."; echo ""
+[ -d "$INDICES_DIR" ] || { echo "Error: Indices dir not found: $INDICES_DIR"; exit 1; }
+for json_file in "$INDICES_DIR"/*.json; do
+  [ -f "$json_file" ] || continue
+  index_name=$(basename "$json_file" .json)
+  echo "Creating index: $index_name"
+  index_def=$(cat "$json_file")
+  echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); exit(0 if 'mappings' in data else 1)" 2>/dev/null || index_def=$(echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); print(json.dumps(list(data.values())[0]))" 2>/dev/null)
+  [ -n "$index_def" ] || index_def=$(jq -c '.[]' "$json_file" 2>/dev/null || true)
+  [ -n "$index_def" ] || { echo "  ✗ Could not extract"; continue; }
+  response=$(curl -k -s -w "\n%{http_code}" -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" -X PUT "${OPENSEARCH_URL}/${index_name}" -H "Content-Type: application/json" -d "$index_def")
+  http_code=$(echo "$response" | tail -n1)
+  body=$(echo "$response" | sed '$d')
+  if [ "$http_code" = "200" ] || [ "$http_code" = "201" ]; then echo "  ✓ Created"; elif [ "$http_code" = "400" ] && echo "$body" | grep -q "resource_already_exists_exception"; then echo "  ⚠ Already exists"; else echo "  ✗ HTTP $http_code"; fi
+  echo ""
+done
+echo "Indices processed."
+curl -k -s -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" "${OPENSEARCH_URL}/_cat/indices?v" | grep -v "^\." || true
+RESTORE_EOF
+  chmod +x "${script_path}"
+  log_ok "restore_indices.sh created."
+}
+
 run_restore_indices() {
   local script_dir="${BASE_DIR}/opensearch/scripts"
   local script_path="${script_dir}/restore_indices.sh"
-
+  ensure_restore_indices_script
   if [ ! -f "${script_path}" ]; then
-    log_info "No restore_indices.sh found at ${script_path} – skipping index creation."
+    log_info "No restore_indices.sh – skipping index creation."
     return 0
   fi
-
   log_step "Running restore_indices.sh to create OpenSearch indices from JSON files..."
-  (
-    cd "${script_dir}"
-    run "chmod +x restore_indices.sh"
-    run "./restore_indices.sh"
-  )
+  ( cd "${script_dir}" && run "./restore_indices.sh" )
   log_ok "restore_indices.sh completed (or simulated in DRY-RUN)."
 }
 
@@ -379,7 +419,7 @@ start_dashboard() {
 main() {
   echo ""
   echo "╔════════════════════════════════════════════════════════════╗"
-  echo "║   SWP NEWS SUMMARY - BUNDLE DATA SETUP (NO IMAGES.TAR)    ║"
+  echo "║     SWP NEWS SUMMARY - COMPLETE SETUP (SINGLE ENTRY)        ║"
   echo "╚════════════════════════════════════════════════════════════╝"
   echo ""
   echo "  Base directory: ${BASE_DIR}"
@@ -494,6 +534,15 @@ main() {
     fi
   fi
 
+  # Fallback: ensure OpenSearch indices (e.g. clusters) exist when tar restore was skipped/failed
+  ensure_restore_indices_script
+  if [ "${DRY_RUN}" != "true" ] && docker ps --format '{{.Names}}' | grep -qx "opensearch"; then
+    if [ -f "${BASE_DIR}/opensearch/scripts/restore_indices.sh" ]; then
+      log_step "Ensuring OpenSearch indices exist (fallback for missing/failed data restore)..."
+      ( cd "${BASE_DIR}/opensearch/scripts" && chmod +x restore_indices.sh && ./restore_indices.sh ) || log_info "restore_indices.sh had issues (indices may already exist)."
+    fi
+  fi
+
   echo ""
   echo "Start containers (OpenSearch, n8n, LLM, crawler, dashboard) now? [y/N]"
   read -r REPLY
@@ -510,11 +559,11 @@ main() {
   fi
 
   echo ""
-  log_ok "bundle_data_setup.sh finished."
+  log_ok "Complete setup finished. This is the only script you need; no need to run complete_setup or bundle_setup."
   echo ""
-  echo "Usage examples:"
-  echo "  DRY_RUN=true ./bundle_data_setup.sh    # Show what would happen, no changes"
-  echo "  ./bundle_data_setup.sh                 # Real run (no images.tar used)"
+  echo "Usage:"
+  echo "  ./bundle_data_setup.sh                 # Full setup (recommended)"
+  echo "  DRY_RUN=true ./bundle_data_setup.sh    # Preview only, no changes"
   echo ""
 }
 

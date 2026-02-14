@@ -1,22 +1,25 @@
 <#
-    SWP News Summary - Bundle Data Setup (Windows)
+    SWP News Summary - Complete Setup (Windows) — single entry point
 
-    Purpose:
-    - Restore n8n and OpenSearch data from bundle tarballs / backups
-    - Ensure required Docker networks and volumes exist
-    - Start all services using existing Windows-compatible setup scripts
+    This is the only script you need for a full setup. Do not run complete_setup
+    or bundle_setup separately; this script handles everything.
 
-    This is the Windows/PowerShell counterpart to `bundle_data_setup.sh`.
+    What it does:
+    - Moves n8n-pipeline clone (cswspws25) under SWP-News-Summary as n8n if needed
+    - Clones missing service repos (opensearch, crawler, LLM, dashboard)
+    - Fetches n8n + OpenSearch bundle archives from Google Drive (or prompts manual)
+    - Restores n8n data into .n8n and OpenSearch data into opensearch-data volume
+    - Ensures OpenSearch indices (e.g. clusters) exist via restore_indices fallback
+    - Creates Docker networks/volumes and starts all containers
 
     Assumptions:
     - Project root:  $Env:USERPROFILE\SWP-News-Summary
-    - n8n dir:       $Env:USERPROFILE\SWP-News-Summary\n8n
-    - Bundle dir:    n8n\bundle (can be overridden via $Env:BUNDLE_DIR)
-    - n8n data dir:  $Env:USERPROFILE\.n8n
-    - Docker Desktop is installed and the `docker` CLI is on PATH
+    - n8n dir:       ...\SWP-News-Summary\n8n
+    - Bundle dir:    n8n\bundle
+    - Docker Desktop installed, `docker` on PATH
 
-    DRY RUN:
-    - Call with:  .\bundle_data_setup_windows.ps1 -DryRun
+    Usage:  .\bundle_data_setup_windows.ps1
+    Dry run:  .\bundle_data_setup_windows.ps1 -DryRun
 #>
 
 param(
@@ -360,24 +363,50 @@ function Ensure-ServiceRepos {
     }
 }
 
+function Ensure-RestoreIndicesScript {
+    $scriptDir = Join-Path $BaseDir "opensearch\scripts"
+    $psPath    = Join-Path $scriptDir "restore_indices.ps1"
+    if (-not (Test-Path $scriptDir)) { return }
+    if (Test-Path $psPath) { return }
+    Write-Step "Creating restore_indices.ps1 so OpenSearch indices can be created..."
+    $content = @'
+$ErrorActionPreference = "Stop"
+$OS = "https://localhost:9200"
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$indicesDir = Join-Path (Split-Path -Parent $scriptDir) "indices"
+Write-Host "Waiting for OpenSearch at $OS..."
+do { $null = curl.exe -k -s -u admin:admin $OS 2>$null; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep -Seconds 2 } while ($true)
+Write-Host "OpenSearch is up."; Write-Host ""
+if (-not (Test-Path $indicesDir)) { Write-Host "Error: Indices dir not found: $indicesDir"; exit 1 }
+Get-ChildItem -Path $indicesDir -Filter "*.json" | ForEach-Object {
+  $indexName = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+  Write-Host "Creating index: $indexName"
+  curl.exe -k -s -u admin:admin -X PUT "${OS}/${indexName}" -H "Content-Type: application/json" --data-binary "@$($_.FullName)"
+  Write-Host ""
+}
+Write-Host "Indices processed."
+'@
+    Set-Content -LiteralPath $psPath -Value $content -Encoding UTF8
+    Write-Ok "restore_indices.ps1 created."
+}
+
 function Run-RestoreIndices {
     $scriptDir  = Join-Path $BaseDir "opensearch\scripts"
-    $cmdPath    = Join-Path $scriptDir "restore_indices.cmd"
     $psPath     = Join-Path $scriptDir "restore_indices.ps1"
-
-    if (-not (Test-Path $cmdPath) -and -not (Test-Path $psPath)) {
-        Write-Info "No restore_indices.cmd/ps1 found in $scriptDir – skipping index creation."
+    $cmdPath    = Join-Path $scriptDir "restore_indices.cmd"
+    Ensure-RestoreIndicesScript
+    if (-not (Test-Path $psPath) -and -not (Test-Path $cmdPath)) {
+        Write-Info "No restore_indices.ps1/cmd found – skipping index creation."
         return
     }
-
     Write-Step "Running restore_indices (Windows) to create OpenSearch indices from JSON files..."
     if ($DryRun) {
-        Write-Host "[DRY RUN] & `"$cmdPath`"" -ForegroundColor Yellow
+        Write-Host "[DRY RUN] restore_indices.ps1 or .cmd" -ForegroundColor Yellow
     } else {
-        if (Test-Path $cmdPath) {
-            & $cmdPath
+        if (Test-Path $psPath) {
+            powershell -NoProfile -ExecutionPolicy Bypass -File $psPath
         } else {
-            powershell -ExecutionPolicy Bypass -File $psPath
+            & $cmdPath
         }
     }
     Write-Ok "restore_indices (Windows) completed (or simulated in DRY-RUN)."
@@ -445,7 +474,7 @@ function Start-Dashboard {
 
 Write-Host ""
 Write-Host "╔════════════════════════════════════════════════════════════╗"
-Write-Host "║   SWP NEWS SUMMARY - BUNDLE DATA SETUP (WINDOWS)          ║"
+Write-Host "║     SWP NEWS SUMMARY - COMPLETE SETUP (SINGLE ENTRY)        ║"
 Write-Host "╚════════════════════════════════════════════════════════════╝"
 Write-Host ""
 Write-Host "  Base directory: $BaseDir"
@@ -557,6 +586,26 @@ if (Test-Path $openSearchTar) {
     }
 }
 
+# Fallback: ensure OpenSearch indices (e.g. clusters) exist when tar restore was skipped/failed
+Ensure-RestoreIndicesScript
+$osContainer = "opensearch"
+$restoreIndicesPs1 = Join-Path $BaseDir "opensearch\scripts\restore_indices.ps1"
+$restoreIndicesCmd = Join-Path $BaseDir "opensearch\scripts\restore_indices.cmd"
+$osRunning = docker ps --format "{{.Names}}" | Where-Object { $_ -eq $osContainer }
+if (-not $DryRun -and $osRunning -and (Test-Path $restoreIndicesPs1 -or Test-Path $restoreIndicesCmd)) {
+    Write-Step "Ensuring OpenSearch indices exist (fallback for missing/failed data restore)..."
+    try {
+        if (Test-Path $restoreIndicesPs1) {
+            powershell -NoProfile -ExecutionPolicy Bypass -File $restoreIndicesPs1
+        } else {
+            & $restoreIndicesCmd
+        }
+        Write-Ok "Indices (e.g. clusters) created or already exist."
+    } catch {
+        Write-Info "restore_indices had issues (indices may already exist)."
+    }
+}
+
 Write-Host ""
 $startAnswer = Read-Host "Start containers (OpenSearch, n8n, LLM, crawler, dashboard) now? [y/N]"
 if ($startAnswer -match '^[Yy]$') {
@@ -571,10 +620,10 @@ if ($startAnswer -match '^[Yy]$') {
 }
 
 Write-Host ""
-Write-Ok "bundle_data_setup_windows.ps1 finished."
+Write-Ok "Complete setup finished. This is the only script you need; no need to run complete_setup or bundle_setup."
 Write-Host ""
-Write-Host "Usage examples:"
-Write-Host "  .\bundle_data_setup_windows.ps1 -DryRun    # Show what would happen, no changes"
-Write-Host "  .\bundle_data_setup_windows.ps1            # Real run"
+Write-Host "Usage:"
+Write-Host "  .\bundle_data_setup_windows.ps1            # Full setup (recommended)"
+Write-Host "  .\bundle_data_setup_windows.ps1 -DryRun   # Preview only, no changes"
 Write-Host ""
 
