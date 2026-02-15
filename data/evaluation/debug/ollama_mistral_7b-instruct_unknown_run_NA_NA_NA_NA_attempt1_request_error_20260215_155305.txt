@@ -1,0 +1,3 @@
+HTTPError: 404 Not Found: {
+  "error": "model 'mistral:7b-instruct' not found"
+}

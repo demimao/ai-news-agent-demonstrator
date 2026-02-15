@@ -1,0 +1,2 @@
+CALL ERROR: RuntimeError: 500 Server Error: Internal Server Error for url: http://localhost:11434/api/chat (debug saved to data/evaluation/debug/ollama_qwen2.5_7b-instruct_unknown_run_NA_NA_NA_NA_attempt1_request_error_20260215_155003.txt)
+Returning DEFAULT_SCORES={'coherence': 3, 'consistency': 3, 'relevance': 3, 'fluency': 3}

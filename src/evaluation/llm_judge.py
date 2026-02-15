@@ -1,11 +1,14 @@
 import os
 import json
 import re
+import logging
 from typing import Any, Optional, Union, Dict
 from datetime import datetime
 from pathlib import Path
 
 import requests
+
+logger = logging.getLogger(__name__)
 
 # ------------------------------------------------------------
 # Ollama-only backend (local, no cloud models)
@@ -428,41 +431,66 @@ def _ollama_chat(
     - Force JSON output via `format: "json"` when supported.
     - If Ollama returns an error due to unsupported `format`, retry without it.
     - If `message.content` is empty but `message.thinking` exists, return thinking for debugging.
+    
+    Note: Some models (like qwen2.5:7b-instruct) don't support format:json, so we skip it for those.
     """
-    payload_with_format = {
-        "model": model,
-        "messages": messages,
-        "stream": False,
-        "format": "json",  # try force JSON
-        "options": {
-            "temperature": temperature,
-            "num_predict": max_tokens,
-        },
-    }
-
+    # Models known not to support format:json
+    MODELS_WITHOUT_JSON_FORMAT = ["qwen2.5:7b-instruct", "qwen2.5", "qwen"]
+    
+    # Check if this model doesn't support format:json
+    use_json_format = not any(no_format_model in model.lower() for no_format_model in MODELS_WITHOUT_JSON_FORMAT)
+    
     def _do_post(payload: dict) -> dict:
         resp = requests.post(
             f"{OLLAMA_BASE_URL}/api/chat",
             json=payload,
             timeout=180,
         )
-        resp.raise_for_status()
+        if not resp.ok:
+            # Capture detailed error for debugging
+            error_detail = resp.text
+            try:
+                error_json = resp.json()
+                error_detail = json.dumps(error_json, indent=2)
+            except:
+                pass
+            raise requests.exceptions.HTTPError(
+                f"{resp.status_code} {resp.reason}: {error_detail}",
+                response=resp
+            )
         return resp.json()
 
-    try:
-        data = _do_post(payload_with_format)
-    except Exception:
-        # Retry without format if the server rejects it
-        payload_no_format = {
-            "model": model,
-            "messages": messages,
-            "stream": False,
-            "options": {
-                "temperature": temperature,
-                "num_predict": max_tokens,
-            },
-        }
-        data = _do_post(payload_no_format)
+    # Build base payload
+    base_payload = {
+        "model": model,
+        "messages": messages,
+        "stream": False,
+        "options": {
+            "temperature": temperature,
+            "num_predict": max_tokens,
+        },
+    }
+    
+    # Try with format:json first (if supported), otherwise skip it
+    if use_json_format:
+        payload_with_format = {**base_payload, "format": "json"}
+        
+        try:
+            data = _do_post(payload_with_format)
+        except requests.exceptions.HTTPError as e:
+            # If format:json causes error, retry without it
+            if e.response and e.response.status_code in (400, 500):
+                logger.debug(f"[llm_judge] Format 'json' not supported for {model}, retrying without format")
+                # Fall through to no-format version
+                data = _do_post(base_payload)
+            else:
+                raise
+        except Exception:
+            # Any other error, try without format
+            data = _do_post(base_payload)
+    else:
+        # Model doesn't support format:json, use base payload directly
+        data = _do_post(base_payload)
 
     msg = data.get("message") or {}
     content = (msg.get("content") or "").strip()
