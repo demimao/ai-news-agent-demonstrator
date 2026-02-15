@@ -23,9 +23,7 @@ This README reflects the **final setup** and the **bundle-based data restore** f
 
 ---
 
-<div id="overview"></div>
-
-## 🎯 Overview
+## Overview
 
 The current system (Milestone 3) provides an end‑to‑end pipeline that:
 
@@ -43,9 +41,7 @@ Most of this logic lives in **n8n M3 workflows** (see [Workflows & Documentation
 
 ---
 
-<div id="architecture"></div>
-
-## 🏗️ Architecture
+## Architecture
 
 ```
 +------------------------------------------------------------------+
@@ -75,9 +71,7 @@ Most of this logic lives in **n8n M3 workflows** (see [Workflows & Documentation
 
 ---
 
-<div id="prerequisites"></div>
-
-## 📦 Prerequisites
+## Prerequisites
 
 ### Required Software
 
@@ -97,9 +91,7 @@ The current LLM stack runs via **Ollama**, with the active model configured by `
 
 ---
 
-<div id="installation--base-layout"></div>
-
-## 🚀 Installation & Base Layout
+## Installation & Base Layout
 
 The GitLab repository is the **n8n-pipeline** (this repo). Cloning it gives you the n8n code and scripts at the **root** of the clone, not inside a folder named `n8n`. The stack and **`bundle_data_setup.sh`** expect the n8n-pipeline to live at **`~/SWP-News-Summary/n8n`**.
 
@@ -144,9 +136,7 @@ The easiest way to bring up a full stack from prepared backups is **`n8n/bundle_
 
 ---
 
-<div id="bundle-based-setup"></div>
-
-## 🧱 Bundle-Based Setup (`bundle_data_setup.sh`)
+## Bundle-Based Setup
 
 **Script:** `n8n/bundle_data_setup.sh`  
 **Purpose:** Set up networks/volumes, restore n8n/OpenSearch data from backups, and start all containers  
@@ -194,8 +184,6 @@ In order:
      - Runs `n8n/docker/crawler/setup-crawler-service.sh`.
      - Runs `n8n/docker/streamlit-frontend/setup-frontend-service.sh`.
 
-<div id="first-run-and-folder-layout"></div>
-
 ### First run and folder layout
 
 - **First run:** Run the script from **`~/SWP-News-Summary/n8n`** so bundle paths resolve (e.g. `n8n/bundle/n8n-data.tar.gz`). If you don’t have `n8n` there yet, see below.
@@ -207,8 +195,6 @@ In order:
   ./bundle_data_setup.sh
   ```
 - After moving (or if you already have `SWP-News-Summary/n8n`), put bundle files in **`n8n/bundle/`** (see [If bundle data is missing or data loading fails](#if-bundle-data-is-missing-or-data-loading-fails)). Then run `bundle_data_setup.sh` again to restore and start containers.
-
-<div id="if-bundle-data-is-missing-or-data-loading-fails"></div>
 
 ### If bundle data is missing or data loading fails
 
@@ -266,9 +252,7 @@ If you just restored data from the bundle (e.g. after `bundle_fetch_backups.sh` 
 
 ---
 
-<div id="services--ports"></div>
-
-## 🌐 Services & Ports
+## Services & Ports
 
 After `bundle_data_setup.sh` (or the individual setup scripts), you typically have:
 
@@ -282,9 +266,7 @@ After `bundle_data_setup.sh` (or the individual setup scripts), you typically ha
 
 ---
 
-<div id="workflows--documentation"></div>
-
-## 📚 Workflows & Documentation
+## Workflows & Documentation
 
 Detailed n8n workflow docs live under:
 
@@ -310,8 +292,6 @@ Then dive into the specific pieces:
 Because the `.n8n` directory is restored from backup, all these workflows should already
 exist in the n8n UI – **no manual import necessary** in the typical bundle-based setup. If not workflows can be found under n8n/workflows/n8n json
 
-<div id="when-workflows-run"></div>
-
 ### When workflows run
 
 The **News Crawler** workflow is scheduled to run automatically **every 6 hours** at **00:00, 06:00, 12:00, and 18:00** (server time). Downstream pipelines (clustering, summary, label, etc.) are typically triggered by that crawl.
@@ -320,9 +300,7 @@ You can also **start a run manually** at any time: open the n8n UI (`http://loca
 
 ---
 
-<div id="project-structure"></div>
-
-## 📁 Project Structure
+## Project Structure
 
 Simplified layout for the current M3 setup:
 
@@ -367,9 +345,7 @@ SWP-News-Summary/
 
 ---
 
-<div id="troubleshooting"></div>
-
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
@@ -526,9 +502,7 @@ rm -rf cswspws25-llm-pipeline/data/errors/*
 
 ---
 
-<div id="additional-information"></div>
-
-## 📚 Additional Information
+## Additional Information
 
 ### News Sources
 
@@ -563,8 +537,6 @@ The crawler collects articles from:
 - `CRAWLER_PATH:/crawler`: Crawler code
 - `LLM_PATH:/llm`: LLM service code
 - `DASH_PATH:/dashboard`: Dashboard files
-
-<div id="backups--recovery-google-drive"></div>
 
 ### Backups & recovery (Google Drive)
 
