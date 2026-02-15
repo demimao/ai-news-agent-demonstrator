@@ -1,0 +1,64 @@
+{
+  "request_id": "cluster_sample_20260215_164922",
+  "status": "success",
+  "num_judges_used": 3,
+  "scores": {
+    "coherence": 4.0,
+    "consistency": 3.67,
+    "relevance": 3.33,
+    "fluency": 4.33
+  },
+  "tone_score": 3.67,
+  "style_score": 4.0,
+  "tone_status": "success",
+  "style_status": "success",
+  "tone_num_judges_used": 3,
+  "style_num_judges_used": 3,
+  "individual_results": [
+    {
+      "model": "qwen",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 3,
+        "relevance": 3,
+        "fluency": 4
+      },
+      "tone_score": 4,
+      "style_score": 4,
+      "error": null
+    },
+    {
+      "model": "mistral",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 4,
+        "relevance": 4,
+        "fluency": 4
+      },
+      "tone_score": 4,
+      "style_score": 4,
+      "error": null
+    },
+    {
+      "model": "gemma",
+      "status": "success",
+      "scores": {
+        "coherence": 4,
+        "consistency": 4,
+        "relevance": 3,
+        "fluency": 5
+      },
+      "tone_score": 3,
+      "style_score": 4,
+      "error": null
+    }
+  ],
+  "error_reasons": null,
+  "article_ids": [
+    "Tagesspiegel-2025-11-16-1",
+    "Tagesspiegel-2025-11-16-2"
+  ],
+  "processed_at": "2026-02-15T15:50:13.416215"
+}
