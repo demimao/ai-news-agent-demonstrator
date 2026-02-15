@@ -95,11 +95,11 @@ The current LLM stack runs via **Ollama**, with the active model configured by `
 
 The GitLab repository is the **n8n-pipeline** (this repo). Cloning it gives you the n8n code and scripts at the **root** of the clone, not inside a folder named `n8n`. The stack and **`bundle_data_setup.sh`** expect the n8n-pipeline to live at **`~/SWP-News-Summary/n8n`**.
 
-**Option A – Clone, then let the setup script fix the layout (recommended)**
+**Option A – Clone the n8n-pipeline branch, then let the setup script fix the layout (recommended)**
 
 ```bash
 cd "${HOME}"
-git clone https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git cswspws25
+git clone --branch n8n-pipeline https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git cswspws25
 cd cswspws25
 ./bundle_data_setup.sh
 ```
@@ -111,12 +111,12 @@ cd ~/SWP-News-Summary/n8n
 ./bundle_data_setup.sh
 ```
 
-**Option B – Clone directly into the expected path**
+**Option B – Clone the n8n-pipeline branch directly into the expected path**
 
 ```bash
 mkdir -p "${HOME}/SWP-News-Summary"
 cd "${HOME}/SWP-News-Summary"
-git clone https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git n8n
+git clone --branch n8n-pipeline https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git n8n
 cd n8n
 ./bundle_data_setup.sh
 ```
@@ -132,7 +132,7 @@ cd n8n
 
 `bundle_data_setup.sh` clones missing service repos (opensearch, crawler, LLM, dashboard) when you confirm; the n8n-pipeline itself is this repository and must be at **`~/SWP-News-Summary/n8n`**.
 
-The easiest way to bring up a full stack from prepared backups is **`n8n/bundle_data_setup.sh`** (see next section). Legacy scripts like `setup_n8n_ultimate.sh` and the old Milestone 1/2 workflows are kept for reference but are **not the primary entry point** for the current M3 pipeline.
+The easiest way to bring up a full stack from prepared backups is **`n8n/bundle_data_setup.sh`** (see next section). Legacy scripts like `setup_n8n_ultimate.sh` and the old Milestone 1/2 workflows are kept for reference but are **not the primary entry point** for the current pipeline.
 
 ---
 
