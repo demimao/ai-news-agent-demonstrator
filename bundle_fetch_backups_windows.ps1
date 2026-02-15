@@ -127,10 +127,74 @@ if ($script:FetchFailed -ne 0) {
             } else {
                 Write-Host "⚠ OpenSearch load failed (e.g. invalid tar or volume). Creating indices from JSON so UI can load." -ForegroundColor Yellow
             }
-            # Ensure indices (e.g. clusters) exist — required if tar load failed or data had no index state
-            $osScripts = Join-Path (Split-Path -Parent $PSScriptRoot) "opensearch\scripts"
+            # Ensure restore_indices.ps1 and .sh exist (create if missing), then run restore indices
+            $baseDir   = Split-Path -Parent $PSScriptRoot
+            $osScripts = Join-Path $baseDir "opensearch\scripts"
             $restorePs1 = Join-Path $osScripts "restore_indices.ps1"
+            $restoreSh  = Join-Path $osScripts "restore_indices.sh"
             $restoreCmd = Join-Path $osScripts "restore_indices.cmd"
+            if (Test-Path $osScripts) {
+                # Create restore_indices.ps1 if missing
+                if (-not (Test-Path $restorePs1)) {
+                    Write-Host "▶ Creating restore_indices.ps1..."
+                    $psContent = @'
+# Restore OpenSearch indices from JSON files (Windows).
+$ErrorActionPreference = "Stop"
+$OPENSEARCH_URL = if ($env:OPENSEARCH_URL) { $env:OPENSEARCH_URL } else { "https://localhost:9200" }
+$OPENSEARCH_USER = if ($env:OPENSEARCH_USER) { $env:OPENSEARCH_USER } else { "admin" }
+$OPENSEARCH_PASS = if ($env:OPENSEARCH_PASS) { $env:OPENSEARCH_PASS } else { "admin" }
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$INDICES_DIR = Join-Path (Split-Path -Parent $ScriptDir) "indices"
+[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+[System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+$pair = "${OPENSEARCH_USER}:${OPENSEARCH_PASS}"
+$bytes = [System.Text.Encoding]::ASCII.GetBytes($pair)
+$base64 = [System.Convert]::ToBase64String($bytes)
+$headers = @{ Authorization = "Basic $base64"; "Content-Type" = "application/json" }
+Write-Host "Waiting for OpenSearch at $OPENSEARCH_URL..."
+while ($true) { try { $r = Invoke-WebRequest -Uri $OPENSEARCH_URL -Headers @{ Authorization = "Basic $base64" } -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop; if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 300) { break } } catch { Start-Sleep -Seconds 2 } }
+Write-Host "OpenSearch is up."; Write-Host ""; Write-Host "Using indices directory: $INDICES_DIR"; Write-Host ""
+if (-not (Test-Path -LiteralPath $INDICES_DIR -PathType Container)) { Write-Host "Error: Indices directory not found: $INDICES_DIR" -ForegroundColor Red; exit 1 }
+Get-ChildItem -Path $INDICES_DIR -Filter "*.json" -File | ForEach-Object { $indexName = [System.IO.Path]::GetFileNameWithoutExtension($_.Name); Write-Host "Creating index: $indexName"; $body = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8; $uri = "$OPENSEARCH_URL/$indexName"; try { $response = Invoke-WebRequest -Uri $uri -Method Put -Headers $headers -Body $body -UseBasicParsing -TimeoutSec 30; if ([int]$response.StatusCode -eq 200 -or [int]$response.StatusCode -eq 201) { Write-Host "  [OK] Created successfully" -ForegroundColor Green } } catch { $code = $_.Exception.Response.StatusCode.value__; $reader = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream()); $reader.BaseStream.Position = 0; $responseBody = $reader.ReadToEnd(); if ($code -eq 400 -and $responseBody -match "resource_already_exists_exception") { Write-Host "  [OK] Already exists" -ForegroundColor Yellow } else { Write-Host "  [FAIL] HTTP $code" -ForegroundColor Red } }; Write-Host "" }
+Write-Host "All indices processed."
+'@
+                    Set-Content -LiteralPath $restorePs1 -Value $psContent -Encoding UTF8
+                }
+                # Create restore_indices.sh if missing
+                if (-not (Test-Path $restoreSh)) {
+                    Write-Host "▶ Creating restore_indices.sh..."
+                    $shContent = @'
+#!/bin/bash
+set -e
+OPENSEARCH_URL="${OPENSEARCH_URL:-https://localhost:9200}"
+OPENSEARCH_USER="${OPENSEARCH_USER:-admin}"
+OPENSEARCH_PASS="${OPENSEARCH_PASS:-admin}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INDICES_DIR="${SCRIPT_DIR}/../indices"
+echo "Waiting for OpenSearch at $OPENSEARCH_URL..."
+while ! curl -k -s -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" "${OPENSEARCH_URL}" >/dev/null 2>&1; do sleep 2; done
+echo "OpenSearch is up."; echo ""
+[ -d "$INDICES_DIR" ] || { echo "Error: Indices dir not found: $INDICES_DIR"; exit 1; }
+for json_file in "$INDICES_DIR"/*.json; do
+  [ -f "$json_file" ] || continue
+  index_name=$(basename "$json_file" .json)
+  echo "Creating index: $index_name"
+  index_def=$(cat "$json_file")
+  echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); exit(0 if 'mappings' in data else 1)" 2>/dev/null || index_def=$(echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); print(json.dumps(list(data.values())[0]))" 2>/dev/null)
+  [ -n "$index_def" ] || index_def=$(jq -c '.[]' "$json_file" 2>/dev/null || true)
+  [ -n "$index_def" ] || { echo "  ✗ Could not extract"; continue; }
+  response=$(curl -k -s -w "\n%{http_code}" -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" -X PUT "${OPENSEARCH_URL}/${index_name}" -H "Content-Type: application/json" -d "$index_def")
+  http_code=$(echo "$response" | tail -n1)
+  body=$(echo "$response" | sed '$d')
+  if [ "$http_code" = "200" ] || [ "$http_code" = "201" ]; then echo "  ✓ Created"; elif [ "$http_code" = "400" ] && echo "$body" | grep -q "resource_already_exists_exception"; then echo "  ⚠ Already exists"; else echo "  ✗ HTTP $http_code"; fi
+  echo ""
+done
+echo "Indices processed."
+curl -k -s -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" "${OPENSEARCH_URL}/_cat/indices?v" | grep -v "^\." || true
+'@
+                    Set-Content -LiteralPath $restoreSh -Value $shContent -Encoding UTF8 -NoNewline:$false
+                }
+            }
             if (Test-Path $restorePs1) {
                 Write-Host "▶ Ensuring OpenSearch indices exist (clusters, articles, etc.)..."
                 & powershell -NoProfile -ExecutionPolicy Bypass -File $restorePs1

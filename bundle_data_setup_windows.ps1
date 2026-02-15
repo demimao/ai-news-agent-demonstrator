@@ -367,29 +367,121 @@ function Ensure-ServiceRepos {
 
 function Ensure-RestoreIndicesScript {
     $scriptDir = Join-Path $BaseDir "opensearch\scripts"
-    $psPath    = Join-Path $scriptDir "restore_indices.ps1"
     if (-not (Test-Path $scriptDir)) { return }
-    if (Test-Path $psPath) { return }
-    Write-Step "Creating restore_indices.ps1 so OpenSearch indices can be created..."
-    $content = @'
+    $psPath  = Join-Path $scriptDir "restore_indices.ps1"
+    $shPath  = Join-Path $scriptDir "restore_indices.sh"
+    $cmdPath = Join-Path $scriptDir "restore_indices.cmd"
+    $created = $false
+
+    if (-not (Test-Path $psPath)) {
+        Write-Step "Creating restore_indices.ps1 so OpenSearch indices can be created..."
+        $psContent = @'
+# Restore OpenSearch indices from JSON files (Windows).
 $ErrorActionPreference = "Stop"
-$OS = "https://localhost:9200"
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$indicesDir = Join-Path (Split-Path -Parent $scriptDir) "indices"
-Write-Host "Waiting for OpenSearch at $OS..."
-do { $null = curl.exe -k -s -u admin:admin $OS 2>$null; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep -Seconds 2 } while ($true)
-Write-Host "OpenSearch is up."; Write-Host ""
-if (-not (Test-Path $indicesDir)) { Write-Host "Error: Indices dir not found: $indicesDir"; exit 1 }
-Get-ChildItem -Path $indicesDir -Filter "*.json" | ForEach-Object {
-  $indexName = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
-  Write-Host "Creating index: $indexName"
-  curl.exe -k -s -u admin:admin -X PUT "${OS}/${indexName}" -H "Content-Type: application/json" --data-binary "@$($_.FullName)"
-  Write-Host ""
+$OPENSEARCH_URL = if ($env:OPENSEARCH_URL) { $env:OPENSEARCH_URL } else { "https://localhost:9200" }
+$OPENSEARCH_USER = if ($env:OPENSEARCH_USER) { $env:OPENSEARCH_USER } else { "admin" }
+$OPENSEARCH_PASS = if ($env:OPENSEARCH_PASS) { $env:OPENSEARCH_PASS } else { "admin" }
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$INDICES_DIR = Join-Path (Split-Path -Parent $ScriptDir) "indices"
+[System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+[System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+$pair = "${OPENSEARCH_USER}:${OPENSEARCH_PASS}"
+$bytes = [System.Text.Encoding]::ASCII.GetBytes($pair)
+$base64 = [System.Convert]::ToBase64String($bytes)
+$headers = @{ Authorization = "Basic $base64"; "Content-Type" = "application/json" }
+Write-Host "Waiting for OpenSearch at $OPENSEARCH_URL..."
+while ($true) {
+    try {
+        $r = Invoke-WebRequest -Uri $OPENSEARCH_URL -Headers @{ Authorization = "Basic $base64" } -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
+        if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 300) { break }
+    } catch { Start-Sleep -Seconds 2 }
 }
-Write-Host "Indices processed."
+Write-Host "OpenSearch is up."; Write-Host ""; Write-Host "Using indices directory: $INDICES_DIR"; Write-Host ""
+if (-not (Test-Path -LiteralPath $INDICES_DIR -PathType Container)) { Write-Host "Error: Indices directory not found: $INDICES_DIR" -ForegroundColor Red; exit 1 }
+Get-ChildItem -Path $INDICES_DIR -Filter "*.json" -File | ForEach-Object {
+    $indexName = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+    Write-Host "Creating index: $indexName"
+    $body = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8
+    $uri = "$OPENSEARCH_URL/$indexName"
+    try {
+        $response = Invoke-WebRequest -Uri $uri -Method Put -Headers $headers -Body $body -UseBasicParsing -TimeoutSec 30
+        if ([int]$response.StatusCode -eq 200 -or [int]$response.StatusCode -eq 201) { Write-Host "  [OK] Created successfully" -ForegroundColor Green }
+    } catch {
+        $code = $_.Exception.Response.StatusCode.value__
+        $reader = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
+        $reader.BaseStream.Position = 0
+        $responseBody = $reader.ReadToEnd()
+        if ($code -eq 400 -and $responseBody -match "resource_already_exists_exception") { Write-Host "  [OK] Already exists" -ForegroundColor Yellow }
+        else { Write-Host "  [FAIL] HTTP $code" -ForegroundColor Red }
+    }
+    Write-Host ""
+}
+Write-Host "All indices processed."
 '@
-    Set-Content -LiteralPath $psPath -Value $content -Encoding UTF8
-    Write-Ok "restore_indices.ps1 created."
+        Set-Content -LiteralPath $psPath -Value $psContent -Encoding UTF8
+        $created = $true
+    }
+
+    if (-not (Test-Path $shPath)) {
+        Write-Step "Creating restore_indices.sh so OpenSearch indices can be created..."
+        $shContent = @'
+#!/bin/bash
+set -e
+OPENSEARCH_URL="${OPENSEARCH_URL:-https://localhost:9200}"
+OPENSEARCH_USER="${OPENSEARCH_USER:-admin}"
+OPENSEARCH_PASS="${OPENSEARCH_PASS:-admin}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INDICES_DIR="${SCRIPT_DIR}/../indices"
+echo "Waiting for OpenSearch at $OPENSEARCH_URL..."
+while ! curl -k -s -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" "${OPENSEARCH_URL}" >/dev/null 2>&1; do sleep 2; done
+echo "OpenSearch is up."; echo ""
+[ -d "$INDICES_DIR" ] || { echo "Error: Indices dir not found: $INDICES_DIR"; exit 1; }
+for json_file in "$INDICES_DIR"/*.json; do
+  [ -f "$json_file" ] || continue
+  index_name=$(basename "$json_file" .json)
+  echo "Creating index: $index_name"
+  index_def=$(cat "$json_file")
+  echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); exit(0 if 'mappings' in data else 1)" 2>/dev/null || index_def=$(echo "$index_def" | python3 -c "import sys, json; data=json.load(sys.stdin); print(json.dumps(list(data.values())[0]))" 2>/dev/null)
+  [ -n "$index_def" ] || index_def=$(jq -c '.[]' "$json_file" 2>/dev/null || true)
+  [ -n "$index_def" ] || { echo "  ✗ Could not extract"; continue; }
+  response=$(curl -k -s -w "\n%{http_code}" -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" -X PUT "${OPENSEARCH_URL}/${index_name}" -H "Content-Type: application/json" -d "$index_def")
+  http_code=$(echo "$response" | tail -n1)
+  body=$(echo "$response" | sed '$d')
+  if [ "$http_code" = "200" ] || [ "$http_code" = "201" ]; then echo "  ✓ Created"; elif [ "$http_code" = "400" ] && echo "$body" | grep -q "resource_already_exists_exception"; then echo "  ⚠ Already exists"; else echo "  ✗ HTTP $http_code"; fi
+  echo ""
+done
+echo "Indices processed."
+curl -k -s -u "${OPENSEARCH_USER}:${OPENSEARCH_PASS}" "${OPENSEARCH_URL}/_cat/indices?v" | grep -v "^\." || true
+'@
+        Set-Content -LiteralPath $shPath -Value $shContent -Encoding UTF8 -NoNewline:$false
+        $created = $true
+    }
+
+    if (-not (Test-Path $cmdPath)) {
+        Write-Step "Creating restore_indices.cmd so OpenSearch indices can be created..."
+        $cmdContent = @'
+@echo off
+setlocal
+REM Restore OpenSearch indices from opensearch/indices/*.json (Windows).
+REM For better error handling use: powershell -ExecutionPolicy Bypass -File "%~dp0restore_indices.ps1"
+if not defined OPENSEARCH_URL set OPENSEARCH_URL=https://localhost:9200
+if not defined OPENSEARCH_USER set OPENSEARCH_USER=admin
+if not defined OPENSEARCH_PASS set OPENSEARCH_PASS=admin
+set INDICES_DIR=%~dp0..\indices
+if not exist "%INDICES_DIR%" ( echo Error: Indices directory not found: %INDICES_DIR%; exit /b 1 )
+echo Waiting for OpenSearch at %OPENSEARCH_URL%...
+:wait
+curl -k -s -u %OPENSEARCH_USER%:%OPENSEARCH_PASS% %OPENSEARCH_URL% >nul 2>&1
+if errorlevel 1 ( timeout /t 2 >nul; goto wait )
+echo OpenSearch is up. & echo. & echo Using indices directory: %INDICES_DIR% & echo.
+for %%f in ("%INDICES_DIR%\*.json") do ( echo Creating index: %%~nf & curl -k -s -u %OPENSEARCH_USER%:%OPENSEARCH_PASS% -X PUT "%OPENSEARCH_URL%/%%~nf" -H "Content-Type: application/json" --data-binary "@%%f" & echo. )
+echo All indices processed.
+'@
+        Set-Content -LiteralPath $cmdPath -Value $cmdContent -Encoding ASCII
+        $created = $true
+    }
+
+    if ($created) { Write-Ok "restore_indices.ps1 / .sh / .cmd created." }
 }
 
 function Run-RestoreIndices {

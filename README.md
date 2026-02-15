@@ -2,7 +2,7 @@
 
 Automated news aggregation, clustering, summarization, categorization, and visualization system using **n8n**, **OpenSearch**, a **crawler API**, **LLM service**, and a **Streamlit dashboard**.
 
-This README reflects the **current M3 setup** and the **bundle-based data restore** flow.
+This README reflects the **final setup** and the **bundle-based data restore** flow.
 
 ## 📋 Table of Contents
 
@@ -11,10 +11,15 @@ This README reflects the **current M3 setup** and the **bundle-based data restor
 - [Prerequisites](#prerequisites)
 - [Installation & Base Layout](#installation--base-layout)
 - [Bundle-Based Setup (`bundle_data_setup.sh`)](#bundle-based-setup-bundle_data_setupsh)
+  - [First run and folder layout](#first-run-and-folder-layout)
+  - [If bundle data is missing or data loading fails](#if-bundle-data-is-missing-or-data-loading-fails)
 - [Services & Ports](#services--ports)
 - [Workflows & Documentation](#workflows--documentation)
+  - [When workflows run](#when-workflows-run)
 - [Project Structure](#project-structure)
 - [Troubleshooting](#troubleshooting)
+- [Additional Information](#-additional-information)
+  - [Backups & recovery (Google Drive)](#backups--recovery-google-drive)
 
 ---
 
@@ -77,7 +82,7 @@ Most of this logic lives in **n8n M3 workflows** (see [Workflows & Documentation
 
 ### Recommended System
 
-- **RAM**: 16GB recommended (8GB minimum)
+- **RAM**: 16GB recommended (12GB minimum)
 - **Disk**: 10GB+ free (OpenSearch, images, models)
 - **OS**: macOS, Linux, or Windows with WSL2
 - Terminal with `bash` support
@@ -117,8 +122,10 @@ Legacy scripts like `setup_n8n_ultimate.sh` and the old Milestone 1/2 workflows 
 ## 🧱 Bundle-Based Setup (`bundle_data_setup.sh`)
 
 **Script:** `n8n/bundle_data_setup.sh`  
-**Purpose:** Set up networks/volumes, restore n8n/OpenSearch data from backups, and start all containers 
+**Purpose:** Set up networks/volumes, restore n8n/OpenSearch data from backups, and start all containers  
 **Safety:** backs up **existing** n8n data and asks before overwriting OpenSearch volume.
+
+**If data loading or restore fails** (missing bundle files, restore errors, or services not seeing data): run **`./bundle_fetch_backups.sh`** from `n8n/` to fetch backups from Google Drive, or [manually download](#if-bundle-data-is-missing-or-data-loading-fails) both archives and place them in **`n8n/bundle/`**, then re-run **`bundle_data_setup.sh`**. On **first run**, ensure you run from the correct folder and [fix folder layout](#first-run-and-folder-layout) if the script offers to move the clone (e.g. under `SWP-News-Summary` as `n8n`).
 
 ### What It Does
 
@@ -160,6 +167,48 @@ In order:
      - Runs `n8n/docker/crawler/setup-crawler-service.sh`.
      - Runs `n8n/docker/streamlit-frontend/setup-frontend-service.sh`.
 
+### First run and folder layout
+
+- **First run:** Run the script from **`~/SWP-News-Summary/n8n`** so bundle paths resolve (e.g. `n8n/bundle/n8n-data.tar.gz`). If you don’t have `n8n` there yet, see below.
+- If you cloned the n8n pipeline repo as a **sibling** of `SWP-News-Summary` (e.g. as `cswspws25`), the script will detect it and ask: **"Move under SWP-News-Summary and rename as n8n?"**  
+  - Answer **y** to move the folder; the script then **exits**.  
+  - **Re-run** from the new location so the rest of the setup (bundle fetch/restore, containers) runs from the correct place:
+  ```bash
+  cd ~/SWP-News-Summary/n8n
+  ./bundle_data_setup.sh
+  ```
+- After moving (or if you already have `SWP-News-Summary/n8n`), put bundle files in **`n8n/bundle/`** (see [If bundle data is missing or data loading fails](#if-bundle-data-is-missing-or-data-loading-fails)). Then run `bundle_data_setup.sh` again to restore and start containers.
+
+### If bundle data is missing or data loading fails
+
+The script needs **`n8n-data.tar.gz`** and **`opensearch-data.tar.gz`** in **`n8n/bundle/`**. If they are missing, a restore step fails, or data doesn’t load correctly after running `bundle_data_setup.sh`:
+
+1. **Fetch from Google Drive (recommended)**  
+   From the **`n8n`** directory, run:
+   ```bash
+   cd ~/SWP-News-Summary/n8n
+   ./bundle_fetch_backups.sh
+   ```
+   This downloads both archives into **`n8n/bundle/`**. If you already ran `bundle_data_setup.sh` and it offered **"Fetch n8n + OpenSearch backups from Google Drive now?"**, you can answer **y** there instead of running `bundle_fetch_backups.sh` manually.
+
+2. **Manual download**  
+   If the fetch fails (e.g. Google Drive returns HTML or a large-file confirmation page), use the same archives that **`bundle_fetch_backups.sh`** and **`bundle_data_setup.sh`** use (these are **not** the macOS recovery backups—see [Backups & recovery (Google Drive)](#backups--recovery-google-drive) for that):
+   - **n8n data** → save as **`n8n-data.tar.gz`**:  
+     [https://drive.usercontent.google.com/download?id=15jpeU-q4TmAT6QJkGxd75uNrp9vktkim&export=download&authuser=0](https://drive.usercontent.google.com/download?id=15jpeU-q4TmAT6QJkGxd75uNrp9vktkim&export=download&authuser=0)
+   - **OpenSearch data** → save as **`opensearch-data.tar.gz`**:  
+     [https://drive.google.com/uc?export=download&id=1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd](https://drive.google.com/uc?export=download&id=1VVVi7rvpqzDWAkHmybXmMJM2lRjhlaJd)
+   - **Move** (or copy) both files into the bundle folder so the script can find them:
+     ```text
+     ~/SWP-News-Summary/n8n/bundle/n8n-data.tar.gz
+     ~/SWP-News-Summary/n8n/bundle/opensearch-data.tar.gz
+     ```
+   - Ensure you run from **`~/SWP-News-Summary/n8n`**; on first run, if the script asked to move the clone under `SWP-News-Summary` as `n8n`, do that first and re-run from the new location (see [First run and folder layout](#first-run-and-folder-layout)).
+
+3. **Re-run setup**  
+   After the files are in **`n8n/bundle/`**, run **`bundle_data_setup.sh`** again. It will prompt to restore n8n data and OpenSearch data, then to start containers. Once containers are up, the **Streamlit dashboard** (`http://localhost:8501`) may need a **browser refresh** (F5 or reload) or a **dashboard container restart** (`docker restart dashboard`) to show the newly loaded data.
+
+**Alternative backup folder (macOS-created):** A separate Google Drive folder contains **macOS-created images and additional data files** (different filenames and full-system/ollama options). See [Backups & recovery (Google Drive)](#backups--recovery-google-drive) below.
+
 ### DRY-RUN Mode
 
 You can preview everything **without making changes**:
@@ -181,6 +230,8 @@ Real run:
 - n8n container running with M3 workflows already present in `~/.n8n`.
 - llm‑service container running with its API exposed.
 - crawler‑api and Streamlit dashboard containers running and on the right networks.
+
+If you just restored data from the bundle (e.g. after `bundle_fetch_backups.sh` and re-running setup), the **dashboard** at `http://localhost:8501` may still show old or empty data until you **refresh the page** (F5 or reload) or **restart the dashboard container** (`docker restart dashboard`) so it picks up the reloaded OpenSearch data.
 
 ---
 
@@ -223,6 +274,12 @@ Then dive into the specific pieces:
 
 Because the `.n8n` directory is restored from backup, all these workflows should already
 exist in the n8n UI – **no manual import necessary** in the typical bundle-based setup. If not workflows can be found under n8n/workflows/n8n json
+
+### When workflows run
+
+The **News Crawler** workflow is scheduled to run automatically **every 6 hours** at **00:00, 06:00, 12:00, and 18:00** (server time). Downstream pipelines (clustering, summary, label, etc.) are typically triggered by that crawl.
+
+You can also **start a run manually** at any time: open the n8n UI (`http://localhost:5678`), open the **News Crawler** workflow, and click **Execute Workflow** (or the play button) to run the crawler once on demand.
 
 ---
 
@@ -330,12 +387,58 @@ docker exec n8n /home/node/crawler-venv/bin/pip install \
 
 #### 6. "Dashboard shows empty"
 
-**Problem:** No summary files generated yet
+**Problem:** No summary files generated yet, or dashboard still shows old/empty data after restoring from the bundle.
 
 **Solution:**
-- Run the pipeline manually first
-- Check `/data/successes/` for files
-- Verify LLM service is running
+- If you **just reloaded data** via `bundle_fetch_backups.sh` and re-ran setup: **refresh the dashboard page** (F5 or reload) at `http://localhost:8501`, or **restart the dashboard container** (`docker restart dashboard`), so it picks up the new OpenSearch data.
+- Otherwise: run the pipeline manually first and verify LLM service is running.
+
+#### 7. Linux (server): n8n permission errors after restoring from bundle
+
+**Problem:** After restoring n8n data from a bundle into `~/.n8n`, the n8n container cannot read or write files (permission denied). This often happens on **servers where you cannot use sudo**; local setups usually do not hit this.
+
+**Solution:** After any n8n data restore, fix ownership/permissions so the container can access the data:
+
+```bash
+chmod 644 ~/.n8n/config 2>/dev/null || true
+chmod -R a+rwX ~/.n8n 2>/dev/null || true
+```
+
+If n8n is already running, restart it so it picks up the restored data:
+
+```bash
+docker restart n8n
+```
+
+The bundle setup script (`bundle_data_setup.sh`) applies these `chmod` steps automatically when you choose to restore n8n data.
+
+#### 8. macOS: n8n login or user reset required
+
+**Problem:** n8n UI asks for a user that doesn’t exist, or you need to reset the owner account (e.g. after restoring data from another machine).
+
+**Solution:** Reset the n8n user inside the container:
+
+```bash
+docker exec -it n8n n8n user:reset
+```
+
+Follow the prompts to set a new owner email and password, then log in at `http://localhost:5678`.
+
+#### 9. Bundle data missing or data loading / restore fails
+
+**Problem:** `bundle_data_setup.sh` can't find `n8n-data.tar.gz` or `opensearch-data.tar.gz`, or restore fails (e.g. corrupt file or wrong path).
+
+**Solution:** See [If bundle data is missing or data loading fails](#if-bundle-data-is-missing-or-data-loading-fails): run `./bundle_fetch_backups.sh` from `n8n/` to fetch from Google Drive, or manually download both files and place them in `n8n/bundle/`, then re-run `bundle_data_setup.sh`. For first-run folder layout (e.g. moving the clone under SWP-News-Summary as `n8n`), see [First run and folder layout](#first-run-and-folder-layout).
+
+#### 10. Ollama shuts down or times out on first run (e.g. 8 GB RAM)
+
+**Problem:** With limited RAM (e.g. **8 GB**), Ollama can shut down during the first run. You may see **timeout errors** in `docker logs ollama` and failures in workflows that use the LLM (e.g. **Clustering Summary Label** or similar clustering/summary/label workflows).
+
+**Solution:**
+- **Increase RAM** if possible: the stack is more stable with **16 GB** (see [Prerequisites](#-prerequisites)).
+- Check Ollama is running and responsive: `docker logs ollama` (look for timeouts or OOM).
+- Restart Ollama and retry the workflow: `docker restart ollama` (and `llm-service` if needed).
+- Consider a smaller model or fewer concurrent requests; see `n8n/docs/ollama-optimization-trials.md` for tuning.
 
 ### Viewing Logs
 
@@ -346,7 +449,10 @@ docker logs -f n8n
 # LLM service logs
 docker logs -f llm-service
 
-# Both services
+# Ollama (if timeouts or clustering/summary workflow errors)
+docker logs -f ollama
+
+# Both n8n and LLM
 docker logs -f n8n & docker logs -f llm-service
 ```
 
@@ -370,8 +476,7 @@ docker restart n8n llm-service
 docker stop n8n llm-service
 docker rm n8n llm-service
 
-# Remove data (WARNING: Deletes all summaries)
-rm -rf cswspws25-llm-pipeline/data/successes/*
+# Remove pipeline output data (WARNING: Deletes generated output)
 rm -rf cswspws25-llm-pipeline/data/errors/*
 
 # Re-run setup
@@ -391,6 +496,8 @@ The crawler collects articles from:
 - 📰 The Guardian
 - 📰 NBC News
 - 📰 Yahoo Finance
+                   ... 
+(full list can be found in the cswspws25-WebCrawlerMain branch readme)
 
 ### LLM Model
 
@@ -402,7 +509,10 @@ The crawler collects articles from:
 ### Ports
 
 - **5678**: n8n web interface
+- **8501**: frontend interface
 - **8001**: LLM API service
+- **8002**: opensearch dashboard
+
 
 ### Docker Volumes
 
@@ -410,6 +520,25 @@ The crawler collects articles from:
 - `CRAWLER_PATH:/crawler`: Crawler code
 - `LLM_PATH:/llm`: LLM service code
 - `DASH_PATH:/dashboard`: Dashboard files
+
+### Backups & recovery (Google Drive)
+
+An alternative set of **macOS-created images and additional data files** is available in this Google Drive folder:
+
+**[SWP - Images](https://drive.google.com/drive/folders/1_YE_e5iXd0Bv6euLocuVg_n8p8PfBney)**
+
+Contents (names and sizes may vary):
+
+| File | Description |
+|------|-------------|
+| `DOCKER_FULL_SYSTEM_RECOVERY_README.md` | Full recovery instructions |
+| `full-system-snapshot.tar` | Full system snapshot (~6 GB) |
+| `n8n-home.tar.gz` | n8n home data (~184 MB); equivalent to `n8n-data.tar.gz` for restore into `~/.n8n` |
+| `ollama-home.tar.gz` | Ollama models/data (~6 GB) |
+| `opensearch_opensearch-data.tar.gz` | OpenSearch volume backup (~8 MB); equivalent to `opensearch-data.tar.gz` |
+| `swp-project-binds.tar.gz` | Project bind mounts (~427 MB) |
+
+For use with `bundle_data_setup.sh`, rename/copy as needed so that `n8n/bundle/` contains `n8n-data.tar.gz` and `opensearch-data.tar.gz` (e.g. copy `n8n-home.tar.gz` → `n8n/bundle/n8n-data.tar.gz` and `opensearch_opensearch-data.tar.gz` → `n8n/bundle/opensearch-data.tar.gz`). For full-system recovery, follow `DOCKER_FULL_SYSTEM_RECOVERY_README.md` in the folder.
 
 ---
 
@@ -481,6 +610,6 @@ For issues or questions:
 
 ---
 
-**Last Updated**: November 2025
+**Last Updated**: February 2025
 
 **Version**: 1.0.0
