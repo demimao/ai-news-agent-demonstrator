@@ -93,29 +93,46 @@ The current LLM stack runs via **Ollama**, with the active model configured by `
 
 ## 🚀 Installation & Base Layout
 
-Clone the main repository:
+The GitLab repository is the **n8n-pipeline** (this repo). Cloning it gives you the n8n code and scripts at the **root** of the clone, not inside a folder named `n8n`. The stack and **`bundle_data_setup.sh`** expect the n8n-pipeline to live at **`~/SWP-News-Summary/n8n`**.
+
+**Option A – Clone, then let the setup script fix the layout (recommended)**
 
 ```bash
 cd "${HOME}"
-git clone https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git SWP-News-Summary
-cd SWP-News-Summary
+git clone https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git cswspws25
+cd cswspws25
+./bundle_data_setup.sh
 ```
 
-The current stack expects:
+When the script finds the n8n-pipeline clone as a **sibling** of `SWP-News-Summary`, it will ask: **"Move under SWP-News-Summary and rename as n8n?"** Answer **y**; the script will move the folder and exit. Then re-run from the new location:
+
+```bash
+cd ~/SWP-News-Summary/n8n
+./bundle_data_setup.sh
+```
+
+**Option B – Clone directly into the expected path**
+
+```bash
+mkdir -p "${HOME}/SWP-News-Summary"
+cd "${HOME}/SWP-News-Summary"
+git clone https://gitlab.fokus.fraunhofer.de/dana/cswspws25.git n8n
+cd n8n
+./bundle_data_setup.sh
+```
+
+**Expected layout (after layout is correct)**
 
 - Project root: `~/SWP-News-Summary`
-- n8n code and scripts: `~/SWP-News-Summary/n8n`
+- n8n code and scripts: `~/SWP-News-Summary/n8n` (this repo = n8n-pipeline)
 - OpenSearch stack: `~/SWP-News-Summary/opensearch`
 - Frontend dashboard: `~/SWP-News-Summary/frontend`
-- LLM stack : `~/SWP-News-Summary/cswspws25-m3-final`
-- Crawler : `~/SWP-News-Summary/cswspws25-WebCrawlerMain`
+- LLM stack: `~/SWP-News-Summary/cswspws25-m3-final`
+- Crawler: `~/SWP-News-Summary/cswspws25-WebCrawlerMain`
 
+`bundle_data_setup.sh` clones missing service repos (opensearch, crawler, LLM, dashboard) when you confirm; the n8n-pipeline itself is this repository and must be at **`~/SWP-News-Summary/n8n`**.
 
-The easiest way to bring up a full stack from prepared backups is:
-
-- `n8n/bundle_data_setup.sh` (see next section).
-
-Legacy scripts like `setup_n8n_ultimate.sh` and the old Milestone 1/2 workflows are kept for reference but are **not the primary entry point** for the current M3 pipeline.
+The easiest way to bring up a full stack from prepared backups is **`n8n/bundle_data_setup.sh`** (see next section). Legacy scripts like `setup_n8n_ultimate.sh` and the old Milestone 1/2 workflows are kept for reference but are **not the primary entry point** for the current M3 pipeline.
 
 ---
 
