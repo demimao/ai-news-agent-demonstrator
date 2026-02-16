@@ -2,7 +2,7 @@
 
 Automated news aggregation, clustering, summarization, categorization, and visualization system using **n8n**, **OpenSearch**, a **crawler API**, **LLM service**, and a **Streamlit dashboard**.
 
-This README reflects the **final setup** and the **bundle-based data restore** flow.
+This README reflects the **final setup** and the **bundle-based data restore** flow. A **PDF version** can be generated with `./make_readme_pdf.sh` (requires [pandoc](https://pandoc.org/) or Node.js for `npx md-to-pdf`).
 
 ## 📋 Table of Contents
 
@@ -436,7 +436,7 @@ The bundle setup script (`bundle_data_setup.sh`) applies these `chmod` steps aut
 **Solution:** Reset the n8n user inside the container:
 
 ```bash
-docker exec -it n8n n8n user:reset
+docker exec -it n8n n8n user-management:reset
 ```
 
 Follow the prompts to set a new owner email and password, then log in at `http://localhost:5678`.

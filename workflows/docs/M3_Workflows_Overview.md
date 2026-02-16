@@ -204,6 +204,7 @@ Public webhook endpoint that, given filters (timewindow, category, keywords), re
   - Use `cluster_summaries` to get article IDs by cluster, then fetch `article_summaries`; or
   - Directly query `article_summaries` (no cluster filter).
 - Calls LLM `/cluster_summary` to produce a rich “batch summary” response.
+- If the request body includes `"language": "de"`, the workflow calls the **`translation for webhook`** sub‑workflow, translates the `final_summary` via `/translate_cluster_summary`, and returns the translated German summary in the webhook response.
 - Stores:
   - `batch_summaries`
   - `llm_batch` tracking docs.

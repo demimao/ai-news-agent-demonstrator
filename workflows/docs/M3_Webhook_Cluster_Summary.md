@@ -20,7 +20,11 @@ Also see: `M3_Incremental_Clustering_KNN.md` / `M3_Clustering_Summary_Label.md` 
    ├─ Format batch_summaries response
    ├─ Store batch_summaries in OpenSearch
    └─ Update llm_batch status
-8. Collect all summaries and return combined response
+8. Collect all summaries into a combined response object
+9. If `request.body.language === "de"`:
+   ├─ Call `translation for webhook` sub‑workflow
+   └─ Replace `final_summary` with the translated German text (`summary_de`)
+10. Return the final (original or translated) response to the caller
 ```
 
 ---
@@ -44,6 +48,9 @@ Webhook POST /webhook/cluster-summary
     → Update LLM Batch
     → Save LLM Status
   → Collect Summaries
+  → (if request.body.language === "de")
+      → Call "translation for webhook" sub‑workflow
+      → Replace final_summary with German translation (summary_de)
   → Webhook Response (JSON)
 ```
 
@@ -79,11 +86,11 @@ Webhook POST /webhook/cluster-summary
 - `last_24_hours` / `last_24h`
 - `last_3_days` / `last_3d`
 - `last_7_days` / `last_7d`
-- `last_30_days` / `last_30d`
 
 **Cluster Filter Mode:**
-- If `use_cluster_filter=true`: Fetches article IDs from `cluster_summaries` matching filters
+- If `use_cluster_filter=true`: Fetches article IDs from `cluster_summaries` matching the filters.
 - If `use_cluster_filter=false`: Uses direct article filtering
+
 
 ### LLM Integration
 - **Endpoint:** `POST http://llm-service:8001/cluster_summary`
@@ -96,6 +103,29 @@ Webhook POST /webhook/cluster-summary
   }
   ```
 - **Timeout:** 15 minutes (900000ms)
+
+### Translation Sub‑Workflow (`translation for webhook`)
+
+When the webhook request includes `"language": "de"`:
+
+- The **Language Check** node in the main webhook workflow evaluates `request.body.language === "de"`.
+- On the **true** branch, it calls the sub‑workflow **`translation for webhook`** (see `translation for webhook.json`):
+  - **Input:** The collected webhook result (including `final_summary` and `cluster_info`).
+  - **Prepare Translate Payload:** Wraps `final_summary` into a `cluster_summary` payload:
+    ```json
+    {
+      "payload": {
+        "cluster_summary": {
+          "summary": "<final_summary text>",
+          "cluster_id": "<first cluster id | cluster_001>",
+          "article_ids": []
+        }
+      }
+    }
+    ```
+  - **Call Translation Endpoint:** `POST http://llm-service:8001/translate_cluster_summary` with that payload.
+  - **LLM Response:** Expects `payload.cluster_summary.summary_de` as the translated German text.
+  - The main workflow’s **Translated Summary** node then replaces `final_summary` in the webhook response with this `summary_de` value.
 
 ### Batch Processing
 - **Batch Size:** 15 articles per batch
@@ -128,9 +158,15 @@ Webhook POST /webhook/cluster-summary
   "size": 1000,
   "use_cluster_filter": true,
   "style_version": "Neutral",
-  "sentiment_target": "None"
+  "sentiment_target": "None",
+  "language": "en"
 }
 ```
+
+> **Translation:** If you send `"language": "de"` in the request body, the workflow will:
+> - Run the standard English `cluster_summary` LLM flow.
+> - Then call the **“translation for webhook”** sub‑workflow.
+> - Replace the `final_summary` field in the response with the translated **German** summary (`summary_de`) returned by that sub‑workflow.
 
 ### Cluster Query (when use_cluster_filter=true)
 ```json
