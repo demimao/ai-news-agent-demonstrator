@@ -19,6 +19,10 @@ Automated translation system that translates summaries, mega summaries, and cate
 6. Log completion summary
 ```
 
+Visual overview:
+
+![M3 Translation Workflow](../images/M3-Translation-Workflow.png)
+
 ---
 
 ## Technical Details

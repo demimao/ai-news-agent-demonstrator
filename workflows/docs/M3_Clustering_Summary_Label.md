@@ -48,6 +48,10 @@ START (Manual Trigger)
 END
 ```
 
+Visual overview:
+
+![M3 Clustering + Summary + Label Flow](../images/M3-Clustering-Flow.png)
+
 ---
 
 ## Technical Details

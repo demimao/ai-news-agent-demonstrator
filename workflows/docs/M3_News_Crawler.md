@@ -41,6 +41,10 @@ After indexing:
     → Create Summary1 → Prepare Summary Log1 → Log Final Summary1
 ```
 
+Visual overview:
+
+![M3 News Crawler Flow](../images/M3-Crawler.png)
+
 ---
 
 ## Technical Details

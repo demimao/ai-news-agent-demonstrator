@@ -48,6 +48,10 @@ START
 END
 ```
 
+Visual overview:
+
+![M3 Categorize Clusters Workflow](../images/M3-Categorize-Clusters.png)
+
 ---
 
 ## Technical Details

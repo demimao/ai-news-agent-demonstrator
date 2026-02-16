@@ -54,6 +54,10 @@ Webhook POST /webhook/cluster-summary
   → Webhook Response (JSON)
 ```
 
+Visual overview:
+
+![M3 Webhook Cluster Summary Flow](../images/M3-Webhook-Flow.png)
+
 ---
 
 ## Technical Details
