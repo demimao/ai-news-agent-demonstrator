@@ -33,6 +33,9 @@ def fetch_categories_from_opensearch():
         try:
             query = {
                 "size": 0,
+                "query": {
+                    "range": {"processed_at": {"gte": "now-30d"}}
+                },
                 "aggs": {
                     "unique_categories": {
                         "terms": {
@@ -95,7 +98,12 @@ def fetch_subcategories_from_opensearch(category, opensearch_url):
         cluster_query = {
             "size": 1000,
             "query": {
-                "term": {"category": category}
+                "bool": {
+                    "must": [
+                        {"term": {"category": category}},
+                        {"range": {"processed_at": {"gte": "now-30d"}}}
+                    ]
+                }
             },
             "_source": ["cluster_id"]
         }
@@ -121,7 +129,12 @@ def fetch_subcategories_from_opensearch(category, opensearch_url):
         summary_query = {
             "size": 0,
             "query": {
-                "terms": {"cluster_id": cluster_ids}
+                "bool": {
+                    "must": [
+                        {"terms": {"cluster_id": cluster_ids}},
+                        {"range": {"processed_at": {"gte": "now-30d"}}}
+                    ]
+                }
             },
             "aggs": {
                 "unique_topics": {
@@ -176,7 +189,8 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
             "query": {
                 "bool": {
                     "must": [
-                        {"term": {"category": category}}
+                        {"term": {"category": category}},
+                        {"range": {"processed_at": {"gte": "now-30d"}}}
                     ]
                 }
             },
@@ -243,6 +257,9 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
 
         summary_query = {
             "size": 1000,
+            "query": {
+                "range": {"processed_at": {"gte": "now-30d"}}
+            },
             "sort": [{"processed_at": {"order": "desc"}}]
         }
 
@@ -306,7 +323,8 @@ def fetch_clusters_from_opensearch(category, subcategory, opensearch_url, langua
             "query": {
                 "bool": {
                     "must": [
-                        {"term": {"category_name": category}}
+                        {"term": {"category_name": category}},
+                        {"range": {"processed_at": {"gte": "now-30d"}}}
                     ]
                 }
             },
