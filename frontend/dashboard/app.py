@@ -36,8 +36,12 @@ except ImportError:
     def fetch_clusters_from_opensearch(c, s, u, language="en"): return [], None
 
 #Summary Translation
+def _lang_matches(a, b):
+    return (a or "").strip().lower() == (b or "").strip().lower()
+
+
 def get_localized_field(original, translated, translated_language, selected_language):
-    if translated and translated_language == selected_language:
+    if translated and _lang_matches(translated_language, selected_language):
         return translated
     return original
 
@@ -329,32 +333,39 @@ with right_col:
                     resp = requests.post(STYLE_WEBHOOK_URL, json=payload, timeout=900)
 
                 if resp.status_code == 200:
-                    styled_data = resp.json()
-                    
-                    # Handle both array and single object responses
-                    if isinstance(styled_data, list) and len(styled_data) > 0:
-                        styled_result = styled_data[0]
-                    else:
-                        styled_result = styled_data
-                    
-                    styled_summary = styled_result.get("styled_summary", "")
-                    
-                    if styled_summary:
-                        # Update the displayed summary with the styled version
-                        st.session_state.current_display_summary = styled_summary
+                    styled_data = None
+                    try:
+                        text = (resp.text or "").strip()
+                        if not text:
+                            raise ValueError("Empty response from style service")
+                        styled_data = resp.json()
+                    except (ValueError, json.JSONDecodeError, requests.exceptions.JSONDecodeError):
+                        st.error(translate("err_apply", st.session_state.language) + ": " + translate("err_style_not_json", st.session_state.language))
+                        if resp.text:
+                            st.code(resp.text[:500], language="text")
+
+                    if styled_data is not None:
+                        # Handle both array and single object responses
+                        if isinstance(styled_data, list) and len(styled_data) > 0:
+                            styled_result = styled_data[0]
+                        else:
+                            styled_result = styled_data if isinstance(styled_data, dict) else {}
                         
-                        # Store the styling metadata
-                        st.session_state.current_style_metadata = {
-                            "writing_style": styled_result.get("writing_style"),
-                            "output_format": styled_result.get("output_format"),
-                            "institutional": styled_result.get("institutional"),
-                            "processed_at": styled_result.get("processed_at")
-                        }
+                        styled_summary = styled_result.get("styled_summary", "") if isinstance(styled_result, dict) else ""
                         
-                        st.success(translate("msg_apply_sent", st.session_state.language))
-                        st.rerun()  # Refresh to show the styled summary
-                    else:
-                        st.error("No styled summary returned from server")
+                        if styled_summary:
+                            # Update the displayed summary with the styled version
+                            st.session_state.current_display_summary = styled_summary
+                            st.session_state.current_style_metadata = {
+                                "writing_style": styled_result.get("writing_style"),
+                                "output_format": styled_result.get("output_format"),
+                                "institutional": styled_result.get("institutional"),
+                                "processed_at": styled_result.get("processed_at")
+                            }
+                            st.success(translate("msg_apply_sent", st.session_state.language))
+                            st.rerun()  # Refresh to show the styled summary
+                        else:
+                            st.error("No styled summary returned from server")
                 else:
                     st.error(f"{translate('err_apply', st.session_state.language)}: {resp.status_code}")
                     st.code(resp.text)
@@ -368,7 +379,15 @@ with right_col:
                 st.code(traceback.format_exc())
 # Browse Mode (showing existing clusters and mega summary)
 if opensearch_url and not run_btn:
-    # Check if there's an active generated summary
+    # If user changed category (or subcategory) while viewing a generated summary, switch to browse mode for the new selection
+    if st.session_state.get('summary_source') == 'generated':
+        if selected_category != st.session_state.get('generated_category') or selected_subcategory != st.session_state.get('generated_subcategory'):
+            for key in ('summary_source', 'current_display_summary', 'current_request_id', 'current_style_metadata', 'generated_category', 'generated_subcategory'):
+                if key in st.session_state:
+                    del st.session_state[key]
+            st.rerun()
+
+    # Check if there's an active generated summary (same category as current selection)
     if st.session_state.get('summary_source') == 'generated':
         # Show the generated summary section (not browse mode)
         st.markdown("---")
@@ -391,7 +410,7 @@ if opensearch_url and not run_btn:
                 if style_info:
                     st.caption("🎨 " + " | ".join(style_info))
             
-            st.info("💡 Change filters and click 'Generate Summary' to create a new summary, or change categories to browse existing summaries.")
+            st.info(translate("info_change_filters_or_browse", st.session_state.language))
     
     else:
         # Show normal Browse Mode
@@ -422,6 +441,7 @@ if opensearch_url and not run_btn:
                 language_changed = (stored_language != lang_code)
                 
                 # If category or language changed, clear the old styled version and use fresh translation
+                show_translation_unavailable = False  # only for browse API content when DE (or selected lang) not available
                 if category_changed or language_changed:
                     mega_text = get_localized_field(
                         original=mega_summary_data.get("original"),
@@ -429,13 +449,19 @@ if opensearch_url and not run_btn:
                         translated_language=mega_summary_data.get("translated_language"),
                         selected_language=lang_code
                     )
+                    # Only show "not available" when we're actually showing the original (no translation used) and user selected a non-English language
+                    has_translation = mega_summary_data.get("translated") and _lang_matches(mega_summary_data.get("translated_language"), lang_code)
+                    show_translation_unavailable = (mega_text == mega_summary_data.get("original")) and (lang_code != "en") and not has_translation
                     # Clear old styling metadata when category/language changes
                     if 'current_style_metadata' in st.session_state:
                         del st.session_state.current_style_metadata
-                # If same category AND language and we have a styled version, use it
+                # If we have a styled summary from the response, always show it (ignore language match)
+                elif st.session_state.get('current_display_summary') and st.session_state.get('current_style_metadata'):
+                    mega_text = st.session_state.current_display_summary
+                # If same category AND language and we have a previous browse summary (no style applied), use it
                 elif st.session_state.get('current_display_summary') and st.session_state.get('summary_source') == 'browse':
                     mega_text = st.session_state.current_display_summary
-                # Otherwise, use fresh translation
+                # Otherwise, use fresh translation from API
                 else:
                     mega_text = get_localized_field(
                         original=mega_summary_data.get("original"),
@@ -443,6 +469,8 @@ if opensearch_url and not run_btn:
                         translated_language=mega_summary_data.get("translated_language"),
                         selected_language=lang_code
                     )
+                    has_translation = mega_summary_data.get("translated") and _lang_matches(mega_summary_data.get("translated_language"), lang_code)
+                    show_translation_unavailable = (mega_text == mega_summary_data.get("original")) and (lang_code != "en") and not has_translation
 
                 if mega_text:
                     # Store mega summary for Apply button
@@ -475,6 +503,8 @@ if opensearch_url and not run_btn:
                                 st.caption("🎨 " + " | ".join(style_info))
                         
                         st.caption(translate("msg_based_on_clusters", st.session_state.language).format(len(clusters)))
+                        if show_translation_unavailable and not st.session_state.get('current_style_metadata'):
+                            st.info(translate("msg_translation_not_available", st.session_state.language))
 
             st.markdown("---")
 
@@ -611,6 +641,44 @@ if run_btn:
                 st.session_state.current_display_summary = summary_text
                 st.session_state.current_request_id = data.get("request_id")
                 st.session_state.summary_source = "generated"
+                st.session_state.generated_category = selected_category
+                st.session_state.generated_subcategory = selected_subcategory
+
+                # When DE is selected: bypass style UI and apply standard style so styled summary is shown
+                if lang_code == "de":
+                    STYLE_WEBHOOK_URL = N8N_WEBHOOK_URL.replace('/webhook/cluster-summary', '/webhook/style')
+                    style_payload = {
+                        "action": "apply_style",
+                        "summary": summary_text,
+                        "request_id": data.get("request_id"),
+                        "language": lang_code,
+                        "writing_style": None,
+                        "output_format": None,
+                        "editorial_tone": None,
+                        "original_filters": {
+                            "category": selected_category,
+                            "subcategory": selected_subcategory,
+                            "time_window": time_window,
+                            "keywords": selected_keywords
+                        }
+                    }
+                    try:
+                        with st.spinner(translate("msg_processing", st.session_state.language)):
+                            style_resp = requests.post(STYLE_WEBHOOK_URL, json=style_payload, timeout=900)
+                        if style_resp.status_code == 200 and style_resp.text and style_resp.text.strip():
+                            styled_data = style_resp.json()
+                            styled_result = styled_data[0] if isinstance(styled_data, list) and len(styled_data) > 0 else (styled_data if isinstance(styled_data, dict) else {})
+                            styled_summary = styled_result.get("styled_summary", "") if isinstance(styled_result, dict) else ""
+                            if styled_summary:
+                                st.session_state.current_display_summary = styled_summary
+                                st.session_state.current_style_metadata = {
+                                    "writing_style": styled_result.get("writing_style"),
+                                    "output_format": styled_result.get("output_format"),
+                                    "institutional": styled_result.get("institutional"),
+                                    "processed_at": styled_result.get("processed_at")
+                                }
+                    except (requests.exceptions.Timeout, requests.exceptions.ConnectionError, json.JSONDecodeError, ValueError):
+                        pass  # Keep showing unstyled summary on style failure
                 
                 st.success(translate("msg_success", st.session_state.language))
 
