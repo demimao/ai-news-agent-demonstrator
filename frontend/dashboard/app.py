@@ -239,35 +239,38 @@ with st.sidebar:
 st.title(translate("title", st.session_state.language))
 
 # --- Right Column Dropdowns ---
-main_col, right_col = st.columns([3, 1])
+main_col, right_col = st.columns([1, 2])  # Wider space for style options (right)
 
 with right_col:
-    writing_style_options = ["Default", "Journalistic", "Academic", "Executive"]
-    writing_style = st.selectbox(
-        translate("lbl_writing_style", st.session_state.language),
-        options=writing_style_options,
-        index=0,
-        key="writing_style_select",
-        format_func=lambda k: translate(k, st.session_state.language)
-    )
-
-    output_format_options = ["Default", "Paragraph", "Bullet Point", "TL;DR", "Sections"]
-    output_format = st.selectbox(
-        translate("lbl_output_format", st.session_state.language),
-        options=output_format_options,
-        index=0,
-        key="output_format_select",
-        format_func=lambda k: translate(k, st.session_state.language)
-    )
-
-    editorial_tone_options = ["Default", "Neutral", "Institutional"]
-    editorial_tone = st.selectbox(
-        translate("lbl_editorial_tone", st.session_state.language),
-        options=editorial_tone_options,
-        index=0,
-        key="editorial_tone_select",
-        format_func=lambda k: translate(k, st.session_state.language)
-    )
+    st.caption(translate("caption_style_options", st.session_state.language))
+    style_col1, style_col2, style_col3 = st.columns(3)
+    with style_col1:
+        writing_style_options = ["Default", "Journalistic", "Academic", "Executive"]
+        writing_style = st.selectbox(
+            translate("lbl_writing_style", st.session_state.language),
+            options=writing_style_options,
+            index=0,
+            key="writing_style_select",
+            format_func=lambda k: translate(k, st.session_state.language)
+        )
+    with style_col2:
+        output_format_options = ["Default", "Paragraph", "Bullet Point", "TL;DR", "Sections"]
+        output_format = st.selectbox(
+            translate("lbl_output_format", st.session_state.language),
+            options=output_format_options,
+            index=0,
+            key="output_format_select",
+            format_func=lambda k: translate(k, st.session_state.language)
+        )
+    with style_col3:
+        editorial_tone_options = ["Default", "Neutral", "Institutional"]
+        editorial_tone = st.selectbox(
+            translate("lbl_editorial_tone", st.session_state.language),
+            options=editorial_tone_options,
+            index=0,
+            key="editorial_tone_select",
+            format_func=lambda k: translate(k, st.session_state.language)
+        )
 
     # --- LIVE VALIDATION ---
     validation_res = validate_styling_selection(
@@ -471,7 +474,7 @@ if opensearch_url and not run_btn:
                             if style_info:
                                 st.caption("🎨 " + " | ".join(style_info))
                         
-                        st.caption(f"Based on {len(clusters)} clusters")
+                        st.caption(translate("msg_based_on_clusters", st.session_state.language).format(len(clusters)))
 
             st.markdown("---")
 
@@ -485,7 +488,7 @@ if opensearch_url and not run_btn:
 
             for request_id, request_clusters in clusters_by_request.items():
                 if len(clusters_by_request) > 1:
-                    st.caption(f"{len(request_clusters)} clusters in this request")
+                    st.caption(translate("msg_clusters_in_request", st.session_state.language).format(len(request_clusters)))
 
                 for cluster in request_clusters:
                     cluster_id = cluster.get("cluster_id", "N/A")
@@ -509,7 +512,7 @@ if opensearch_url and not run_btn:
                     header_text = f"**Cluster {cluster_id}**"
                     if topic_label:
                         header_text += f" - {topic_label}"
-                    header_text += f" ({article_count} articles)"
+                    header_text += translate("msg_articles_count", st.session_state.language).format(article_count)
 
                     with st.expander(header_text):
                         # --- Cluster-specific keywords (read-only) ---
@@ -549,7 +552,7 @@ if opensearch_url and not run_btn:
 if run_btn:
     display_cat = translate(selected_category, st.session_state.language, fallback=selected_category)
     print(f"[INFO] User requested summary for category: '{selected_category}'", file=sys.stderr)
-    st.info(f"Generating summary for category: '{display_cat}'...")
+    st.info(translate("msg_generating_category", st.session_state.language).format(display_cat))
 
     try:
         lang_code = "en" if st.session_state.language == "EN" else "de"
