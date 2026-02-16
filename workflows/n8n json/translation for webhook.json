@@ -1,0 +1,147 @@
+{
+  "name": "translation for webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(it => {\n  const j = it.json ?? {};\n  return {\n    json: {\n      meta: j.meta,  \n    }\n  };\n});\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        -32
+      ],
+      "id": "b89e4361-2f0d-4d5f-8928-672d1c29d159",
+      "name": "Preserve Mata"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -48,
+        64
+      ],
+      "id": "ab1b30fd-5bb4-4b14-a7ca-735742d00650",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the final summary from previous node\nconst summary = $json.final_summary || \"\";\n\n// Optional: take first cluster info if exists\nconst firstCluster = ($json.cluster_info && $json.cluster_info.length > 0)\n  ? $json.cluster_info[0]\n  : null;\n\nreturn [{\n  json: {\n    payload: {\n      cluster_summary: {\n        summary: summary,\n        cluster_id: firstCluster?.cluster_id || \"cluster_001\",\n        article_ids: [] // You said not important, leave empty or fill if needed\n      }\n    }\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        64
+      ],
+      "id": "d3e67f5c-00da-4570-a0d7-69ac231412af",
+      "name": "Prepare Translate Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://llm-service:8001/translate_cluster_summary",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ payload: $json.payload }) }}\n",
+        "options": {
+          "timeout": 18000000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -272,
+        160
+      ],
+      "id": "8246e5dc-94ce-4649-9c1e-bc57ca78314b",
+      "name": "Call Translation Endpoint"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -704,
+        224
+      ],
+      "id": "0e297b25-e2ea-4974-b4e7-78c94b13f340",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge": {
+      "main": [
+        []
+      ]
+    },
+    "Preserve Mata": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Translate Payload": {
+      "main": [
+        [
+          {
+            "node": "Call Translation Endpoint",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Preserve Mata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Translation Endpoint": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Prepare Translate Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "47f87b55-ce87-472e-91d0-6348bdd06c00",
+  "meta": {
+    "instanceId": "0a15ca58a7ae1f0a12180806f1c56ef0c9ce6ef7637549ed750d492718acba92"
+  },
+  "id": "0q1wKLAywHhuh8OG",
+  "tags": []
+}
