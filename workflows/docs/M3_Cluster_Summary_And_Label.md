@@ -35,6 +35,10 @@ START (Execute Workflow Trigger)
 END
 ```
 
+Visual overview:
+
+![M3 Cluster Summary and Label](../images/M3-Cluster-Summary-And-Label.png)
+
 ---
 
 ## Technical Details

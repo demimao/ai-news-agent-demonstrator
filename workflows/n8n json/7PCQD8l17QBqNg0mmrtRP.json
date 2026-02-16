@@ -1,5 +1,11 @@
 {
+  "updatedAt": "2026-02-10T15:00:22.990Z",
+  "createdAt": "2026-02-10T15:00:22.990Z",
+  "id": "7PCQD8l17QBqNg0mmrtRP",
   "name": "Milestone 3 - Webhook",
+  "description": null,
+  "active": true,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -14,7 +20,7 @@
       "typeVersion": 2,
       "position": [
         -5344,
-        2304
+        2176
       ],
       "webhookId": "cluster-summary-webhook"
     },
@@ -28,7 +34,7 @@
       "typeVersion": 2,
       "position": [
         -5120,
-        2304
+        2176
       ]
     },
     {
@@ -50,7 +56,7 @@
       "typeVersion": 4.2,
       "position": [
         -4896,
-        2304
+        2176
       ],
       "credentials": {
         "httpBasicAuth": {
@@ -69,7 +75,7 @@
       "typeVersion": 2,
       "position": [
         -4672,
-        2304
+        2176
       ]
     },
     {
@@ -91,7 +97,7 @@
       "typeVersion": 4.2,
       "position": [
         -4224,
-        2304
+        2176
       ],
       "credentials": {
         "httpBasicAuth": {
@@ -110,7 +116,7 @@
       "typeVersion": 2,
       "position": [
         -4000,
-        2304
+        2176
       ],
       "onError": "continueErrorOutput"
     },
@@ -125,7 +131,7 @@
       "typeVersion": 3,
       "position": [
         -3776,
-        2528
+        2352
       ]
     },
     {
@@ -138,7 +144,7 @@
       "typeVersion": 2,
       "position": [
         -3552,
-        2528
+        2352
       ]
     },
     {
@@ -160,7 +166,7 @@
       "typeVersion": 4.2,
       "position": [
         -3328,
-        2624
+        2448
       ],
       "credentials": {
         "httpBasicAuth": {
@@ -179,7 +185,7 @@
       "typeVersion": 2,
       "position": [
         -3104,
-        2528
+        2256
       ]
     },
     {
@@ -201,7 +207,7 @@
       "typeVersion": 4.2,
       "position": [
         -2880,
-        2528
+        2256
       ],
       "credentials": {
         "httpBasicAuth": {
@@ -220,7 +226,7 @@
       "typeVersion": 2,
       "position": [
         -2656,
-        2528
+        2256
       ]
     },
     {
@@ -242,7 +248,7 @@
       "typeVersion": 4.2,
       "position": [
         -2432,
-        2528
+        2256
       ],
       "credentials": {
         "httpBasicAuth": {
@@ -261,7 +267,7 @@
       "typeVersion": 2,
       "position": [
         -3552,
-        2144
+        2064
       ]
     },
     {
@@ -274,7 +280,7 @@
       "typeVersion": 2,
       "position": [
         -3328,
-        2144
+        2064
       ]
     },
     {
@@ -288,8 +294,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        -2208,
-        2144
+        -3120,
+        1984
       ]
     },
     {
@@ -300,7 +306,7 @@
       "typeVersion": 1,
       "position": [
         -2208,
-        2688
+        2416
       ]
     },
     {
@@ -311,7 +317,7 @@
       "typeVersion": 2,
       "position": [
         -4448,
-        2304
+        2176
       ],
       "id": "a397d050-99fe-4584-80af-223bc592954d",
       "name": "Build Articles Query"
@@ -323,7 +329,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2432,
+        -3456,
         1920
       ],
       "id": "bfe248ad-9102-4e51-93e4-d539a0156d27",
@@ -347,8 +353,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -5344,
-        2912
+        -4528,
+        4320
       ],
       "credentials": {
         "httpBasicAuth": {
@@ -366,8 +372,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -5120,
-        2912
+        -4320,
+        4320
       ],
       "onError": "continueErrorOutput"
     },
@@ -402,101 +408,11 @@
       "typeVersion": 4.2,
       "position": [
         -3328,
-        2432
+        2256
       ],
       "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "7aae411a-4fdd-4435-b1f1-eb7b9ba98b7e",
-              "leftValue": "={{$node[\"Webhook Trigger\"].json.body.language === \"de\"}}\n",
-              "rightValue": "de",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        -3104,
-        2144
-      ],
-      "id": "83a3d993-2cf6-4761-8115-38a66443adfb",
-      "name": "Language Check"
-    },
-    {
-      "parameters": {
-        "workflowId": {
-          "__rl": true,
-          "value": "0q1wKLAywHhuh8OG",
-          "mode": "list",
-          "cachedResultUrl": "/workflow/0q1wKLAywHhuh8OG",
-          "cachedResultName": "translation for webhook"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {},
-          "matchingColumns": [],
-          "schema": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.3,
-      "position": [
-        -2656,
-        2208
-      ],
-      "id": "917cadce-b189-484c-9068-4582528ddeed",
-      "name": "Call 'translation for webhook'"
-    },
-    {
-      "parameters": {
-        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -2880,
-        2208
-      ],
-      "id": "b680a737-7422-409a-b997-1970cdafba93",
-      "name": "Code in JavaScript"
-    },
-    {
-      "parameters": {
-        "jsCode": "// 1️⃣ Get the full original object from Collect Summaries\nconst original = $node[\"Collect Summaries\"].json;\n\n// 2️⃣ Extract German summary from translation response\nconst summaryDe = $json.payload?.cluster_summary?.summary_de || \"\";\n\n// 3️⃣ Return original object but replace final_summary with German version\nreturn [{\n  json: {\n    ...original,\n    final_summary: summaryDe\n  }\n}];\n"
-      },
-      "id": "9075aa65-0dda-4861-8cf7-54b9481684ca",
-      "name": "Translated Summary",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -2432,
-        2208
-      ]
     }
   ],
-  "pinData": {},
   "connections": {
     "Webhook Trigger": {
       "main": [
@@ -664,7 +580,7 @@
       "main": [
         [
           {
-            "node": "Language Check",
+            "node": "Webhook Response",
             "type": "main",
             "index": 0
           }
@@ -732,68 +648,39 @@
           }
         ]
       ]
-    },
-    "Language Check": {
-      "main": [
-        [
-          {
-            "node": "Code in JavaScript",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Webhook Response",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Call 'translation for webhook'": {
-      "main": [
-        [
-          {
-            "node": "Translated Summary",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "Call 'translation for webhook'",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Translated Summary": {
-      "main": [
-        [
-          {
-            "node": "Webhook Response",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
     }
   },
-  "active": true,
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": false
   },
-  "versionId": "1092751f-deff-46fe-9f3c-fdc9f27b77d4",
+  "staticData": null,
   "meta": {
-    "instanceId": "0a15ca58a7ae1f0a12180806f1c56ef0c9ce6ef7637549ed750d492718acba92"
+    "instanceId": "14e0915c135b1c848a689952dd56c5bff14b3a94d16edbaf2169dc9f7a2437fc"
   },
-  "id": "7PCQD8l17QBqNg0mmrtRP",
-  "tags": []
+  "pinData": {},
+  "versionId": "182c8835-c4e3-4809-9c39-ea9b861e4097",
+  "activeVersionId": "182c8835-c4e3-4809-9c39-ea9b861e4097",
+  "versionCounter": 9,
+  "triggerCount": 1,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-02-10T15:00:22.993Z",
+      "createdAt": "2026-02-10T15:00:22.993Z",
+      "role": "workflow:owner",
+      "workflowId": "7PCQD8l17QBqNg0mmrtRP",
+      "projectId": "Fym8lmiogviYTzpp",
+      "project": {
+        "updatedAt": "2026-02-11T13:41:09.163Z",
+        "createdAt": "2026-02-10T14:59:11.065Z",
+        "id": "Fym8lmiogviYTzpp",
+        "name": "enise colak <eniseirem@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "f2a82ed6-b64a-4ab3-b153-a72995fa761d"
+      }
+    }
+  ]
 }

@@ -131,6 +131,10 @@ When the webhook request includes `"language": "de"`:
   - **LLM Response:** Expects `payload.cluster_summary.summary_de` as the translated German text.
   - The main workflow’s **Translated Summary** node then replaces `final_summary` in the webhook response with this `summary_de` value.
 
+Sub‑workflow visual overview:
+
+![Translation for Webhook Sub-Workflow](../images/M3-Translation-For-Webhook.png)
+
 ### Batch Processing
 - **Batch Size:** 15 articles per batch
 - **Max Articles:** 100 articles total (throws error if exceeded)

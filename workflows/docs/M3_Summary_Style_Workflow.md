@@ -33,6 +33,10 @@ Webhook POST /webhook/style
      └─ NO: Error Response → Respond
 ```
 
+Visual overview:
+
+![M3 Summary Style Workflow](../images/M3-Summary-Style-Workflow.png)
+
 ---
 
 ## Technical Details

@@ -28,6 +28,10 @@ START (Execute Workflow Trigger)
 END
 ```
 
+Visual overview:
+
+![M3 Category Mapping for Clusters](../images/M3-Category-Mapping.png)
+
 ---
 
 ## Technical Details

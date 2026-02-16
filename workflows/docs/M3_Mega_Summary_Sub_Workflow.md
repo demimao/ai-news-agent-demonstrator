@@ -29,6 +29,10 @@ START (Execute Workflow Trigger)
 END
 ```
 
+Visual overview:
+
+![M3 Mega Summary Sub-Workflow](../images/M3-Mega-Summary-Sub-Workflow.png)
+
 ---
 
 ## Technical Details
